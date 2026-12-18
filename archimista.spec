@@ -172,6 +172,7 @@ hiddenimports = [
     'archimista_python.archive.management.commands',
     'archimista_python.archive.management.commands.seed_db',
     'archimista_python.archive.templatetags',
+    'archimista_python.db_backup',
     # Seed scripts (imported by launcher)
     'seed_vocabularies',
     'seed_source_types',

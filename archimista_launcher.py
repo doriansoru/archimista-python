@@ -43,6 +43,7 @@ import django
 django.setup()
 
 from django.core.management import call_command
+from archimista_python.db_backup import backup_database
 
 DB_PATH = APP_DIR / 'db.sqlite3'
 
@@ -725,6 +726,9 @@ def main():
     _banner('Archimista — Archivistico digitale')
 
     first_run_marker = APP_DIR / 'first_run.done'
+
+    # Copia di sicurezza del database a ogni avvio (ultime 10 in backup/)
+    backup_database()
 
     if not first_run_marker.exists():
         _first_run_setup()
