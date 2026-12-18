@@ -34,47 +34,22 @@ class FondDetailView(DetailView):
         ).order_by('order_date')
         return context
 
-class FondCreateView(CreateView):
-    model = Fond
-    form_class = FondForm
-    template_name = 'archive/fond_form.html'
-    success_url = reverse_lazy('archive:fond_list')
+class FondFormView(View):
+    """Vista comune per creare/modificare fondi con tutte le estensioni.
 
-    def get_initial(self):
-        """Se ?parent_id=X è nell'URL, pre-compila il fondo padre."""
-        initial = super().get_initial()
-        parent_id = self.request.GET.get('parent_id')
-        if parent_id:
-            initial['parent'] = parent_id
-        return initial
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        # Aggiungi le scelte dai vocabolari per i campi standardizzati
-        context['fond_type_choices'] = Term.objects.filter(
-            vocabulary__name='fonds.fond_type'
-        ).order_by('position')
-        context['access_condition_choices'] = Term.objects.filter(
-            vocabulary__name='fonds.access_condition'
-        ).order_by('position')
-        context['use_condition_choices'] = Term.objects.filter(
-            vocabulary__name='fonds.use_condition'
-        ).order_by('position')
-        context['preservation_choices'] = Term.objects.filter(
-            vocabulary__name='fonds.preservation'
-        ).order_by('position')
-        context['description_type_choices'] = Term.objects.filter(
-            vocabulary__name='fonds.description_type'
-        ).order_by('position')
-        return context
-
-class FondUpdateView(View):
-    """Vista per modificare fondi con tutte le estensioni"""
+    Se pk è None si crea un nuovo fondo (eventualmente con ?parent_id=X).
+    """
     template_name = 'archive/fond_form.html'
 
-    def get(self, request, pk, *args, **kwargs):
-        fond = get_object_or_404(Fond, pk=pk)
-        fond_form = FondForm(instance=fond)
+    def get_fond(self, pk):
+        return get_object_or_404(Fond, pk=pk) if pk is not None else Fond()
+
+    def get(self, request, pk=None, *args, **kwargs):
+        fond = self.get_fond(pk)
+        initial = {}
+        if fond.pk is None and request.GET.get('parent_id'):
+            initial['parent'] = request.GET.get('parent_id')
+        fond_form = FondForm(instance=fond, initial=initial)
 
         # Formset per estensioni Fond
         fond_name_formset = FondNameFormSet(instance=fond)
@@ -102,7 +77,7 @@ class FondUpdateView(View):
             'rel_fond_source_formset': rel_fond_source_formset,
             'rel_fond_document_formset': rel_fond_document_formset,
             'event_formset': event_formset,
-            'fond': fond,
+            'fond': fond if fond.pk else None,
             # Scelte dai vocabolari per i campi standardizzati
             'fond_type_choices': Term.objects.filter(vocabulary__name='fonds.fond_type').order_by('position'),
             'access_condition_choices': Term.objects.filter(vocabulary__name='fonds.access_condition').order_by('position'),
@@ -113,8 +88,8 @@ class FondUpdateView(View):
         return render(request, self.template_name, context)
 
     @transaction.atomic
-    def post(self, request, pk, *args, **kwargs):
-        fond = get_object_or_404(Fond, pk=pk)
+    def post(self, request, pk=None, *args, **kwargs):
+        fond = self.get_fond(pk)
         fond_form = FondForm(request.POST, instance=fond)
 
         # Formset per estensioni Fond
@@ -235,7 +210,7 @@ class FondUpdateView(View):
             'rel_fond_source_formset': rel_fond_source_formset,
             'rel_fond_document_formset': rel_fond_document_formset,
             'event_formset': event_formset,
-            'fond': fond,
+            'fond': fond if fond.pk else None,
             # Scelte dai vocabolari per i campi standardizzati
             'fond_type_choices': Term.objects.filter(vocabulary__name='fonds.fond_type').order_by('position'),
             'access_condition_choices': Term.objects.filter(vocabulary__name='fonds.access_condition').order_by('position'),
@@ -244,6 +219,22 @@ class FondUpdateView(View):
             'description_type_choices': Term.objects.filter(vocabulary__name='fonds.description_type').order_by('position'),
         }
         return render(request, self.template_name, context)
+
+
+
+class FondCreateView(FondFormView):
+    """Creazione di un nuovo fondo con tutte le estensioni."""
+
+    def get(self, request, *args, **kwargs):
+        return super().get(request, None)
+
+    def post(self, request, *args, **kwargs):
+        return super().post(request, None)
+
+
+class FondUpdateView(FondFormView):
+    """Modifica di un fondo esistente con tutte le estensioni."""
+
 
 class FondDeleteView(DeleteView):
     model = Fond
