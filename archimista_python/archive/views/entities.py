@@ -8,6 +8,7 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django.shortcuts import redirect
+from django.db.models.functions import Lower
 from archimista_python.archive.models import (
     Source, Institution, DocumentForm, Project, Editor,
     DigitalObject, Heading, Anagraphic,
@@ -23,6 +24,7 @@ class SourceListView(ListView):
     template_name = 'archive/source_list.html'
     context_object_name = 'sources'
     paginate_by = 50
+    ordering = ['short_title', 'pk']  # come Ruby: order("short_title")
 
 
 class SourceDetailView(DetailView):
@@ -39,6 +41,7 @@ class InstitutionListView(ListView):
     template_name = 'archive/institution_list.html'
     context_object_name = 'institutions'
     paginate_by = 50
+    ordering = [Lower('name'), 'pk']  # come Ruby: order('lower(name)')
 
 
 class InstitutionDetailView(DetailView):
@@ -58,6 +61,7 @@ class HeadingListView(ListView):
     template_name = 'archive/heading_list.html'
     context_object_name = 'headings'
     paginate_by = 50
+    ordering = ['name', 'pk']  # come Ruby: sort_column di default "headings.name"
 
 
 class HeadingDetailView(DetailView):
@@ -107,6 +111,7 @@ class AnagraphicListView(ListView):
     template_name = 'archive/anagraphic_list.html'
     context_object_name = 'anagraphics'
     paginate_by = 50
+    ordering = ['name', 'pk']  # come Ruby: sort_column di default "anagraphics.name"
 
 
 class AnagraphicDetailView(DetailView):

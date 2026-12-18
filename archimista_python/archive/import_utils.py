@@ -513,13 +513,24 @@ class AEFImporter:
         new_unit_id = self.id_map.get((Unit, str(legacy_unit_id)))
         if new_unit_id:
             clean_fields = self.clean_fields(Sc2Author, fields, ['unit_id', 'id'])
-            Sc2Author.objects.create(unit_id=new_unit_id, **clean_fields)
+            author = Sc2Author.objects.create(unit_id=new_unit_id, **clean_fields)
+            # AEF Ruby: i figli (sc2_attribution_reason) hanno legacy_id = legacy_current_id del padre
+            if fields.get('legacy_current_id') is not None:
+                self.id_map[('sc2_author_current', str(fields['legacy_current_id']))] = author.id
             # Store mapping for nested Sc2AttributionReason
             self.id_map[(Sc2Author, str(fields.get('legacy_id')))] = Sc2Author.objects.filter(
                 unit_id=new_unit_id, autr=clean_fields.get('autr')
             ).first().id if 'autr' in clean_fields else None
 
     def import_sc2_attribution_reason(self, fields):
+        # AEF Ruby: niente unit_id, legacy_id = legacy_current_id dell'autore
+        # (vedi update_sc2_second_level_relations in import.rb)
+        if not fields.get('unit_id'):
+            author_id = self.id_map.get(('sc2_author_current', str(fields.get('legacy_id'))))
+            if author_id:
+                clean_fields = self.clean_fields(Sc2AttributionReason, fields, ['sc2_author_id', 'id', 'unit_id'])
+                Sc2AttributionReason.objects.create(sc2_author_id=author_id, **clean_fields)
+                return
         # Export stores unit_id; resolve to the most recent Sc2Author for that unit
         legacy_unit_id = fields.get('unit_id') or fields.get('sc2_author_id')
         new_unit_id = self.id_map.get((Unit, str(legacy_unit_id)))
@@ -535,9 +546,19 @@ class AEFImporter:
         new_unit_id = self.id_map.get((Unit, str(legacy_unit_id)))
         if new_unit_id:
             clean_fields = self.clean_fields(Sc2Commission, fields, ['unit_id', 'id'])
-            Sc2Commission.objects.create(unit_id=new_unit_id, **clean_fields)
+            commission = Sc2Commission.objects.create(unit_id=new_unit_id, **clean_fields)
+            # AEF Ruby: i figli (sc2_commission_name) hanno legacy_id = legacy_current_id del padre
+            if fields.get('legacy_current_id') is not None:
+                self.id_map[('sc2_commission_current', str(fields['legacy_current_id']))] = commission.id
 
     def import_sc2_commission_name(self, fields):
+        # AEF Ruby: niente unit_id, legacy_id = legacy_current_id della committenza
+        if not fields.get('unit_id'):
+            commission_id = self.id_map.get(('sc2_commission_current', str(fields.get('legacy_id'))))
+            if commission_id:
+                clean_fields = self.clean_fields(Sc2CommissionName, fields, ['sc2_commission_id', 'id', 'unit_id'])
+                Sc2CommissionName.objects.create(sc2_commission_id=commission_id, **clean_fields)
+                return
         # Export stores unit_id; resolve to the most recent Sc2Commission for that unit
         legacy_unit_id = fields.get('unit_id') or fields.get('sc2_commission_id')
         new_unit_id = self.id_map.get((Unit, str(legacy_unit_id)))

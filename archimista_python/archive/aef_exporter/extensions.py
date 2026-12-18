@@ -48,20 +48,25 @@ def export_unit_extensions(data_file, unit_ids):
     for obj in Sc2VisualElement.objects.filter(unit_id__in=unit_ids):
         _ext_record(data_file, obj)
 
+    # Come Ruby (export.rb, export_units_related_entities): sc2_authors e
+    # sc2_commissions portano legacy_current_id = proprio id, e i figli di
+    # secondo livello hanno legacy_id = id del padre. L'import Ruby
+    # (update_sc2_second_level_relations) li ricollega con questa coppia.
+    # 'unit_id' resta nei figli: l'import Python lo usa per ricollegarli.
     for obj in Sc2Author.objects.filter(unit_id__in=unit_ids):
-        _ext_record(data_file, obj)
+        _ext_record(data_file, obj, legacy_current_id=obj.id)
         for reason in obj.sc2_attribution_reasons.all():
             rfields = model_to_dict(reason, EXTENSION_EXCLUDE)
             rfields['unit_id'] = obj.unit_id
-            rfields['legacy_id'] = obj.unit_id
+            rfields['legacy_id'] = obj.id
             write_record(data_file, Sc2AttributionReason, rfields)
 
     for obj in Sc2Commission.objects.filter(unit_id__in=unit_ids):
-        _ext_record(data_file, obj)
+        _ext_record(data_file, obj, legacy_current_id=obj.id)
         for cname in obj.sc2_commission_names.all():
             cfields = model_to_dict(cname, EXTENSION_EXCLUDE)
             cfields['unit_id'] = obj.unit_id
-            cfields['legacy_id'] = obj.unit_id
+            cfields['legacy_id'] = obj.id
             write_record(data_file, Sc2CommissionName, cfields)
 
     for obj in Sc2Technique.objects.filter(unit_id__in=unit_ids):
@@ -133,14 +138,16 @@ def export_unit_extensions(data_file, unit_ids):
         _ext_record(data_file, obj)
 
 
-def _ext_record(data_file, obj):
-    """Write a generic extension record."""
+def _ext_record(data_file, obj, legacy_current_id=None):
+    """Write a unit extension record (sc2_*, fsc_*, fe_*).
+
+    Come Ruby, legacy_id = id dell'unita' madre: l'import Ruby ricollega il
+    record all'unita' importata confrontando legacy_id con units.legacy_id.
+    """
     fields = model_to_dict(obj, EXTENSION_EXCLUDE)
-    # Detect FK field name
-    for f in obj._meta.get_fields():
-        if f.is_relation and f.concrete and f.name.endswith('_id'):
-            fields['legacy_id'] = getattr(obj, f.name)
-            break
+    fields['legacy_id'] = obj.unit_id
+    if legacy_current_id is not None:
+        fields['legacy_current_id'] = legacy_current_id
     write_record(data_file, type(obj), fields)
 
 

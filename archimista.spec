@@ -30,7 +30,7 @@ hiddenimports = [
     'django.core.management',
     'django.core.management.commands.migrate',
     'django.core.management.commands.runserver',
-    'django.core.management.commands.collectstatic',
+    'django.contrib.staticfiles.management.commands.collectstatic',
     'django.core.management.commands.check',
     'django.template.backends.django',
     'django.db.backends.sqlite3',

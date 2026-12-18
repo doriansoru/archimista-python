@@ -21,6 +21,7 @@ Utilizzo:
 NOTA: Usa il Python del venv del progetto per avere Django disponibile.
 """
 
+import re
 import subprocess
 import sys
 import os
@@ -86,21 +87,23 @@ def parse_server_output(output):
 
 
 def parse_pytest_output(output):
-    """Parsa l'output di pytest per estrarre conteggi."""
+    """Parsa l'output di pytest per estrarre conteggi.
+
+    Legge la riga di riepilogo finale, es.:
+      "==== 36 passed, 1 warning in 153.11s ===="
+      "==== 2 failed, 33 passed, 1 error in 10.5s ===="
+    Gli errori (es. browser mancante, errori di setup) contano come falliti.
+    """
     passed = failed = 0
     for line in output.splitlines():
-        # pytest summary: "35 passed, 2 failed in 10.5s"
-        if 'passed' in line and 'failed' in line:
-            try:
-                parts = line.split(',')
-                for part in parts:
-                    part = part.strip()
-                    if 'passed' in part:
-                        passed = int(part.split()[0])
-                    elif 'failed' in part:
-                        failed = int(part.split()[0])
-            except (ValueError, IndexError):
-                pass
+        if not re.search(r'\d+ (passed|failed|errors?)\b', line) or ' in ' not in line:
+            continue
+        counts = dict(
+            (kind, int(n))
+            for n, kind in re.findall(r'(\d+) (passed|failed|errors?)\b', line)
+        )
+        passed = counts.get('passed', 0)
+        failed = counts.get('failed', 0) + counts.get('error', 0) + counts.get('errors', 0)
     return passed, failed
 
 
