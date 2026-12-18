@@ -6,6 +6,9 @@
 <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Fondi</a></li>
+        {% for f in fond.ancestor_nodes %}
+        <li class="breadcrumb-item"><a href="{% url 'archive:fond_detail' f.pk %}">{{ f.name|default:"Senza nome" }}</a></li>
+        {% endfor %}
         <li class="breadcrumb-item active">{{ fond.name }}</li>
     </ol>
 </nav>
@@ -394,9 +397,10 @@
         </div>
         {% endif %}
         <div class="list-group list-group-flush">
-            {% for unit in fond.units.all %}
+            {% for row in unit_rows %}{% with unit=row.unit %}
             <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2" style="padding-left: {{ row.indent }}rem;">
+                    {% if row.depth %}<span class="text-muted" aria-hidden="true">└</span>{% endif %}
                     <input type="checkbox" class="unit-checkbox form-check-input" value="{{ unit.pk }}" data-unit-title="{{ unit.title|default:'Senza titolo' }}">
                     <div>
                         <h6 class="mb-0 fw-bold">{{ unit.title|default:"Senza titolo" }}</h6>
@@ -415,7 +419,7 @@
                     </a>
                 </div>
             </div>
-            {% empty %}
+            {% endwith %}{% empty %}
             <div class="p-4 text-center text-muted fst-italic">
                 Nessuna unità registrata per questo fondo.
                 {% if fond.children.exists %}

@@ -103,6 +103,20 @@ class FondForm(forms.ModelForm):
             'published': 'Pubblicato',
         }
     
+    def clean_parent(self):
+        """Il fondo padre non può essere il fondo stesso o un suo discendente."""
+        parent = self.cleaned_data.get('parent')
+        if parent is not None and self.instance.pk:
+            node, seen = parent, set()
+            while node is not None and node.pk not in seen:
+                if node.pk == self.instance.pk:
+                    raise forms.ValidationError(
+                        "Il fondo padre non può essere il fondo stesso o uno dei suoi sottofondi."
+                    )
+                seen.add(node.pk)
+                node = node.parent
+        return parent
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Set Select2 minimum-input-length=0 if few items (shows all options immediately)

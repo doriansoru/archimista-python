@@ -9,8 +9,14 @@
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Archivio</a></li>
                 {% if unit.fond %}
+                {% for f in unit.fond.ancestor_nodes %}
+                <li class="breadcrumb-item"><a href="{% url 'archive:fond_detail' f.pk %}">{{ f.name|default:"Senza nome" }}</a></li>
+                {% endfor %}
                 <li class="breadcrumb-item"><a href="{% url 'archive:fond_detail' unit.fond.pk %}">{{ unit.fond.name }}</a></li>
                 {% endif %}
+                {% for u in unit.ancestor_nodes %}
+                <li class="breadcrumb-item"><a href="{% url 'archive:unit_detail' u.pk %}">{{ u.title|default:"Senza titolo" }}</a></li>
+                {% endfor %}
                 <li class="breadcrumb-item active">{{ unit.title|default:"Senza titolo" }}</li>
             </ol>
         </nav>

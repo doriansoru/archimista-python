@@ -239,6 +239,51 @@ class UnitForm(forms.ModelForm):
                 self.instance.physical_type_term_id = matching_term.pk
                 self.initial['physical_type_term'] = matching_term.pk
 
+    def clean(self):
+        """Coerenza della gerarchia: stesso fondo del padre, niente cicli, max 3 livelli."""
+        cleaned = super().clean()
+        parent = cleaned.get('parent')
+        if parent is None:
+            return cleaned
+
+        # Il fondo segue quello dell'unità padre
+        fond = cleaned.get('fond')
+        if fond is None:
+            cleaned['fond'] = parent.fond
+        elif parent.fond_id != fond.pk:
+            self.add_error('parent', "L'unità padre appartiene a un altro fondo.")
+            return cleaned
+
+        # Niente cicli: il padre non può essere l'unità stessa o un suo discendente
+        node, seen = parent, set()
+        while node is not None and node.pk not in seen:
+            if self.instance.pk and node.pk == self.instance.pk:
+                self.add_error('parent', "L'unità padre non può essere l'unità stessa o una sua sottounità.")
+                return cleaned
+            seen.add(node.pk)
+            node = node.parent
+
+        # Livelli: unità (0), sottounità (1), sotto-sottounità (2)
+        parent_depth = parent.compute_ancestry()[1]
+        subtree_height = self._subtree_height(self.instance) if self.instance.pk else 0
+        if parent_depth + 1 + subtree_height > Unit.MAX_LEVEL_OF_NODES:
+            self.add_error(
+                'parent',
+                "Superato il numero massimo di livelli (unità, sottounità, sotto-sottounità).",
+            )
+        return cleaned
+
+    @classmethod
+    def _subtree_height(cls, unit, _seen=None):
+        _seen = _seen if _seen is not None else {unit.pk}
+        height = 0
+        for child in unit.children.all():
+            if child.pk in _seen:
+                continue
+            _seen.add(child.pk)
+            height = max(height, 1 + cls._subtree_height(child, _seen))
+        return height
+
     def save(self, commit=True):
         """Sincronizza i campi term con i campi testo al salvataggio."""
         instance = super().save(commit=False)

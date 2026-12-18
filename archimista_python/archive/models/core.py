@@ -17,7 +17,76 @@ class Group(models.Model):
         return self.name
 
 
-class Fond(models.Model):
+class AncestryMixin:
+    """Mantiene `ancestry`/`ancestry_depth` coerenti con `parent` (come la gem Ruby ancestry).
+
+    `ancestry` è la catena degli id degli antenati dalla radice al padre ("1/5/9"),
+    None per i nodi radice; `ancestry_depth` è il numero di antenati.
+    Il calcolo segue la catena dei `parent`, quindi non dipende dal fatto che
+    l'ancestry dei padri sia già corretta.
+    """
+
+    def compute_ancestry(self):
+        chain = []
+        seen = {self.pk} if self.pk else set()
+        node = self.parent
+        while node is not None and node.pk not in seen:
+            seen.add(node.pk)
+            chain.append(node.pk)
+            node = node.parent
+        chain.reverse()
+        return ('/'.join(str(i) for i in chain) or None), len(chain)
+
+    @property
+    def ancestor_nodes(self):
+        """Antenati dalla radice al padre diretto (escluso il nodo stesso)."""
+        nodes, seen = [], {self.pk}
+        node = self.parent
+        while node is not None and node.pk not in seen:
+            seen.add(node.pk)
+            nodes.append(node)
+            node = node.parent
+        nodes.reverse()
+        return nodes
+
+    def save(self, *args, **kwargs):
+        old = None
+        if self.pk:
+            old = type(self).objects.filter(pk=self.pk).values_list('ancestry', 'ancestry_depth').first()
+        self.ancestry, self.ancestry_depth = self.compute_ancestry()
+        update_fields = kwargs.get('update_fields')
+        if update_fields is not None:
+            kwargs['update_fields'] = set(update_fields) | {'ancestry', 'ancestry_depth'}
+        super().save(*args, **kwargs)
+        # Se è cambiata la posizione nell'albero, aggiorna a cascata i discendenti
+        if old is not None and old != (self.ancestry, self.ancestry_depth):
+            for child in type(self).objects.filter(parent_id=self.pk):
+                child.save(update_fields=['ancestry', 'ancestry_depth'])
+
+    @classmethod
+    def rebuild_ancestry(cls, queryset=None):
+        """Ricalcola ancestry/ancestry_depth dai `parent`. Restituisce i record corretti."""
+        rows = cls.objects.values_list('pk', 'parent_id', 'ancestry', 'ancestry_depth')
+        parents = {pk: parent_id for pk, parent_id, _, _ in rows}
+        targets = set(queryset.values_list('pk', flat=True)) if queryset is not None else None
+        fixed = 0
+        for pk, _parent_id, ancestry, depth in rows:
+            if targets is not None and pk not in targets:
+                continue
+            chain, seen, node = [], {pk}, parents.get(pk)
+            while node is not None and node not in seen:
+                seen.add(node)
+                chain.append(node)
+                node = parents.get(node)
+            chain.reverse()
+            new = ('/'.join(str(i) for i in chain) or None, len(chain))
+            if new != (ancestry, depth):
+                cls.objects.filter(pk=pk).update(ancestry=new[0], ancestry_depth=new[1])
+                fixed += 1
+        return fixed
+
+
+class Fond(AncestryMixin, models.Model):
     parent = models.ForeignKey('self', on_delete=models.CASCADE, related_name='children', null=True, blank=True)
     ancestry = models.CharField(max_length=255, null=True, blank=True)
     ancestry_depth = models.IntegerField(null=True, blank=True)
@@ -390,7 +459,7 @@ class Classification(models.Model):
         return self.parent is None
 
 
-class Unit(models.Model):
+class Unit(AncestryMixin, models.Model):
     parent = models.ForeignKey('self', on_delete=models.CASCADE, related_name='children', null=True, blank=True)
     fond = models.ForeignKey(Fond, on_delete=models.CASCADE, related_name='units', null=True, blank=True)
     root_fond = models.ForeignKey(Fond, on_delete=models.CASCADE, related_name='root_units', null=True, blank=True)

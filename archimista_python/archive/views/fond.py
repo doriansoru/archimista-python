@@ -32,7 +32,34 @@ class FondDetailView(DetailView):
             content_type=ContentType.objects.get_for_model(self.object),
             object_id=self.object.pk
         ).order_by('order_date')
+        context['unit_rows'] = self._unit_rows(self.object)
         return context
+
+    @staticmethod
+    def _unit_rows(fond):
+        """Unità del fondo in ordine gerarchico (visita in profondità) con il livello di rientro."""
+        units = list(fond.units.all().order_by('position', 'sequence_number', 'pk'))
+        ids = {u.pk for u in units}
+        children = {}
+        for u in units:
+            # Le unità con padre in un altro fondo vengono trattate come radici
+            key = u.parent_id if u.parent_id in ids else None
+            children.setdefault(key, []).append(u)
+
+        rows, seen = [], set()
+
+        def visit(parent_key, depth):
+            for u in children.get(parent_key, []):
+                if u.pk in seen:
+                    continue
+                seen.add(u.pk)
+                rows.append({'unit': u, 'depth': depth, 'indent': depth * 2})
+                visit(u.pk, depth + 1)
+
+        visit(None, 0)
+        # Eventuali unità rimaste fuori (riferimenti circolari) in coda, senza rientro
+        rows.extend({'unit': u, 'depth': 0, 'indent': 0} for u in units if u.pk not in seen)
+        return rows
 
 class FondFormView(View):
     """Vista comune per creare/modificare fondi con tutte le estensioni.

@@ -850,6 +850,9 @@ class AEFImporter:
             parent_id = self.id_map.get((model_class, str(legacy_parent_id)))
             if parent_id:
                 model_class.objects.filter(id=obj_id).update(parent_id=parent_id)
+        # update() salta save(): ricalcola ancestry/ancestry_depth dai parent appena collegati
+        for model_class in {mc for mc, _, _ in self.pending_hierarchy}:
+            model_class.rebuild_ancestry()
 
     def process_pending_unit_fond_links(self):
         for unit_id, legacy_fond_id, legacy_root_fond_id in self.pending_unit_fond_links:
