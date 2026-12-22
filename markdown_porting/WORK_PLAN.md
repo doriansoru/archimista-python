@@ -6,6 +6,11 @@ Confronto con https://github.com/francesco74/archimista (copia in `../v4/archimi
 
 1. ✅ **Ricerca** (2026-12-22): vedi CHANGELOG.
 2. ✅ **Export ICAR-IMPORT e SAN** (2026-12-22): vedi CHANGELOG.
+   - ⬜ **Prove con un archivio completo** (prima del punto 3), su database di prova:
+     - ogni campo di ogni scheda compilato, partendo da `Filler` e `full_archive` in `tests/test_xml_export.py`;
+     - AEF andata e ritorno in un database vuoto, confronto campo per campo (è il formato dei backup);
+     - schede e maschere: tutto visibile, salvare senza modifiche non cambia nulla; report PDF e RTF; ricerca;
+     - Archimista 4 in container con Podman (Docker non è installato): immagine dal `Dockerfile` di `../v4/archimista` e MySQL 8.4 vuoto. Non usare `docker/docker-compose.yml`, che avvia le immagini del 2021 con MySQL 5.7. Importare lì AEF e ICAR, confrontare, poi AEF dalla v4 a Python.
 3. ⬜ **Formattazione Textile**: mostrarla in schede e report, editor visuale (`public/javascripts/textile-editor.js`). Il riconoscimento c'è già (`archive/textile.py`, usato dall'export).
 4. ⬜ **Import ICAR/EAD** (`app/models/import.rb`): dopo i punti 2 e 3, così si può provare andata e ritorno.
 
