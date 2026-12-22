@@ -5,9 +5,14 @@ PDF: HTML template → WeasyPrint (come Ruby usa HTML ERB → wkhtmltopdf/PDFKit
 RTF: RtfBuilder + RtfWriter (come Ruby).
 """
 
+import mimetypes
 import os
 import tempfile
 import time
+from urllib.parse import unquote, urlsplit
+
+from django.conf import settings
+from django.contrib.staticfiles import finders
 from django.views import View
 from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse, JsonResponse
@@ -25,6 +30,31 @@ from archimista_python.archive.report_support import (
     make_html,
 )
 from archimista_python.archive.rtf_builder import RtfBuilder
+
+
+def _pdf_url_fetcher(base_url):
+    """Risorse per WeasyPrint: solo file statici letti dal disco e URL data:.
+
+    Niente richieste di rete: il server non deve richiamare se stesso e il testo
+    di una scheda non deve poter far leggere siti esterni o file locali.
+    """
+    from weasyprint.urls import URLFetcher, URLFetcherResponse
+
+    origin = urlsplit(base_url)[:2]
+
+    class LocalFetcher(URLFetcher):
+        def fetch(self, url, headers=None):
+            parts = urlsplit(url)
+            if parts.scheme == 'data':
+                return super().fetch(url, headers)
+            if parts[:2] == origin and parts.path.startswith(settings.STATIC_URL):
+                path = finders.find(unquote(parts.path[len(settings.STATIC_URL):]))
+                if path:
+                    content_type = mimetypes.guess_type(path)[0] or 'application/octet-stream'
+                    return URLFetcherResponse(url, open(path, 'rb'), {'Content-Type': content_type})
+            raise ValueError(f'Risorsa non consentita nel PDF: {url}')
+
+    return LocalFetcher(allowed_protocols=['data'])
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -197,7 +227,9 @@ class InventoryReportView(View):
             from weasyprint.text.fonts import FontConfiguration
 
             font_config = FontConfiguration()
-            html_doc = HTML(string=html_str, base_url=request.build_absolute_uri('/'))
+            base_url = request.build_absolute_uri('/')
+            html_doc = HTML(string=html_str, base_url=base_url,
+                            url_fetcher=_pdf_url_fetcher(base_url))
             css = CSS(string="""
                 @page {
                     size: A4;

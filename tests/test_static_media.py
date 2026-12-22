@@ -60,6 +60,23 @@ def run():
                 assert target.exists(), f'{css.name}: manca {ref}'
     test("Font e immagini dei CSS presenti in locale", _test_css_references)
 
+    def _test_pdf_fetcher():
+        from archimista_python.archive.views.reports import _pdf_url_fetcher
+        base = 'http://127.0.0.1:8000/'
+        fetch = _pdf_url_fetcher(base)
+        resp = fetch(base + 'static/vendor/bootstrap/bootstrap.min.css')
+        assert resp.content_type == 'text/css' and resp.read(20)
+        resp.close()
+        assert fetch('data:text/plain,ciao').read() == b'ciao'
+        for url in ('http://example.com/x.css', 'file:///etc/passwd', base + 'login/',
+                    base + 'static/../settings.py', base + 'static/%2e%2e/settings.py'):
+            try:
+                fetch(url)
+            except Exception:
+                continue
+            raise AssertionError(f'Risorsa accettata: {url}')
+    test("PDF: solo risorse statiche locali", _test_pdf_fetcher)
+
     tmp = tempfile.mkdtemp()
     root = Path(tmp) / 'media'
     root.mkdir()
