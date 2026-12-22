@@ -18,14 +18,13 @@ class LoginRequiredMiddleware:
     - /logout/
     - /admin/
     - /static/
-    - /media/
 
     Se l'utente autenticato deve cambiare la password (UserProfile.must_change_password),
     può accedere solo alla pagina di cambio password, al logout e ai file statici.
     """
 
     # Percorsi accessibili senza autenticazione
-    PUBLIC_PREFIXES = ['login', 'logout', 'admin', 'static', 'media']
+    PUBLIC_PREFIXES = ['login', 'logout', 'admin', 'static']
     # Percorsi accessibili quando il cambio password è obbligatorio
     PASSWORD_CHANGE_PREFIXES = ['password-change', 'logout', 'static']
 

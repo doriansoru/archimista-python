@@ -163,6 +163,7 @@ hiddenimports = [
     'archimista_python.archive.views.entities',
     'archimista_python.archive.views.classifications',
     'archimista_python.archive.views.digital_objects',
+    'archimista_python.archive.views.media',
     'archimista_python.archive.views.advanced_search',
     'archimista_python.archive.views.quality_checks',
     'archimista_python.archive.views.unit_list',
@@ -183,7 +184,10 @@ hiddenimports = [
 # ---------------------------------------------------------------------------
 # Data files
 # ---------------------------------------------------------------------------
-datas = []
+from PyInstaller.utils.hooks import collect_data_files
+
+# File statici e template di Django admin e Select2 (serviti dall'app stessa)
+datas = collect_data_files('django') + collect_data_files('django_select2')
 
 # HTML templates
 templates_dir = PROJECT / 'archimista_python' / 'archive' / 'templates'

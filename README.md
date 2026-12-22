@@ -188,6 +188,9 @@ python seed_admin_user.py   # crea l'utente admin
 python manage.py runserver
 ```
 
+Gli errori dettagliati nel browser sono disattivati; per attivarli durante lo
+sviluppo: `DJANGO_DEBUG=1 python manage.py runserver`.
+
 ---
 
 ## Installazione rapida (Windows)

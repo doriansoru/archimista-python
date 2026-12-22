@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+import mimetypes
 import sys
 import os
 
@@ -66,8 +67,9 @@ def _load_or_create_secret_key():
 
 SECRET_KEY = _load_or_create_secret_key()
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
+# Spento per impostazione predefinita: con DEBUG attivo le pagine di errore mostrano
+# codice, impostazioni e dati. Per lo sviluppo: DJANGO_DEBUG=1 python manage.py runserver
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
 
@@ -177,6 +179,14 @@ LOGOUT_REDIRECT_URL = 'archive:login'
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+# Relativo a questo file (non a BASE_DIR) perché nel bundle PyInstaller i dati
+# dell'app non stanno accanto all'eseguibile.
+STATICFILES_DIRS = [Path(__file__).resolve().parent / 'static']
+
+# Su Windows i tipi MIME vengono dal registro e .js può risultare text/plain:
+# con X-Content-Type-Options: nosniff il browser rifiuterebbe gli script.
+mimetypes.add_type('text/javascript', '.js')
+mimetypes.add_type('text/css', '.css')
 
 # Media files (user uploads)
 MEDIA_URL = 'media/'
@@ -185,3 +195,16 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # File upload settings (allineato a Ruby: max 8MB)
 FILE_UPLOAD_MAX_MEMORY_SIZE = 8 * 1024 * 1024  # 8 MB
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10 MB (deve essere > FILE_UPLOAD_MAX_MEMORY_SIZE)
+
+# Con DEBUG=False Django non stampa più i traceback degli errori 500 in console:
+# li riattiviamo, altrimenti gli errori sparirebbero senza traccia.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'stderr': {'class': 'logging.StreamHandler', 'level': 'ERROR'},
+    },
+    'loggers': {
+        'django.request': {'handlers': ['stderr'], 'level': 'ERROR', 'propagate': False},
+    },
+}
