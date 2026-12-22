@@ -6,11 +6,11 @@ RTF: RtfBuilder + RtfWriter (come Ruby).
 """
 
 import os
+import tempfile
 import time
 from django.views import View
 from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse, JsonResponse
-from django.conf import settings
 from django.db.models import Q
 
 from archimista_python.archive.models import (
@@ -81,6 +81,27 @@ def _get_fond_subtree(fond_id):
 # ──────────────────────────────────────────────────────────────────────────────
 # Report Index
 # ──────────────────────────────────────────────────────────────────────────────
+
+def _rtf_response(target_id, filename, build_method, params, cookies):
+    """Genera un RTF in una cartella temporanea privata e lo restituisce come download.
+
+    Prima il file veniva scritto in MEDIA_ROOT con un nome prevedibile: due richieste
+    nello stesso secondo si sovrascrivevano, il file restava se la generazione
+    falliva ed era scaricabile da /media/ senza login. La cartella temporanea viene
+    sempre eliminata, anche in caso di errore.
+    """
+    with tempfile.TemporaryDirectory(prefix='archimista-rtf-') as tmp_dir:
+        dest_file = os.path.join(tmp_dir, filename)
+        builder = RtfBuilder(target_id=target_id, dest_file=dest_file)
+        getattr(builder, build_method)(params, cookies)
+        if not os.path.exists(dest_file):
+            return HttpResponse("Errore nella generazione RTF", status=500)
+        with open(dest_file, 'rb') as f:
+            content = f.read()
+    response = HttpResponse(content, content_type='application/rtf')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return response
+
 
 class ReportIndexView(View):
     """Pagina indice per i report."""
@@ -209,21 +230,7 @@ class InventoryReportView(View):
     @staticmethod
     def _generate_rtf(request, fond_id, filename, params, cookies, entity_type):
         """Genera RTF usando RtfBuilder."""
-        downloads_dir = getattr(settings, 'MEDIA_ROOT', '/tmp')
-        dest_file = os.path.join(downloads_dir, filename)
-
-        builder = RtfBuilder(target_id=fond_id, dest_file=dest_file)
-        builder.build_fond_rtf_file(params, cookies)
-
-        if os.path.exists(dest_file):
-            with open(dest_file, 'rb') as f:
-                content = f.read()
-            response = HttpResponse(content, content_type='application/rtf')
-            response['Content-Disposition'] = f'attachment; filename="{filename}"'
-            # Clean up
-            os.remove(dest_file)
-            return response
-        return HttpResponse("Errore nella generazione RTF", status=500)
+        return _rtf_response(fond_id, filename, 'build_fond_rtf_file', params, cookies)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -317,20 +324,8 @@ class ProjectReportView(View):
 
     @staticmethod
     def _generate_rtf(request, project_id, filename, params, cookies):
-        downloads_dir = getattr(settings, 'MEDIA_ROOT', '/tmp')
-        dest_file = os.path.join(downloads_dir, filename)
-
-        builder = RtfBuilder(target_id=project_id, dest_file=dest_file)
-        builder.build_project_rtf_file(params, cookies)
-
-        if os.path.exists(dest_file):
-            with open(dest_file, 'rb') as f:
-                content = f.read()
-            response = HttpResponse(content, content_type='application/rtf')
-            response['Content-Disposition'] = f'attachment; filename="{filename}"'
-            os.remove(dest_file)
-            return response
-        return HttpResponse("Errore nella generazione RTF", status=500)
+        """Genera RTF usando RtfBuilder."""
+        return _rtf_response(project_id, filename, 'build_project_rtf_file', params, cookies)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -427,20 +422,8 @@ class CustodianReportView(View):
 
     @staticmethod
     def _generate_rtf(request, custodian_id, filename, params, cookies):
-        downloads_dir = getattr(settings, 'MEDIA_ROOT', '/tmp')
-        dest_file = os.path.join(downloads_dir, filename)
-
-        builder = RtfBuilder(target_id=custodian_id, dest_file=dest_file)
-        builder.build_custodian_rtf_file(params, cookies)
-
-        if os.path.exists(dest_file):
-            with open(dest_file, 'rb') as f:
-                content = f.read()
-            response = HttpResponse(content, content_type='application/rtf')
-            response['Content-Disposition'] = f'attachment; filename="{filename}"'
-            os.remove(dest_file)
-            return response
-        return HttpResponse("Errore nella generazione RTF", status=500)
+        """Genera RTF usando RtfBuilder."""
+        return _rtf_response(custodian_id, filename, 'build_custodian_rtf_file', params, cookies)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
