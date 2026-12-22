@@ -258,10 +258,13 @@ signtool sign /f certificate.pfx /p password /t http://timestamp.digicert.com ou
 - Non-critical — the app still works without collected statics
 
 ### WeasyPrint / GTK issues on Windows
-WeasyPrint requires GTK3 DLLs. PyInstaller usually bundles them automatically.
-If not:
-1. Install GTK3 from https://github.com/tschoonj/GTK-for-Windows-Runtime-Environment-Installer
-2. Or manually copy the GTK3 `bin` folder into the bundle
+WeasyPrint (PDF reports) needs the Pango DLLs. PyInstaller bundles them only if they are
+in `PATH` during the build:
+1. Install MSYS2 (https://www.msys2.org/), then in its shell: `pacman -S mingw-w64-ucrt-x86_64-pango`
+2. In the build prompt: `set PATH=C:\msys64\ucrt64\bin;%PATH%`, then run `build_installer.bat`
+3. Check the result: `python tests_bundle\smoke_bundle.py dist\archimista`
+
+The GitHub workflow does all of this, and does not publish the release if the check fails.
 
 ### Inno Setup "file not found" errors
 - Make sure `dist\archimista\` exists (run Stage 1 first)

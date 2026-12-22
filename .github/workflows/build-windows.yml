@@ -30,11 +30,31 @@ jobs:
           pip install -r requirements.txt
           pip install pyinstaller
 
+      # Pango e fontconfig: servono a WeasyPrint per i report PDF
+      - name: Install Pango (MSYS2)
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-pango
+
       - name: Collect static files
         run: python manage.py collectstatic --no-input --clear
 
       - name: Build with PyInstaller
-        run: pyinstaller --clean archimista.spec
+        env:
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          # Solo in questo passo: PyInstaller copia nel pacchetto le DLL che trova nel PATH
+          $env:PATH = "$env:MSYS2_LOCATION\ucrt64\bin;$env:PATH"
+          pyinstaller --clean archimista.spec
+
+      # Se il pacchetto non funziona la release non viene pubblicata
+      - name: Test the bundle
+        timeout-minutes: 10
+        env:
+          PYTHONUTF8: '1'
+        run: python tests_bundle/smoke_bundle.py dist/archimista
 
       - name: Create distribution zip
         run: |

@@ -13,3 +13,7 @@ archimista-export_complesso-20260402153816.aef.zip
 .vscode
 secret_key.txt
 admin_credentials.txt
+archimista-portable-windows.zip
+build/
+dist/
+*.sqlite3.bak
