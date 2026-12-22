@@ -6,6 +6,7 @@ Options: include_digital_objects, include_entities (mode full/not-full),
 """
 
 import datetime
+import logging
 from django.views import View
 from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse, HttpResponseRedirect
@@ -14,6 +15,10 @@ from django.contrib import messages
 
 from archimista_python.archive.aef_exporter import AEFExporter
 from archimista_python.archive.models import Fond, Custodian, Project, Unit, Creator, Source
+
+logger = logging.getLogger(__name__)
+
+EXPORT_ERROR = 'Esportazione non riuscita. I dettagli sono nel log del server.'
 
 
 class ExportAEFView(View):
@@ -113,8 +118,9 @@ class ExportAEFView(View):
             response['Content-Disposition'] = f'attachment; filename="{filename}"'
             return response
 
-        except Exception as e:
-            messages.error(request, f'Errore durante l\'esportazione: {str(e)}')
+        except Exception:
+            logger.exception('Esportazione AEF non riuscita')
+            messages.error(request, EXPORT_ERROR)
             return self.get(request)
 
 
@@ -138,8 +144,9 @@ class ExportFondAEFView(View):
             response = HttpResponse(zip_bytes, content_type='application/zip')
             response['Content-Disposition'] = f'attachment; filename="{filename}"'
             return response
-        except Exception as e:
-            messages.error(request, f'Errore durante l\'esportazione: {str(e)}')
+        except Exception:
+            logger.exception('Esportazione AEF non riuscita')
+            messages.error(request, EXPORT_ERROR)
             return HttpResponseRedirect(reverse('archive:fond_detail', kwargs={'pk': pk}))
 
 
@@ -169,6 +176,7 @@ class ExportUnitsAEFView(View):
             response = HttpResponse(zip_bytes, content_type='application/zip')
             response['Content-Disposition'] = f'attachment; filename="{filename}"'
             return response
-        except Exception as e:
-            messages.error(request, f'Errore durante l\'esportazione: {str(e)}')
+        except Exception:
+            logger.exception('Esportazione AEF non riuscita')
+            messages.error(request, EXPORT_ERROR)
             return HttpResponseRedirect(reverse('archive:unit_list'))

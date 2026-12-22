@@ -4,6 +4,7 @@ from django.urls import reverse_lazy
 from django.db import transaction
 from django.db import models
 from django.contrib.contenttypes.models import ContentType
+from archimista_python.archive.views.errors import json_error
 from archimista_python.archive.models import Unit, Event
 from archimista_python.archive.forms import UnitForm
 from archimista_python.archive.views.unit_formsets import (
@@ -308,7 +309,7 @@ def units_classify(request):
         })
 
     except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return json_error(e)
 
 
 # =============================================================================

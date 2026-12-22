@@ -196,6 +196,13 @@ MEDIA_ROOT = BASE_DIR / 'media'
 FILE_UPLOAD_MAX_MEMORY_SIZE = 8 * 1024 * 1024  # 8 MB
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10 MB (deve essere > FILE_UPLOAD_MAX_MEMORY_SIZE)
 
+# Limiti per l'import AEF: un pacchetto compresso ad arte può occupare
+# pochi KB ed espandersi fino a riempire disco e memoria.
+AEF_MAX_UPLOAD_SIZE = 1024 * 1024 * 1024  # 1 GB (file caricato)
+AEF_MAX_UNCOMPRESSED_SIZE = 2 * 1024 * 1024 * 1024  # 2 GB (contenuto estratto)
+AEF_MAX_DATA_JSON_SIZE = 200 * 1024 * 1024  # 200 MB (solo data.json)
+AEF_MAX_ENTRIES = 50_000  # numero di file nel pacchetto
+
 # Con DEBUG=False Django non stampa più i traceback degli errori 500 in console:
 # li riattiviamo, altrimenti gli errori sparirebbero senza traccia.
 LOGGING = {
@@ -206,5 +213,6 @@ LOGGING = {
     },
     'loggers': {
         'django.request': {'handlers': ['stderr'], 'level': 'ERROR', 'propagate': False},
+        'archimista_python': {'handlers': ['stderr'], 'level': 'ERROR', 'propagate': False},
     },
 }

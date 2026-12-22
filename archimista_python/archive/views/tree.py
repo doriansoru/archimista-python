@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.db import transaction
 from django.views.decorators.http import require_http_methods
+from archimista_python.archive.views.errors import json_error
 from archimista_python.archive.models import Fond, Unit
 
 
@@ -59,7 +60,7 @@ def tree_children(request, node_id):
 
         return JsonResponse(data, safe=False)
     except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return json_error(e)
 
 
 def tree_children_fonds_only(request, node_id):
@@ -84,7 +85,7 @@ def tree_children_fonds_only(request, node_id):
 
         return JsonResponse(data, safe=False)
     except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return json_error(e)
 
 
 # =============================================================================
@@ -150,7 +151,7 @@ def tree_create_node(request):
                 }
             })
     except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return json_error(e)
 
 
 @require_http_methods(["PUT", "POST"])
@@ -176,7 +177,7 @@ def tree_rename_node(request, fond_id):
             'node': {k: v for k, v in fond.__dict__.items() if not k.startswith('_')}
         })
     except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return json_error(e)
 
 
 @require_http_methods(["PUT", "POST"])
@@ -243,7 +244,7 @@ def tree_move_node(request, fond_id):
                 'node': {k: v for k, v in fond.__dict__.items() if not k.startswith('_')}
             })
     except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return json_error(e)
 
 
 @require_http_methods(["PUT", "POST"])
@@ -270,7 +271,7 @@ def tree_move_to_trash(request, fond_id):
 
         return JsonResponse({'status': 'success'})
     except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return json_error(e)
 
 
 def tree_trash_view(request, root_id):
@@ -320,7 +321,7 @@ def tree_restore_subtree(request, fond_id):
         if 'application/json' not in request.headers.get('Content-Type', ''):
             from django.shortcuts import redirect
             return redirect('archive:tree_trash', root_id=fond.root.id if fond.root else fond_id)
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return json_error(e)
 
 
 def tree_trashed_children(request, root_id):

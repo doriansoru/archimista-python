@@ -3,9 +3,10 @@ import zipfile
 import os
 import re
 import shutil
+import uuid
 from django.conf import settings
 from django.core.files.base import ContentFile
-from django.db import transaction
+from django.db import models, transaction
 from django.contrib.contenttypes.models import ContentType
 from .models import (
     Group, Fond, Unit, Creator, Custodian, Heading, DigitalObject,
@@ -26,12 +27,36 @@ from .models import (
     Term, Vocabulary, Export, Import, Editor, Activity, CreatorAssociationType,
     Institution, InstitutionEditor,
     Source, SourceUrl,
+    CreatorCorporateType, CustodianType,
 )
 
 _SAFE_TOKEN_RE = re.compile(r'^[A-Za-z0-9_-]+$')
 
 
-class UnsafeAEFError(Exception):
+# Una riga di data.json contiene un solo record
+_MAX_RECORD_SIZE = 20 * 1024 * 1024
+
+# Tabelle di riferimento: le sole a cui un AEF può puntare direttamente per id.
+# Tutti gli altri collegamenti passano da id_map (id del file -> id appena creati).
+_LOOKUP_MODELS = (Term, CustodianType, CreatorCorporateType)
+
+# Campi gestiti dall'applicazione, mai presi dal file
+_MANAGED_FIELDS = {'created_by', 'updated_by', 'ancestry', 'ancestry_depth', 'object_id'}
+
+
+def format_size(size):
+    """Dimensione leggibile (es. '200 MB')."""
+    for unit, factor in (('GB', 1024 ** 3), ('MB', 1024 ** 2), ('KB', 1024)):
+        if size >= factor:
+            return f'{size / factor:.0f} {unit}'
+    return f'{size} byte'
+
+
+class AEFError(Exception):
+    """Problema del pacchetto AEF: il messaggio è pensato per l'utente."""
+
+
+class UnsafeAEFError(AEFError):
     """Il pacchetto AEF contiene percorsi non sicuri (es. '../')."""
 
 
@@ -55,8 +80,11 @@ def _check_safe_digital_object_path(access_token, file_name):
 
 
 class AEFImporter:
-    def __init__(self, zip_path, group_id=1):
+    def __init__(self, zip_path, group_id=1, user_id=None):
         self.zip_path = zip_path
+        self.user_id = user_id  # chi importa: diventa created_by/updated_by
+        self.zip_names = set()
+        self.created_paths = []  # file e cartelle da rimuovere se l'import fallisce
         self.group_id = Group.objects.get_or_create(id=group_id, defaults={'name': 'Imported Group'})[0]
         self.id_map = {} # Maps (model_class, legacy_id) -> new_object_id
         self.pending_rels = [] # List of relations to process in second pass
@@ -64,26 +92,73 @@ class AEFImporter:
         self.pending_unit_fond_links = [] # (unit_id, legacy_fond_id, legacy_root_fond_id)
 
     def run(self):
-        with zipfile.ZipFile(self.zip_path, 'r') as z:
-            # 1. Read data.json
-            if 'data.json' not in z.namelist():
-                raise Exception("Missing data.json in AEF package")
-            
-            with z.open('data.json') as f:
-                with transaction.atomic():
-                    for line in f:
-                        if not line.strip(): continue
-                        data = json.loads(line)
+        try:
+            with zipfile.ZipFile(self.zip_path, 'r') as z:
+                self.check_archive(z)
+                with z.open('data.json') as f, transaction.atomic():
+                    # 1. First pass: create the records
+                    for data in self.read_records(f):
                         self.process_record(data, z)
-                    
+
                     # 2. Second pass: Restore hierarchy first
                     self.process_pending_hierarchy()
-                    
+
                     # 3. Third pass: Link Units to Fond/RootFond
                     self.process_pending_unit_fond_links()
-                    
+
                     # 4. Final pass: Restore M2M relations
                     self.process_pending_relations()
+        except zipfile.BadZipFile as exc:
+            self.remove_created_files()
+            raise AEFError('Il file non è un pacchetto AEF valido o è danneggiato.') from exc
+        except BaseException:
+            # Il database torna indietro da solo, i file già estratti no
+            self.remove_created_files()
+            raise
+
+    def check_archive(self, z):
+        """Controlla contenuto e dimensioni prima di estrarre qualsiasi cosa.
+
+        zipfile non legge mai più byte di quelli dichiarati, quindi
+        i valori dell'indice sono un limite affidabile.
+        """
+        entries = z.infolist()
+        self.zip_names = {i.filename for i in entries}
+        if 'data.json' not in self.zip_names:
+            raise AEFError('Il file non è un pacchetto AEF valido: manca data.json.')
+        if len(entries) > settings.AEF_MAX_ENTRIES:
+            raise AEFError(f'Il pacchetto AEF contiene troppi file (massimo {settings.AEF_MAX_ENTRIES}).')
+        if z.getinfo('data.json').file_size > settings.AEF_MAX_DATA_JSON_SIZE:
+            raise AEFError('data.json supera la dimensione massima di '
+                           f'{format_size(settings.AEF_MAX_DATA_JSON_SIZE)}.')
+        if sum(i.file_size for i in entries) > settings.AEF_MAX_UNCOMPRESSED_SIZE:
+            raise AEFError('Il contenuto del pacchetto AEF supera la dimensione massima di '
+                           f'{format_size(settings.AEF_MAX_UNCOMPRESSED_SIZE)}.')
+
+    def read_records(self, f):
+        """Legge data.json un record per riga, verificandone la struttura."""
+        number = 0
+        while line := f.readline(_MAX_RECORD_SIZE + 1):
+            number += 1
+            if len(line) > _MAX_RECORD_SIZE:
+                raise AEFError(f'data.json: la riga {number} è troppo lunga.')
+            if not line.strip():
+                continue
+            try:
+                data = json.loads(line)
+            except (ValueError, RecursionError) as exc:
+                raise AEFError(f'data.json: la riga {number} non è leggibile.') from exc
+            if not isinstance(data, dict) or not data or not isinstance(next(iter(data.values())), dict):
+                raise AEFError(f'data.json: la riga {number} non contiene un record valido.')
+            yield data
+
+    def remove_created_files(self):
+        for path in reversed(self.created_paths):
+            if os.path.isdir(path):
+                shutil.rmtree(path, ignore_errors=True)
+            elif os.path.exists(path):
+                os.remove(path)
+        self.created_paths = []
 
     def process_record(self, data, z):
         # Data is usually like {"fond": {...}} or {"unit": {...}}
@@ -295,35 +370,55 @@ class AEFImporter:
         return Heading.objects.create(group=self.group_id, **clean_fields)
 
     def import_digital_object(self, fields, z):
-        clean_fields = self.clean_fields(DigitalObject, fields, ['group_id', 'content_type_id', 'object_id', 'attachable', 'attachable_id'])
+        clean_fields = self.clean_fields(DigitalObject, fields, ['access_token', 'attachable_id'])
         access_token = fields.get('access_token')
         file_name = fields.get('asset_file_name')
-        
+
         legacy_unit_id = fields.get('legacy_id')
         new_unit_id = self.id_map.get((Unit, str(legacy_unit_id)))
-        
+
         if new_unit_id:
             _check_safe_digital_object_path(access_token, file_name)
+            # Se il token è già usato (stesso AEF importato due volte) ne serve uno
+            # nuovo, altrimenti verrebbero sovrascritti i file dell'oggetto esistente.
+            token = str(access_token) if access_token else ''
+            base_dir = os.path.join(settings.MEDIA_ROOT, 'digital_objects')
+            if (not token or os.path.exists(os.path.join(base_dir, token))
+                    or DigitalObject.objects.filter(access_token=token).exists()):
+                token = uuid.uuid4().hex[:16]
+
+            # Archimista AEF stores them in public/digital_objects/<token>/<filename>
+            zip_internal_path = f"public/digital_objects/{access_token}/{file_name}"
+            asset = ''
+            if zip_internal_path in self.zip_names:
+                target_dir = os.path.join(base_dir, token)
+                full_path = os.path.join(target_dir, file_name)
+                # Doppio controllo: il percorso finale deve restare dentro media/digital_objects
+                real_base = os.path.realpath(base_dir)
+                if os.path.commonpath([real_base, os.path.realpath(full_path)]) != real_base:
+                    raise UnsafeAEFError(f"Percorso non valido nel pacchetto AEF: {zip_internal_path!r}")
+                os.makedirs(target_dir)
+                self.created_paths.append(target_dir)
+                with z.open(zip_internal_path) as source, open(full_path, 'wb') as target:
+                    shutil.copyfileobj(source, target)
+                asset = f'digital_objects/{token}/{file_name}'
+
+            # 'asset' viene solo dal file appena estratto, mai dal pacchetto: un percorso
+            # scelto da altri farebbe leggere (ed esportare) file qualsiasi del server.
             dobj = DigitalObject.objects.create(
                 group=self.group_id,
                 content_type=ContentType.objects.get_for_model(Unit),
                 object_id=new_unit_id,
+                access_token=token,
+                asset=asset,
                 **clean_fields
             )
-            
-            # Archimista AEF stores them in public/digital_objects/<token>/<filename>
-            zip_internal_path = f"public/digital_objects/{access_token}/{file_name}"
-            if zip_internal_path in z.namelist():
-                # Store in media/digital_objects
-                storage_path = os.path.join('digital_objects', str(access_token), file_name)
-                full_path = os.path.join(settings.MEDIA_ROOT, storage_path)
-                # Doppio controllo: il percorso finale deve restare dentro media/digital_objects
-                base_dir = os.path.realpath(os.path.join(settings.MEDIA_ROOT, 'digital_objects'))
-                if os.path.commonpath([base_dir, os.path.realpath(full_path)]) != base_dir:
-                    raise UnsafeAEFError(f"Percorso non valido nel pacchetto AEF: {zip_internal_path!r}")
-                os.makedirs(os.path.dirname(full_path), exist_ok=True)
-                with z.open(zip_internal_path) as source, open(full_path, 'wb') as target:
-                    shutil.copyfileobj(source, target)
+            if asset and dobj.is_image():
+                self.created_paths += [
+                    os.path.join(settings.MEDIA_ROOT, 'thumbnails', f'{token}_{style}.jpg')
+                    for style in ('thumb', 'medium', 'large')
+                ]
+                dobj.generate_thumbnails()
 
     def import_sc2(self, fields):
         legacy_unit_id = fields.get('legacy_id')
@@ -849,33 +944,47 @@ class AEFImporter:
 
     def import_lang(self, fields):
         clean_fields = self.clean_fields(Lang, fields, ['group_id', 'db_source'])
-        obj = Lang.objects.create(group=self.group_id, **clean_fields)
+        obj = Lang.objects.create(**clean_fields)
         legacy_id = fields.get('legacy_id')
         if legacy_id:
             self.id_map[(Lang, str(legacy_id))] = obj.id
 
     def import_place(self, fields):
         clean_fields = self.clean_fields(Place, fields, ['group_id', 'db_source'])
-        obj = Place.objects.create(group=self.group_id, **clean_fields)
+        obj = Place.objects.create(**clean_fields)
         legacy_id = fields.get('legacy_id')
         if legacy_id:
             self.id_map[(Place, str(legacy_id))] = obj.id
 
     def clean_fields(self, model_class, fields, exclude_list):
-        # Also exclude FK fields by their base name (e.g. 'group') if the _id variant is in exclude_list
-        fk_base_names = set()
-        for f in model_class._meta.get_fields():
-            if f.is_relation and f.concrete:
-                fk_base_names.add(f.name)
+        """Tiene solo i campi del modello che un AEF può legittimamente impostare.
 
-        extended_exclude = set(exclude_list)
-        for exc in exclude_list:
-            if exc.endswith('_id'):
-                base = exc[:-3]
-                if base in fk_base_names:
-                    extended_exclude.add(base)
+        Restano fuori chiave primaria, file, campi gestiti dall'applicazione e
+        collegamenti ad altri record (tranne le tabelle di riferimento).
+        """
+        excluded = set(exclude_list) | _MANAGED_FIELDS
+        cleaned = {}
+        for field in model_class._meta.concrete_fields:
+            key = field.attname
+            if key not in fields or key in excluded or field.name in excluded:
+                continue
+            if field.primary_key or isinstance(field, models.FileField):
+                continue
+            value = fields[key]
+            if field.is_relation and not self.is_valid_lookup(field, value):
+                continue
+            cleaned[key] = value
 
-        return {k: v for k, v in fields.items() if k not in extended_exclude and hasattr(model_class, k)}
+        if self.user_id is not None:
+            names = {f.name for f in model_class._meta.concrete_fields}
+            cleaned.update({k: self.user_id for k in ('created_by', 'updated_by') if k in names})
+        return cleaned
+
+    @staticmethod
+    def is_valid_lookup(field, value):
+        if field.related_model not in _LOOKUP_MODELS:
+            return False
+        return isinstance(value, int) and field.related_model.objects.filter(pk=value).exists()
 
     def process_pending_hierarchy(self):
         for model_class, obj_id, legacy_parent_id in self.pending_hierarchy:
