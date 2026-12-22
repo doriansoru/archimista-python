@@ -85,7 +85,7 @@ ogni modifica.
 
 **Stato del porting**: tutte le funzionalità core di Archimista Ruby sono state
 replicate in Python/Django, con l'aggiunta di export XML (SAN, EAD/ICAR-IMPORT,
-METS), refactoring modulare dell'AEF exporter e **installer Windows standalone**
+METS; ancora parziali: per i backup usare l'AEF), refactoring modulare dell'AEF exporter e **installer Windows standalone**
 (.exe) che include Python embedded e configurazione guidata. Per il dettaglio completo delle
 funzionalità implementate, vedere
 [COMPLETION_STATUS.md](markdown_porting/COMPLETION_STATUS.md) e
@@ -121,7 +121,7 @@ funzionalità implementate, vedere
 ### Strumenti
 
 - **Controllo qualità**: analisi completezza e consistenza dati per fondi, creatori e conservatori
-- **Ricerca avanzata**: filtri multipli per tipo entità, fondo, tipo, pubblicati
+- **Ricerca avanzata**: in tutti i campi, senza distinguere maiuscole e accenti; tutte le parole, almeno una o frase esatta; filtri per tipo di scheda, fondo (sottofondi compresi), tipo, pubblicati
 - **Storico modifiche**: tracciamento di chi ha modificato cosa e quando (EditorLog)
 - **Compilatori**: gestione dei curatori delle schede
 

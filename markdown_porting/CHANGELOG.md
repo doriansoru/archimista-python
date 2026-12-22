@@ -6,6 +6,22 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ---
 
+## In sviluppo (dopo v0.56.0)
+
+### Ricerca (2026-12-22)
+Primo dei quattro punti emersi dal confronto con la 4.0 Ruby della Provincia di Lucca (vedi [WORK_PLAN.md](WORK_PLAN.md)).
+- Nuovo motore `archive/record_search.py`, usato dalla ricerca globale e da quella avanzata.
+- Produttori e conservatori si trovano per nome; maiuscole, accenti e apostrofi tipografici sono indifferenti.
+- Si cerca anche in segnature, identificativi, note e schede SC2, con filtro per gruppo di campi.
+- Tutte le parole, almeno una parola, frase esatta; testo trovato evidenziato nei risultati.
+- Il filtro per fondo comprende i sottofondi e vale per ogni tipo di scheda collegata.
+- Nessun limite al numero di risultati (prima 100 unità e 50 schede per gli altri tipi, senza avviso).
+- Le schede nel cestino non compaiono più.
+- Corretti: filtro "Tipo unità" (usava valori inesistenti), "Ente" per i produttori importati da Ruby, errore con un fondo non valido, link delle pagine con `&` nel testo.
+- La ricerca usa una funzione registrata in SQLite: con un altro database andrebbe adattata.
+
+---
+
 ## Rilascio v0.56.0 - Sicurezza, ruoli utente, uso offline (2026-12-22)
 
 **Dopo l'aggiornamento** eseguire `python manage.py migrate` (l'eseguibile Windows lo fa da solo).

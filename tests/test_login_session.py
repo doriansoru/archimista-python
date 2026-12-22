@@ -45,10 +45,10 @@ def run():
 
     def _lock_expires():
         cache.clear()
-        with override_settings(LOGIN_LOCK_SECONDS=1):
+        with override_settings(LOGIN_LOCK_SECONDS=4):
             fail('l_utente', 7)
             assert login(Client(), 'l_utente', PWD).status_code == 200
-            time.sleep(1.1)
+            time.sleep(4.1)
             assert login(Client(), 'l_utente', PWD).status_code == 302
     test("Il blocco scade e non si prolunga", _lock_expires)
 

@@ -14,12 +14,12 @@
 | **Autenticazione** | ✅ 100% | Single-user admin, login/logout, cambio password obbligatorio al primo accesso (v0.45.0) |
 | **Import AEF** | ✅ 100% | Tutti i modelli supportati + 15+ handler aggiunti (v0.44.0) |
 | **Export AEF** | ✅ 100% | Round-trip completo + compatibile con Ruby (v0.53.0) + refactor modulare (v0.54.0) |
-| **Export XML** | ✅ 100% | CAT-SAN, EAD3/EAC-CPF/SCONS2, METS — 4 opzioni come Ruby (v0.54.0) |
+| **Export XML** | ⚠️ Parziale | CAT-SAN, EAD3/EAC-CPF/SCONS2, METS. **Manca:** unità nell'EAD, diversi campi; testi troncati a 200/500 caratteri (vedi WORK_PLAN.md) |
 | **Compatibilità Ruby** | ✅ 100% | Ruby importa AEF Python, unità visibili, confronto AEF/PDF/RTF PASS (v0.53.0) |
 | **Export CSV** | ✅ 100% | Export unità con filtri (v0.44.0) |
 | **Export PDF/RTF** | ✅ 100% | Report inventario completo identico a Ruby: 29 campi Fond, 49 Unit, 18 Creator, 32 Custodian, 10 Project + schede SC2/ICCD/FSC/FE (v0.46.0) |
 | **Report** | ✅ 100% | Report inventario (fond), progetto, conservatore — PDF (WeasyPrint) + RTF (RtfBuilder custom) (v0.46.0) |
-| **Ricerca Avanzata** | ✅ 100% | Filtri multipli per tipo entità, fondo, tipo, pubblicati (v0.44.0) |
+| **Ricerca Avanzata** | ✅ 100% | Tutti i campi, accenti indifferenti, sottofondi, frase esatta, evidenziazione (dopo v0.56.0) |
 | **Django Admin** | ✅ 100% | Tutti i modelli registrati |
 | **Menu Navigazione** | ✅ 100% | Completo: Schede + Strumenti (Inventario completo, Esporta AEF, CSV, Report, Ricerca avanzata, Titolario, Controllo qualità, Compilatori) |
 | **Interfaccia Web - Form Unit** | ✅ 100% | Tutti i campi Ruby presenti + etichette i18n corrette (v0.26.0) + classificazione (v0.34.0) |
@@ -214,10 +214,11 @@ Tutti i modelli di Archimista Ruby sono stati portati in Django:
 
 ---
 
-### 6. Ricerca (✅ COMPLETATO - v0.44.0)
+### 6. Ricerca (✅ COMPLETATO - v0.44.0, riscritta il 2026-12-22)
 
 **Implementato:**
-- ✅ `GlobalSearchView` — ricerca globale di base
+- ✅ `record_search.py` — motore comune: tutti i campi, accenti indifferenti, sottofondi, cestino escluso
+- ✅ `GlobalSearchView` — ricerca globale su fondi, unità, produttori, conservatori, voci di indice, oggetti digitali
 - ✅ `AdvancedSearchView` — ricerca avanzata con filtri multipli (tipo entità, fondo, tipo unità, tipo produttore, solo pubblicati)
 - ✅ Paginazione risultati (50 per pagina)
 - ✅ Template `advanced_search.html` con form filtri e tabella risultati
@@ -1322,7 +1323,7 @@ Proprietà `fonds`, `sources`, `preferred_name`, `other_names`, `display_name`
 | `test_service_entities_complete.py` | 22 | CRUD update/delete per Source, Project, Institution, Heading, Anagraphic, Editor, Classification (detail, update, delete, tree, units, circular ref), DocumentForm create |
 | `test_model_properties.py` | 22 | Fond (subtree, root, descendants, subtree_ids, active_descendant_units_count, preferred_event), Unit (is_movable_up/down, full_path, display_sequence_numbers_of/from_hash), Creator (preferred_name, sources, institutions, fonds), Custodian (preferred_name, sources, fonds), Event (date formatting edge cases), Classification (is_root, descendants) |
 | `test_form_validation.py` | 18 | Validazione Fond, Unit, Creator, Custodian, DigitalObject, Source, Project, Heading, Anagraphic, Classification, Institution (dati minimi validi + Select2 widgets) |
-| `test_search.py` | 8 | Ricerca globale con dati reali, ricerca avanzata con filtri (entity_type, fond_id, published), paginazione |
+| `test_search.py` | 21 | Ricerca globale con dati reali, ricerca avanzata con filtri (entity_type, fond_id, published), paginazione |
 | `test_quality_checks.py` | 12 | QC fondo (incompleto, completo, con unità, con relazioni, con sottoalbero), QC creatore (incompleto, completo, con corporate type), QC conservatore (incompleto, completo con sedi), QC index |
 | `test_import_export_auth.py` | 15 | Import AEF con file ZIP reale (NDJSON formato corretto), export PDF/RTF/AEF/CSV content validation, auth (password change flow, must_change_password), middleware exclusion paths, Unit move view, Tree view, Unit list |
 | `test_seed_scripts.py` | 8 | Seed vocabularies, seed source_types, seed admin_user, modelli Vocabulary/Term, Group default |
