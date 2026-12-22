@@ -260,13 +260,11 @@ class UnitDeleteView(DeleteView):
 # =============================================================================
 
 from django.views.decorators.http import require_http_methods
-from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 import json
 
 
 @require_http_methods(["PUT", "POST"])
-@csrf_exempt
 def units_classify(request):
     """Sposta le unità selezionate sotto un nuovo fondo.
     Ruby: PUT /units/classify con record_ids[] e new_fond_id

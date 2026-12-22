@@ -3,7 +3,6 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.db import transaction
 from django.views.decorators.http import require_http_methods
-from django.views.decorators.csrf import csrf_exempt
 from archimista_python.archive.models import Fond, Unit
 
 
@@ -93,7 +92,6 @@ def tree_children_fonds_only(request, node_id):
 # =============================================================================
 
 @require_http_methods(["POST"])
-@csrf_exempt
 def tree_create_node(request):
     """Crea un nuovo nodo fondo/serie sotto un genitore selezionato.
     Ruby: POST /fonds/ con fond[parent_id] e fond[name]
@@ -156,7 +154,6 @@ def tree_create_node(request):
 
 
 @require_http_methods(["PUT", "POST"])
-@csrf_exempt
 def tree_rename_node(request, fond_id):
     """Rinomina un nodo fondo/serie.
     Ruby: PUT /fonds/:id/rename
@@ -183,7 +180,6 @@ def tree_rename_node(request, fond_id):
 
 
 @require_http_methods(["PUT", "POST"])
-@csrf_exempt
 def tree_move_node(request, fond_id):
     """Sposta un fondo sotto un nuovo genitore.
     Ruby: PUT /fonds/:id/move con new_parent_id e new_position
@@ -251,7 +247,6 @@ def tree_move_node(request, fond_id):
 
 
 @require_http_methods(["PUT", "POST"])
-@csrf_exempt
 def tree_move_to_trash(request, fond_id):
     """Soft delete: sposta nel cestino un fondo e i suoi discendenti.
     Ruby: PUT /fonds/:id/move_to_trash
@@ -298,7 +293,6 @@ def tree_trash_view(request, root_id):
 
 
 @require_http_methods(["PUT", "POST"])
-@csrf_exempt
 def tree_restore_subtree(request, fond_id):
     """Ripristina un fondo eliminato e i suoi discendenti.
     Ruby: PUT /fonds/:id/restore_subtree
