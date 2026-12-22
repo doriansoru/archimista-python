@@ -5,8 +5,8 @@
 Confronto con https://github.com/francesco74/archimista (copia in `../v4/archimista`). Il formato AEF non cambia.
 
 1. ✅ **Ricerca** (2026-12-22): vedi CHANGELOG.
-2. ⬜ **Export EAD/ICAR e SAN** (`aef_exporter/xml_export.py`): esportare le unità, togliere i tagli a 200/500 caratteri, aggiungere i campi mancanti. Riferimento: `lib/exporter/views` della 4.0, che corregge anche la tipologia delle unità.
-3. ⬜ **Formattazione Textile**: mostrarla in schede e report, convertirla nell'EAD (`app/models/textile_ead.rb`), editor visuale (`public/javascripts/textile-editor.js`).
+2. ✅ **Export ICAR-IMPORT e SAN** (2026-12-22): vedi CHANGELOG.
+3. ⬜ **Formattazione Textile**: mostrarla in schede e report, editor visuale (`public/javascripts/textile-editor.js`). Il riconoscimento c'è già (`archive/textile.py`, usato dall'export).
 4. ⬜ **Import ICAR/EAD** (`app/models/import.rb`): dopo i punti 2 e 3, così si può provare andata e ritorno.
 
 ## ✅ Fase 10: Installer Windows Standalone (.exe) (COMPLETATA v0.55.0)

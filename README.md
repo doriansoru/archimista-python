@@ -85,7 +85,7 @@ ogni modifica.
 
 **Stato del porting**: tutte le funzionalità core di Archimista Ruby sono state
 replicate in Python/Django, con l'aggiunta di export XML (SAN, EAD/ICAR-IMPORT,
-METS; ancora parziali: per i backup usare l'AEF), refactoring modulare dell'AEF exporter e **installer Windows standalone**
+METS; per i backup usare l'AEF), refactoring modulare dell'AEF exporter e **installer Windows standalone**
 (.exe) che include Python embedded e configurazione guidata. Per il dettaglio completo delle
 funzionalità implementate, vedere
 [COMPLETION_STATUS.md](markdown_porting/COMPLETION_STATUS.md) e
@@ -481,7 +481,10 @@ archimista-python/
         │   ├── digital_objects.py     # Metadata + file inclusion
         │   ├── single_entity.py       # Mode 'not-full'
         │   ├── metadata.py            # metadata.json + ZIP packaging
-        │   └── xml_export.py          # SAN, EAD, METS XML generation
+        │   ├── xml_export.py          # Export XML: punto d'ingresso
+        │   ├── icar_export.py         # ICAR-IMPORT (EAD3, EAC-CPF, SCONS2)
+        │   ├── san_export.py          # CAT-SAN e METS-SAN
+        │   └── xml_common.py          # Parti comuni agli export XML
         ├── aef_exporter.py            # Compatibilità legacy (thin shim)
         ├── report_support.py          # Configurazione report (porting da Ruby)
         ├── rtf_writer.py              # Generatore RTF
@@ -497,7 +500,7 @@ archimista-python/
 | Modelli database | ~129 | 130+ ✅ |
 | Import AEF | ✅ | ✅ Completo |
 | Export AEF | ✅ | ✅ Round-trip + modulare |
-| Export XML (SAN/EAD/METS) | ✅ | ✅ (v0.54.0) |
+| Export XML (ICAR-IMPORT, SAN, METS) | ✅ | ✅ |
 | Export PDF inventario | ✅ (wkhtmltopdf) | ✅ (WeasyPrint) |
 | Export RTF | ✅ (RtfWriter) | ✅ (RtfBuilder porting) |
 | Export CSV | ✅ | ✅ |

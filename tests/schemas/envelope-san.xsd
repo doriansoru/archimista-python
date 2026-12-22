@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2009 sp1 (http://www.altova.com) by harpo (freak brothers) -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:envelope="http://san.beniculturali.it/envelope-san/" xmlns:mets="http://san.mibac.it/mets-san/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://san.beniculturali.it/envelope-san/" targetNamespace="http://san.beniculturali.it/envelope-san/" elementFormDefault="qualified">
+	<xsd:import namespace="http://www.w3.org/1999/xlink" schemaLocation="http://www.w3.org/XML/2008/06/xlink.xsd"/>
+	<xsd:import namespace="http://san.mibac.it/mets-san/" schemaLocation="http://san.beniculturali.it/tracciato/mets-san.xsd"/>
+	<xsd:element name="envelope">
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element name="header">
+					<xsd:complexType>
+						<xsd:sequence>
+							<xsd:element name="source">
+								<xsd:simpleType>
+									<xsd:restriction base="xsd:string">
+										<xsd:pattern value="[0-9a-zA-Z_\-]+"/>
+									</xsd:restriction>
+								</xsd:simpleType>
+							</xsd:element>
+						</xsd:sequence>
+						<xsd:attribute name="CREATED" type="xsd:dateTime" use="required"/>
+					</xsd:complexType>
+				</xsd:element>
+				<xsd:element name="recordList">
+					<xsd:complexType>
+						<xsd:sequence>
+							<xsd:element name="record" minOccurs="0" maxOccurs="unbounded">
+								<xsd:complexType>
+									<xsd:sequence>
+										<xsd:element name="recordHeader">
+											<xsd:complexType>
+												<xsd:sequence>
+													<xsd:element name="recordIdentifier" nillable="false">
+														<xsd:simpleType>
+															<xsd:restriction base="xsd:string">
+																<xsd:pattern value="[0-9a-zA-Z_\-]+"/>
+															</xsd:restriction>
+														</xsd:simpleType>
+													</xsd:element>
+													<xsd:element name="recordDatestamp">
+														<xsd:simpleType>
+															<xsd:restriction base="xsd:dateTime"/>
+														</xsd:simpleType>
+													</xsd:element>
+												</xsd:sequence>
+												<xsd:attribute name="DIRECTIVE" use="required">
+													<xsd:simpleType>
+														<xsd:restriction base="xsd:string">
+															<xsd:enumeration value="UPSERT"/>
+															<xsd:enumeration value="DELETE"/>
+														</xsd:restriction>
+													</xsd:simpleType>
+												</xsd:attribute>
+											</xsd:complexType>
+										</xsd:element>
+										<xsd:element name="recordBody">
+											<xsd:complexType>
+												<xsd:choice minOccurs="0">
+													<xsd:element ref="mets:mets"/>
+												</xsd:choice>
+											</xsd:complexType>
+										</xsd:element>
+										<xsd:element name="recordResponse" type="xsd:string" minOccurs="0"/>
+									</xsd:sequence>
+								</xsd:complexType>
+							</xsd:element>
+						</xsd:sequence>
+					</xsd:complexType>
+				</xsd:element>
+				<xsd:element name="response" minOccurs="0">
+					<xsd:complexType>
+						<xsd:simpleContent>
+							<xsd:extension base="xsd:string">
+								<xsd:attribute name="level" use="required">
+									<xsd:simpleType>
+										<xsd:restriction base="xsd:string">
+											<xsd:enumeration value="acquisizione_totale"/>
+											<xsd:enumeration value="acquisizione_parziale"/>
+											<xsd:enumeration value="scarto_totale"/>
+										</xsd:restriction>
+									</xsd:simpleType>
+								</xsd:attribute>
+							</xsd:extension>
+						</xsd:simpleContent>
+					</xsd:complexType>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:complexType>
+		<xsd:key name="recordIdentifier">
+			<xsd:selector xpath="./envelope:recordList/envelope:record/envelope:recordHeader"/>
+			<xsd:field xpath="envelope:recordIdentifier"/>
+		</xsd:key>
+	</xsd:element>
+</xsd:schema>

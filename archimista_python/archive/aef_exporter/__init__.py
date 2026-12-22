@@ -11,7 +11,8 @@ Refactored into sub-modules for maintainability:
   - digital_objects: digital object metadata + file inclusion
   - single_entity: mode='not-full' exports
   - metadata: metadata.json + ZIP packaging
-  - xml_export: SAN/EAD/METS XML generation
+  - xml_export: XML exports entry point; icar_export (ICAR-IMPORT), san_export (CAT-SAN,
+    METS-SAN), xml_common (shared parts)
 """
 
 import os

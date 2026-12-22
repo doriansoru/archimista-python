@@ -14,7 +14,7 @@
 | **Autenticazione** | ✅ 100% | Single-user admin, login/logout, cambio password obbligatorio al primo accesso (v0.45.0) |
 | **Import AEF** | ✅ 100% | Tutti i modelli supportati + 15+ handler aggiunti (v0.44.0) |
 | **Export AEF** | ✅ 100% | Round-trip completo + compatibile con Ruby (v0.53.0) + refactor modulare (v0.54.0) |
-| **Export XML** | ⚠️ Parziale | CAT-SAN, EAD3/EAC-CPF/SCONS2, METS. **Manca:** unità nell'EAD, diversi campi; testi troncati a 200/500 caratteri (vedi WORK_PLAN.md) |
+| **Export XML** | ✅ Completo | ICAR-IMPORT (EAD3, EAC-CPF, SCONS2), CAT-SAN, METS-SAN; validi per gli schemi ufficiali. Reimport in Archimista 4 non provato |
 | **Compatibilità Ruby** | ✅ 100% | Ruby importa AEF Python, unità visibili, confronto AEF/PDF/RTF PASS (v0.53.0) |
 | **Export CSV** | ✅ 100% | Export unità con filtri (v0.44.0) |
 | **Export PDF/RTF** | ✅ 100% | Report inventario completo identico a Ruby: 29 campi Fond, 49 Unit, 18 Creator, 32 Custodian, 10 Project + schede SC2/ICCD/FSC/FE (v0.46.0) |

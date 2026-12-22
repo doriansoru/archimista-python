@@ -12,6 +12,18 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 - Produceva sempre un file CAT-SAN, qualunque opzione si scegliesse: ora AEF, SAN e ICAR-IMPORT escono come richiesto. L'export dalla scheda del fondo era corretto.
 - Rispettate le caselle non spuntate (oggetti digitali, entità correlate); gli export XML hanno estensione `.zip`.
 
+### Export XML: ICAR-IMPORT e SAN riscritti (2026-12-22)
+Secondo dei quattro punti della 4.0 Ruby (vedi [WORK_PLAN.md](WORK_PLAN.md)).
+- **ICAR-IMPORT**: un solo file `icar-import.xml` con il complesso scelto, tutti i livelli, le unità e sottounità annidate, conservatori, produttori, profili istituzionali, schede anagrafiche e fonti. Prima mancavano le unità, molti campi, e i testi erano tagliati a 200 o 500 caratteri.
+- I campi senza un posto nel tracciato di Ruby (stato di conservazione, danni, lingue, proprietari, schede ICCD, fascicoli personali...) usano elementi EAD3 standard. Un test riempie tutti i campi e controlla che nel file ci siano tutti.
+- Gli oggetti digitali sono nello zip con lo stesso percorso scritto nell'XML.
+- Textile (grassetto, corsivo, collegamenti, elenchi) convertito in EAD3: nuovo modulo `archive/textile.py`.
+- **CAT-SAN e METS-SAN**: struttura corretta (prima l'elemento radice era sbagliato). Un file per tipo di scheda. Tra le fonti vanno solo gli strumenti di corredo. I testi si accorciano solo dove il tracciato ha un limite.
+- SAN richiede un conservatore sul complesso principale: senza, il file si genera ma non è valido.
+- I complessi nel cestino non si esportano.
+- Test con gli schemi ufficiali in `tests/schemas`. Non provato: il reimport in Archimista 4.
+- Codice in `aef_exporter/`: `icar_export.py`, `san_export.py`, `xml_common.py`; `xml_export.py` è il punto d'ingresso.
+
 ### Ricerca (2026-12-22)
 Primo dei quattro punti emersi dal confronto con la 4.0 Ruby della Provincia di Lucca (vedi [WORK_PLAN.md](WORK_PLAN.md)).
 - Nuovo motore `archive/record_search.py`, usato dalla ricerca globale e da quella avanzata.
