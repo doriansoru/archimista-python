@@ -37,10 +37,12 @@ class ExportAEFView(View):
 
     def post(self, request):
         export_type = request.POST.get('export_type', 'fond')
-        include_digital = request.POST.get('include_digital_objects', 'on') == 'on'
-        include_entities = request.POST.get('include_entities', 'on') == 'on'
-        inc_san = request.POST.get('inc_san', 'on') == 'on'
-        inc_ead = request.POST.get('inc_ead', 'on') == 'on'
+        # una casella non spuntata non viene inviata: nessun valore predefinito
+        inc_san = request.POST.get('inc_san') == 'on'
+        # ICAR-IMPORT riguarda solo i complessi e comprende sempre schede collegate e file
+        inc_ead = request.POST.get('inc_ead') == 'on' and export_type == 'fond' and not inc_san
+        include_digital = inc_ead or request.POST.get('include_digital_objects') == 'on'
+        include_entities = inc_ead or request.POST.get('include_entities') == 'on'
         mode = 'full' if include_entities else 'not-full'
 
         # Determine target ID and label
@@ -103,10 +105,10 @@ class ExportAEFView(View):
             # Determine export format
             if inc_san:
                 zip_bytes = exporter.run_xml_export('san')
-                ext = 'xml'
+                ext = 'zip'
             elif inc_ead:
                 zip_bytes = exporter.run_xml_export('ead')
-                ext = 'xml'
+                ext = 'zip'
             else:
                 zip_bytes = exporter.run()
                 ext = 'aef'

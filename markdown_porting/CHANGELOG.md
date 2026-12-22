@@ -8,6 +8,10 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## In sviluppo (dopo v0.56.0)
 
+### Pagina "Esporta AEF" (2026-12-22)
+- Produceva sempre un file CAT-SAN, qualunque opzione si scegliesse: ora AEF, SAN e ICAR-IMPORT escono come richiesto. L'export dalla scheda del fondo era corretto.
+- Rispettate le caselle non spuntate (oggetti digitali, entità correlate); gli export XML hanno estensione `.zip`.
+
 ### Ricerca (2026-12-22)
 Primo dei quattro punti emersi dal confronto con la 4.0 Ruby della Provincia di Lucca (vedi [WORK_PLAN.md](WORK_PLAN.md)).
 - Nuovo motore `archive/record_search.py`, usato dalla ricerca globale e da quella avanzata.
