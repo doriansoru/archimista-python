@@ -76,6 +76,7 @@ $(function () {
 
     $tree.jstree({
         'core': {
+            'force_text': true,  // i nomi sono testo, non HTML (evita XSS)
             'data': {
                 'url': function (node) {
                     return node.id === '#' ?

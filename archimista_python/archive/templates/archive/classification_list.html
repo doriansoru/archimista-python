@@ -133,13 +133,15 @@
 </div>
 
 {% block extra_js %}
+{{ tree_data|json_script:"classification-tree-data" }}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const treeData = {{ tree_data|safe }};
+    const treeData = JSON.parse(document.getElementById('classification-tree-data').textContent);
 
     // Costruisci jsTree
     $('#classification-tree').jstree({
         'core': {
+            'force_text': true,  // i nomi sono testo, non HTML (evita XSS)
             'data': treeData,
             'themes': {
                 'name': 'default',

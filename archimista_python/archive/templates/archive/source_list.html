@@ -46,7 +46,7 @@
                 <tr class="{% cycle 'odd' 'even' %}">
                     <td><a href="{% url 'archive:source_edit' s.pk %}">{{ s.short_title|default:"—" }}</a></td>
                     <td>
-                        {{ s.formatted_source|safe }}
+                        {{ s.formatted_source }}
                         {% if s.source_type_code %}
                         <span class="text-muted small">[{{ s.get_source_type_display }}]</span>
                         {% endif %}

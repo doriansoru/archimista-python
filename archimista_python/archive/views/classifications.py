@@ -2,7 +2,6 @@
 Viste per la gestione del Titolario di classificazione.
 """
 
-import json
 
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
@@ -68,7 +67,7 @@ class ClassificationListView(ListView):
         context = super().get_context_data(**kwargs)
         classifications = list(context['classifications'])
         nodes = _build_tree_nodes(classifications)
-        context['tree_data'] = json.dumps(_build_tree_json(nodes))
+        context['tree_data'] = _build_tree_json(nodes)  # serializzato nel template con json_script
         context['total'] = classifications.__len__()
         return context
 

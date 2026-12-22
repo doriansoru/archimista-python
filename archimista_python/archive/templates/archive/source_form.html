@@ -232,10 +232,11 @@
     </div>
 </form>
 
+{{ source_subtypes|json_script:"source-subtypes-data" }}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Dynamic subtype dropdown
-    const subtypesData = {{ source_subtypes_json|safe }};
+    const subtypesData = JSON.parse(document.getElementById('source-subtypes-data').textContent);
     const typeSelect = document.getElementById('{{ form.source_type_code.id_for_label }}');
     const subtypeSelect = document.getElementById('{{ form.source_subtype_code.id_for_label }}');
 

@@ -4,7 +4,6 @@ from django.views.generic import ListView, DeleteView
 from django.urls import reverse_lazy
 from django.db import transaction, models
 from django.contrib import messages
-import json
 
 from archimista_python.archive.models import Source, SourceType, SourceUrl
 from archimista_python.archive.forms.source import (
@@ -72,7 +71,7 @@ class SourceCreateView(View):
             'url_formset': url_formset,
             'action': 'Nuova fonte',
             'source_type_code': int(type_code),
-            'source_subtypes_json': json.dumps(_get_all_subtypes()),
+            'source_subtypes': _get_all_subtypes(),
         })
 
     def post(self, request):
@@ -97,7 +96,7 @@ class SourceCreateView(View):
             'url_formset': url_formset,
             'action': 'Nuova fonte',
             'source_type_code': int(type_code),
-            'source_subtypes_json': json.dumps(_get_all_subtypes()),
+            'source_subtypes': _get_all_subtypes(),
         })
 
 
@@ -120,7 +119,7 @@ class SourceUpdateView(View):
             'action': 'Modifica fonte',
             'source': source,
             'source_type_code': int(type_code),
-            'source_subtypes_json': json.dumps(_get_all_subtypes()),
+            'source_subtypes': _get_all_subtypes(),
         })
 
     def post(self, request, pk):
@@ -146,7 +145,7 @@ class SourceUpdateView(View):
             'action': 'Modifica fonte',
             'source': source,
             'source_type_code': int(type_code),
-            'source_subtypes_json': json.dumps(_get_all_subtypes()),
+            'source_subtypes': _get_all_subtypes(),
         })
 
 

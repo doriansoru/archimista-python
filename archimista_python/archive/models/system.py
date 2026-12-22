@@ -111,19 +111,26 @@ class Source(models.Model):
         return str(self.short_title or self.title)
 
     def formatted_source(self):
-        """Formatta la fonte come: Autore, _Titolo_, Luogo, Editore, Data"""
+        """Formatta la fonte come: Autore, _Titolo_, Luogo, Editore, Data.
+
+        Restituisce HTML sicuro: i campi inseriti dall'utente vengono sottoposti
+        a escape, solo il tag <em> del titolo resta HTML.
+        """
+        from django.utils.html import format_html, format_html_join, escape
         parts = []
         if self.author:
-            parts.append(self.author)
+            parts.append(escape(self.author))
         if self.title:
-            parts.append(f"<em>{self.title}</em>")
+            parts.append(format_html("<em>{}</em>", self.title))
         if self.place:
-            parts.append(self.place)
+            parts.append(escape(self.place))
         if self.publisher:
-            parts.append(self.publisher)
+            parts.append(escape(self.publisher))
         if self.date_string:
-            parts.append(self.date_string)
-        return ", ".join(parts) if parts else str(self.title or "Fonte")
+            parts.append(escape(self.date_string))
+        if not parts:
+            return escape(str(self.title or "Fonte"))
+        return format_html_join(", ", "{}", ((p,) for p in parts))
 
 
 class SourceUrl(models.Model):
