@@ -1,6 +1,7 @@
 import json
 import zipfile
 import os
+import re
 import shutil
 from django.conf import settings
 from django.core.files.base import ContentFile
@@ -26,6 +27,32 @@ from .models import (
     Institution, InstitutionEditor,
     Source, SourceUrl,
 )
+
+_SAFE_TOKEN_RE = re.compile(r'^[A-Za-z0-9_-]+$')
+
+
+class UnsafeAEFError(Exception):
+    """Il pacchetto AEF contiene percorsi non sicuri (es. '../')."""
+
+
+def _check_safe_digital_object_path(access_token, file_name):
+    """Verifica che token e nome file non possano uscire da media/digital_objects.
+
+    Senza questo controllo un AEF manipolato potrebbe scrivere file ovunque
+    sul disco (es. asset_file_name = '../../archimista_python/settings.py').
+    """
+    # Record senza token/file (nessun allegato) sono legittimi: niente da controllare.
+    if access_token not in (None, ''):
+        token = str(access_token)
+        if not _SAFE_TOKEN_RE.match(token):
+            raise UnsafeAEFError(f"access_token non valido nel pacchetto AEF: {token!r}")
+    if file_name in (None, ''):
+        return
+    name = str(file_name)
+    if (name in ('.', '..') or '/' in name or '\\' in name
+            or '\x00' in name or os.path.isabs(name) or ':' in name):
+        raise UnsafeAEFError(f"Nome file non valido nel pacchetto AEF: {name!r}")
+
 
 class AEFImporter:
     def __init__(self, zip_path, group_id=1):
@@ -276,6 +303,7 @@ class AEFImporter:
         new_unit_id = self.id_map.get((Unit, str(legacy_unit_id)))
         
         if new_unit_id:
+            _check_safe_digital_object_path(access_token, file_name)
             dobj = DigitalObject.objects.create(
                 group=self.group_id,
                 content_type=ContentType.objects.get_for_model(Unit),
@@ -289,6 +317,10 @@ class AEFImporter:
                 # Store in media/digital_objects
                 storage_path = os.path.join('digital_objects', str(access_token), file_name)
                 full_path = os.path.join(settings.MEDIA_ROOT, storage_path)
+                # Doppio controllo: il percorso finale deve restare dentro media/digital_objects
+                base_dir = os.path.realpath(os.path.join(settings.MEDIA_ROOT, 'digital_objects'))
+                if os.path.commonpath([base_dir, os.path.realpath(full_path)]) != base_dir:
+                    raise UnsafeAEFError(f"Percorso non valido nel pacchetto AEF: {zip_internal_path!r}")
                 os.makedirs(os.path.dirname(full_path), exist_ok=True)
                 with z.open(zip_internal_path) as source, open(full_path, 'wb') as target:
                     shutil.copyfileobj(source, target)
