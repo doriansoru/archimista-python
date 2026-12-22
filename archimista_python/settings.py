@@ -29,11 +29,42 @@ else:
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-# In production, load from environment variable or external file.
-SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY',
-    'django-insecure-=x#y02292^(#e_maa_fm*xvwoznp-ybzs_vh4ko1)s2w12ja63'
-)
+# Ordine di ricerca:
+#   1. variabile d'ambiente DJANGO_SECRET_KEY
+#   2. file secret_key.txt accanto al database (generato al primo avvio,
+#      diverso per ogni installazione e mai incluso nel repository)
+SECRET_KEY_FILE = BASE_DIR / 'secret_key.txt'
+
+
+def _load_or_create_secret_key():
+    env_key = os.environ.get('DJANGO_SECRET_KEY')
+    if env_key:
+        return env_key
+    try:
+        key = SECRET_KEY_FILE.read_text(encoding='utf-8').strip()
+        if key:
+            return key
+    except FileNotFoundError:
+        pass
+    from django.core.management.utils import get_random_secret_key
+    key = get_random_secret_key()
+    try:
+        # 'x' = crea solo se non esiste (evita di sovrascrivere in caso di avvii concorrenti)
+        fd = os.open(SECRET_KEY_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            f.write(key)
+    except FileExistsError:
+        return SECRET_KEY_FILE.read_text(encoding='utf-8').strip()
+    except OSError as exc:
+        # Cartella non scrivibile: chiave valida solo per questa esecuzione
+        # (le sessioni scadranno al riavvio, ma l'app funziona).
+        import warnings
+        warnings.warn(f'Impossibile salvare {SECRET_KEY_FILE}: {exc}. '
+                      'Uso una chiave temporanea.')
+    return key
+
+
+SECRET_KEY = _load_or_create_secret_key()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
