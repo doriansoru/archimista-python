@@ -129,7 +129,8 @@ funzionalità implementate, vedere
 
 - Login obbligatorio per tutte le pagine
 - Cambio password obbligatorio al primo accesso
-- Singolo utente amministratore (multi-utente opzionale, futuro)
+- Più utenti con tre ruoli: sola lettura, redattore, amministratore (vedi [Utenti e ruoli](#utenti-e-ruoli))
+- Blocco temporaneo dopo troppi tentativi falliti, scadenza della sessione
 
 ---
 
@@ -272,6 +273,12 @@ Il processo di build ha due fasi:
 1. **PyInstaller** — Bundla Python + tutte le dipendenze in un eseguibile standalone
 2. **Inno Setup** — Crea un installer Windows con procedura guidata
 
+### Release su GitHub
+
+Il workflow **Build Windows Release** (scheda Actions, avvio manuale con il numero di versione)
+costruisce il pacchetto portable, lo prova (primo avvio, login, PDF) e, se tutto funziona,
+pubblica la release `Archimista-<versione>-windows-portable.zip`.
+
 ### Come costruire l'installer (su Windows)
 
 ```cmd
@@ -400,12 +407,15 @@ archimista-python/
 ├── build_all.bat                      # Build completo one-click (Windows)
 ├── INSTALLER_BUILD.md                 # Documentazione installer
 │
-├── test_*.py                          # Script di test
+├── test_server.py, tests/             # Test server
+├── tests_e2e/                         # Test nel browser (Playwright)
+├── tests_bundle/                      # Prova del pacchetto PyInstaller
 │
 └── archimista_python/                 # Progetto Django
     ├── settings.py                    # Configurazione Django
     ├── urls.py                        # Routing URL
-    ├── middleware.py                  # Middleware (login richiesto)
+    ├── db_backup.py                   # Copia del database a ogni avvio
+    ├── static/vendor/                 # jQuery, Bootstrap, jsTree, icone (copie locali)
     │
     └── archive/                       # App principale
         ├── models/                    # Modelli database (130+)
@@ -442,6 +452,8 @@ archimista-python/
         │   ├── quality_checks.py      # Controllo qualità
         │   ├── digital_objects.py     # Oggetti digitali
         │   ├── editors.py             # Compilatori
+        │   ├── users.py               # Gestione utenti
+        │   ├── media.py               # Accesso protetto agli allegati
         │   ├── tree.py                # API albero
         │   └── ...
         │
@@ -453,6 +465,10 @@ archimista-python/
         │   ├── units/partials/        # Partial per unità
         │   └── ...
         │
+        ├── permissions.py             # Ruoli e viste consentite
+        ├── middleware.py              # Login obbligatorio, ruoli, durata sessione
+        ├── login_lock.py              # Blocco dopo troppi login falliti
+        ├── signals.py                 # Autore e ultimo autore delle schede
         ├── admin.py                   # Registrazione Django Admin
         ├── import_utils.py            # Import AEF
         ├── aef_exporter/              # Export AEF modulare (v0.54.0)
@@ -506,8 +522,10 @@ archimista-python/
   Workaround: assegnare valori non-nil dalla console Ruby prima dell'export EAD.
 - **Lingua**: le etichette dei form sono tradotte in italiano allineandosi a
   i18n Ruby. Non è ancora implementato il supporto multi-lingua.
-- **Permessi**: attualmente singolo utente admin. Il sistema multi-utente con
-  permessi per fondo/gruppo è opzionale.
+- **Permessi**: i ruoli valgono per tutto l'archivio. Non ci sono i gruppi di Archimista
+  Ruby, cioè schede visibili solo a una parte degli utenti.
+- **Uso in rete**: l'app è pensata per girare sul proprio computer. Per esporla in rete
+  servono HTTPS e un server web al posto di `runserver`.
 
 ---
 
@@ -532,10 +550,22 @@ python seed_source_types.py
 
 ### Non riesco a fare il login
 
-L'utente admin non è stato creato. Esegui:
+Se l'utente admin non esiste o hai perso la password, questo script lo crea o gli assegna
+una nuova password temporanea:
 
 ```bash
 python seed_admin_user.py
+```
+
+Dopo 5 tentativi sbagliati l'accesso resta bloccato per 15 minuti: riavviando il programma
+il blocco si toglie.
+
+### Errore `no such column` dopo un aggiornamento
+
+Mancano le migrazioni della nuova versione. Fai una copia di `db.sqlite3`, poi:
+
+```bash
+python manage.py migrate
 ```
 
 ### Il server non si avvia
@@ -572,6 +602,15 @@ pip install weasyprint
 ```bash
 # Verifica integrità progetto
 python manage.py check
+
+# Test server
+python test_server.py
+
+# Test E2E nel browser (Playwright)
+python -m pytest tests_e2e
+
+# Prova di un pacchetto PyInstaller già costruito
+python tests_bundle/smoke_bundle.py dist/archimista
 
 # Test regressione Python vs Ruby (richiede file Ruby in tests/regression/ruby_output/)
 python tests/regression/test_ruby_comparison.py

@@ -6,6 +6,41 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ---
 
+## Rilascio v0.56.0 - Sicurezza, ruoli utente, uso offline (2026-12-22)
+
+**Dopo l'aggiornamento** eseguire `python manage.py migrate` (l'eseguibile Windows lo fa da solo).
+
+### Utenti e accesso
+- Ruoli sola lettura, redattore, amministratore, applicati a ogni vista; pagina **Utenti** per gli amministratori. I nuovi account partono in sola lettura, quelli esistenti restano redattori.
+- Autore e ultimo autore delle schede assegnati dal server (prima era sempre l'utente 1).
+- Cambio password al primo accesso davvero obbligatorio; `admin_credentials.txt` eliminato dopo il cambio.
+- Blocco di 15 minuti dopo 5 login falliti, anche su `/admin/`; sessione di 8 ore di inattività, chiusa con il browser.
+- `seed_admin_user.py`: la password mostrata viene sempre impostata.
+
+### Correzioni di sicurezza
+- Import AEF: percorsi degli allegati verificati, limiti di dimensione, accettati solo i campi legittimi, nessun file esistente sovrascritto.
+- XSS in fonti, albero, dati JSON e indirizzi web delle schede (cliccabili solo http/https).
+- Protezione CSRF riattivata sulle API; spostamento delle unità solo con POST.
+- `/media/` solo per utenti autenticati; HTML e SVG solo in download.
+- `SECRET_KEY` diversa per ogni installazione, `DEBUG` spento per impostazione predefinita, errori interni solo nel log.
+- PDF e RTF: nessuna richiesta di rete, file temporanei privati.
+
+### Funzionamento
+- Librerie JavaScript, CSS e icone in locale: l'app funziona senza connessione.
+- Copia di sicurezza del database a ogni avvio; il launcher applica le migrazioni.
+- Gerarchia coerente di fondi e unità; form completo alla creazione di un fondo.
+- Compatibilità AEF con Ruby per schede FE/FSC/SC2; dipendenze aggiornate.
+- Import AEF: allegati collegati alla scheda, record lingua e luogo importati.
+- Corrette le icone PDF/MP4 e i messaggi di esito, che non comparivano.
+
+### Release Windows
+- Il workflow include Pango (necessario per i PDF) e prova il pacchetto prima di pubblicarlo.
+
+### Test
+- 360 test server, 38 E2E, prova del pacchetto Windows.
+
+---
+
 ## Rilascio v0.55.0 - Installer Windows standalone (.exe) (2026-04-10)
 
 ### Cosa è stato fatto
