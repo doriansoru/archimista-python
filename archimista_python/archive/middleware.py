@@ -1,6 +1,9 @@
 """Middleware che richiede autenticazione per tutte le pagine tranne login/logout."""
 
-from django.shortcuts import redirect
+from django.http import JsonResponse
+from django.shortcuts import redirect, render
+
+from archimista_python.archive.permissions import current_user_id, is_allowed
 
 
 def _matches_prefix(path, prefixes):
@@ -45,3 +48,29 @@ class LoginRequiredMiddleware:
             return self.get_response(request)
 
         return redirect('archive:login')
+
+
+class RolePermissionMiddleware:
+    """Applica i ruoli (vedi permissions.py) a ogni vista, prima che venga eseguita."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        token = current_user_id.set(request.user.pk if request.user.is_authenticated else None)
+        try:
+            return self.get_response(request)
+        finally:
+            current_user_id.reset(token)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        # Gli anonimi sono già gestiti da LoginRequiredMiddleware
+        if not request.user.is_authenticated:
+            return None
+        if is_allowed(request.user, request.resolver_match.view_name or '', request.method):
+            return None
+        message = 'Non hai i permessi per questa operazione.'
+        if (request.path_info.startswith('/api/') or request.content_type == 'application/json'
+                or request.headers.get('X-Requested-With') == 'XMLHttpRequest'):
+            return JsonResponse({'status': 'error', 'message': message}, status=403)
+        return render(request, 'archive/403.html', {'message': message}, status=403)

@@ -1,0 +1,9 @@
+{% extends 'archive/base.html' %}
+{% block title %}Accesso negato - Archimista{% endblock %}
+{% block content %}
+<div class="alert alert-warning mt-4">
+    <h4>Accesso negato</h4>
+    <p class="mb-2">{{ message }}</p>
+    <a href="{% url 'archive:fond_list' %}" class="btn btn-sm btn-outline-secondary">Torna all'archivio</a>
+</div>
+{% endblock %}

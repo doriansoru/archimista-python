@@ -353,6 +353,23 @@ python seed_admin_user.py
 python manage.py runserver
 ```
 
+### Aggiornamento
+
+Dopo aver scaricato una nuova versione applica le migrazioni:
+`python manage.py migrate` (l'eseguibile Windows lo fa da solo all'avvio).
+
+---
+
+## Utenti e ruoli
+
+Gli utenti si gestiscono dal menu con il proprio nome → **Utenti** (solo amministratori).
+
+| Ruolo | Può |
+|---|---|
+| Sola lettura | consultare, cercare, esportare, stampare i report |
+| Redattore | anche creare, modificare, eliminare e importare schede |
+| Amministratore | anche gestire gli utenti e accedere a `/admin/` |
+
 ---
 
 ## Struttura del progetto

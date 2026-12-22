@@ -601,6 +601,9 @@ class UserProfile(models.Model):
     """Profile for Django User with forced password-change flag."""
     user = models.OneToOneField('auth.User', on_delete=models.CASCADE, related_name='archive_profile')
     must_change_password = models.BooleanField(default=False, help_text='Forza il cambio password al prossimo accesso')
+    role = models.CharField(
+        max_length=10, choices=[('reader', 'Sola lettura'), ('editor', 'Redattore')], default='reader',
+        help_text='Gli amministratori si riconoscono da is_superuser')
 
     class Meta:
         db_table = 'user_profiles'
@@ -619,7 +622,3 @@ def create_user_profile(sender, instance, created, **kwargs):
     if created:
         UserProfile.objects.create(user=instance)
 
-
-@receiver(post_save, sender='auth.User')
-def save_user_profile(sender, instance, **kwargs):
-    instance.archive_profile.save()

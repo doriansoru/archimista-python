@@ -118,8 +118,6 @@ def tree_create_node(request):
                     parent=parent,
                     position=max_pos + 1,
                     ancestry_depth=1 if parent.ancestry_depth is None else parent.ancestry_depth + 1,
-                    created_by=1,
-                    updated_by=1,
                 )
                 # Aggiorna ancestry
                 parent_ancestry = parent.ancestry or ''
@@ -134,8 +132,6 @@ def tree_create_node(request):
                     name=name,
                     position=max_pos + 1,
                     ancestry_depth=0,
-                    created_by=1,
-                    updated_by=1,
                 )
 
             return JsonResponse({
@@ -169,7 +165,6 @@ def tree_rename_node(request, fond_id):
             return JsonResponse({'status': 'error', 'message': 'Nome obbligatorio'}, status=400)
 
         fond.name = new_name
-        fond.updated_by = 1
         fond.save()
 
         return JsonResponse({

@@ -127,8 +127,6 @@ class DigitalObjectCreateView(CreateView):
 
     @transaction.atomic
     def form_valid(self, form):
-        form.instance.created_by = 1
-        form.instance.updated_by = 1
         if self.attachable:
             form.instance.content_type = ContentType.objects.get_for_model(self.attachable)
             form.instance.object_id = self.attachable.pk
@@ -177,7 +175,6 @@ class DigitalObjectUpdateView(UpdateView):
 
     @transaction.atomic
     def form_valid(self, form):
-        form.instance.updated_by = 1
         messages.success(self.request, 'Oggetto digitale aggiornato')
         return super().form_valid(form)
 

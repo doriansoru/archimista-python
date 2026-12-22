@@ -347,6 +347,7 @@ def unit_move(request, pk):
     })
 
 
+@require_http_methods(["POST"])
 def unit_move_up(request, pk):
     """Sposta l'unità al livello del genitore (promozione).
     Ruby: POST /units/:id/move_up
@@ -386,6 +387,7 @@ def unit_move_up(request, pk):
     return redirect('archive:unit_detail', pk=pk)
 
 
+@require_http_methods(["POST"])
 def unit_move_down(request, pk):
     """Sposta l'unità sotto un fratello (demozione).
     Ruby: POST /units/:id/move_down con new_parent_id

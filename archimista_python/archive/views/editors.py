@@ -48,8 +48,6 @@ class EditorCreateView(CreateView):
 
     @transaction.atomic
     def form_valid(self, form):
-        form.instance.created_by = 1
-        form.instance.updated_by = 1
         messages.success(self.request, 'Scheda creata')
         return super().form_valid(form)
 
@@ -71,7 +69,6 @@ class EditorUpdateView(UpdateView):
 
     @transaction.atomic
     def form_valid(self, form):
-        form.instance.updated_by = 1
         messages.success(self.request, 'Scheda aggiornata')
         return super().form_valid(form)
 

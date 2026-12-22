@@ -736,6 +736,14 @@ def main():
             first_run_marker.touch()
         except Exception:
             pass
+    else:
+        # Dopo un aggiornamento del programma il database può avere migrazioni da applicare
+        # (la copia di sicurezza è appena stata fatta)
+        try:
+            call_command('migrate', '--no-input', verbosity=0)
+        except Exception as e:
+            _err('Aggiornamento del database non riuscito: ' + str(e))
+            sys.exit(1)
 
     _start_server()
 

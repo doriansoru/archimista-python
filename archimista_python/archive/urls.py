@@ -9,6 +9,12 @@ urlpatterns = [
     path('logout/', views.archimista_logout, name='logout'),
     path('password-change/', views.password_change_view, name='password_change'),
 
+    # Gestione utenti (solo amministratori, vedi permissions.py)
+    path('users/', views.UserListView.as_view(), name='user_list'),
+    path('users/new/', views.UserCreateView.as_view(), name='user_create'),
+    path('users/<int:pk>/edit/', views.UserUpdateView.as_view(), name='user_update'),
+    path('users/<int:pk>/reset-password/', views.UserResetPasswordView.as_view(), name='user_reset_password'),
+
     path('', views.FondListView.as_view(), name='fond_list'),
     path('fonds/new/', views.FondCreateView.as_view(), name='fond_create'),
     path('fonds/<int:pk>/', views.FondDetailView.as_view(), name='fond_detail'),

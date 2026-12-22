@@ -14,10 +14,10 @@
         <div class="card shadow-sm border-0 mb-3">
             <div class="card-body py-2">
                 <div class="d-flex align-items-center gap-2">
-                    <span id="tree-create-node" class="btn btn-sm btn-outline-success" title="Aggiungi livello">
+                    <span id="tree-create-node" class="requires-edit btn btn-sm btn-outline-success" title="Aggiungi livello">
                         <i class="bi bi-plus-lg"></i>
                     </span>
-                    <span id="tree-remove-node" class="btn btn-sm btn-outline-danger" title="Rimuovi livello">
+                    <span id="tree-remove-node" class="requires-edit btn btn-sm btn-outline-danger" title="Rimuovi livello">
                         <i class="bi bi-dash-lg"></i>
                     </span>
                     <div class="vr mx-1"></div>
@@ -70,6 +70,7 @@
 $(function () {
     var $tree = $('#archive-tree');
     var selectedNode = null;
+    var canEdit = {{ can_edit|yesno:'true,false' }};
 
     $tree.jstree({
         'core': {
@@ -85,6 +86,7 @@ $(function () {
                 }
             },
             'check_callback': function (operation, node, node_parent, node_position, more) {
+                if (!canEdit) return false;
                 if (operation === 'move_node') {
                     // Non permettere di spostare un nodo dentro un'unità
                     // (in Ruby solo i fondi possono essere genitori)
@@ -114,7 +116,7 @@ $(function () {
                 // Permetti drag solo sui nodi fond (come Ruby)
                 // Le unità non sono trascinabili: usano "Modifica livello"
                 var nodeType = node[0].type;
-                return nodeType === 'fond';
+                return canEdit && nodeType === 'fond';
             },
             'check_while_dragging': true
         },
@@ -144,7 +146,7 @@ $(function () {
     $tree.on("dblclick.jstree", function (e) {
         var instance = $tree.jstree(true);
         var node = instance.get_node(e.target);
-        if (node && node.id !== '#' && node.type === 'fond') {
+        if (canEdit && node && node.id !== '#' && node.type === 'fond') {
             instance.edit(node);
         }
     });

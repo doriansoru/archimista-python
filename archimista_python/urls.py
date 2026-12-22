@@ -14,7 +14,7 @@ urlpatterns = [
     # L'app gira in locale senza un web server davanti: i file statici li serve
     # Django anche con DEBUG=False ("insecure" indica solo che è meno efficiente
     # di un web server dedicato; i file sono comunque pubblici).
-    re_path(r'^static/(?P<path>.*)$', serve_static, {'insecure': True}),
+    re_path(r'^static/(?P<path>.*)$', serve_static, {'insecure': True}, name='static'),
     path('media/<path:path>', protected_media, name='media'),
     path('', include('archimista_python.archive.urls')),
 ]

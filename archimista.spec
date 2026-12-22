@@ -97,6 +97,8 @@ hiddenimports = [
     'archimista_python.archive.apps',
     'archimista_python.archive.admin',
     'archimista_python.archive.middleware',
+    'archimista_python.archive.permissions',
+    'archimista_python.archive.signals',
     'archimista_python.archive.widgets',
     'archimista_python.archive.urls',
     'archimista_python.archive.export_utils',

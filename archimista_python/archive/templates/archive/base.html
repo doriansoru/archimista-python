@@ -24,10 +24,17 @@
     </script>
     <script src="{% static 'vendor/jstree/jstree.min.js' %}"></script>
     <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <style>
+        /* Sola lettura: nasconde i comandi di modifica (il controllo vero è sul server) */
+        .read-only .requires-edit,
+        .read-only a[href^="/"]:is([href$="/new/"], [href*="/new/?"], [href$="/edit/"], [href$="/delete/"], [href$="/move/"]) {
+            display: none !important;
+        }
+    </style>
     {% block extra_media %}{% endblock %}
 </head>
 
-<body>
+<body{% if user.is_authenticated and not can_edit %} class="read-only"{% endif %}>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold" href="{% url 'archive:fond_list' %}">Archimista</a>
@@ -47,6 +54,10 @@
                             <i class="bi bi-person-circle me-1"></i>{{ user.username }}
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownUtente">
+                            <li><span class="dropdown-item-text small text-muted">{{ user_role_label }}</span></li>
+                            {% if is_archive_admin %}
+                            <li><a class="dropdown-item" href="{% url 'archive:user_list' %}">Utenti</a></li>
+                            {% endif %}
                             <li><a class="dropdown-item" href="{% url 'archive:password_change' %}">Cambia password</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{% url 'archive:logout' %}">Esci</a></li>
@@ -92,8 +103,10 @@
                             <li><a class="dropdown-item" href="{% url 'archive:export_aef' %}">Esporta AEF</a></li>
                             <li><a class="dropdown-item" href="{% url 'archive:export_units_csv' %}">Esporta unità CSV</a></li>
                             <li><a class="dropdown-item" href="{% url 'archive:report_index' %}">Report</a></li>
+                            {% if can_edit %}
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{% url 'archive:import_aef' %}">Importa AEF</a></li>
+                            {% endif %}
                         </ul>
                     </li>
                     <!-- Azioni rapide -->
@@ -105,6 +118,9 @@
         </div>
     </nav>
     <div class="container mt-4">
+        {% for message in messages %}
+        <div class="alert alert-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag }}{% endif %}">{{ message }}</div>
+        {% endfor %}
         {% block content %}
         {% endblock %}
     </div>

@@ -1,0 +1,34 @@
+{% extends 'archive/base.html' %}
+{% block title %}{% if account_pk %}Modifica utente{% else %}Nuovo utente{% endif %} - Archimista{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7">
+    <h2 class="mb-3">{% if account_pk %}Modifica utente{% else %}Nuovo utente{% endif %}</h2>
+    <form method="post" id="user-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+        <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+        {% if account_pk == user.pk %}
+        <p class="text-muted small">Non puoi cambiare il tuo ruolo: deve farlo un altro amministratore.</p>
+        {% elif not account_pk %}
+        <p class="text-muted small">Verrà generata una password temporanea, da cambiare al primo accesso.</p>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">Salva</button>
+        <a href="{% url 'archive:user_list' %}" class="btn btn-outline-secondary">Annulla</a>
+    </form>
+    {% if account_pk and account_pk != user.pk %}
+    <hr>
+    <form method="post" action="{% url 'archive:user_reset_password' account_pk %}"
+          onsubmit="return confirm('Generare una nuova password temporanea? L\'utente verrà disconnesso.');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm">Genera nuova password</button>
+    </form>
+    {% endif %}
+</div></div>
+{% endblock %}
