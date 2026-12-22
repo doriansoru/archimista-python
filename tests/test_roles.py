@@ -166,6 +166,41 @@ def run():
         assert ac.post(f'/users/{admin.pk}/reset-password/').url == '/password-change/'
     test("Amministratore: non può togliersi il ruolo", _admin_self)
 
+    def _initial_credentials():
+        import tempfile
+        from pathlib import Path
+        from django.test import override_settings
+        with tempfile.TemporaryDirectory() as tmp, override_settings(BASE_DIR=Path(tmp)):
+            path = Path(tmp) / 'admin_credentials.txt'
+            path.write_text('Username: r_cred\nPassword: x\n', encoding='utf-8')
+
+            def change(username, old='Prova-9471-x'):
+                _, c = make(username, P.READER)
+                return c.post('/password-change/', {'old_password': old, 'new_password1': 'Altra-8264-y',
+                                                    'new_password2': 'Altra-8264-y'}).status_code
+            assert change('r_cre') == 302 and path.exists(), 'eliminato da un altro utente'
+            assert change('r_cred', old='sbagliata') == 200 and path.exists()
+            User.objects.get(username='r_cred').delete()
+            assert change('r_cred') == 302 and not path.exists()
+    test("Credenziali iniziali eliminate al cambio password", _initial_credentials)
+
+    def _seed_admin_twice():
+        import contextlib
+        import io
+        import seed_admin_user as seed
+        for flag in (True, False):  # primo cambio non ancora fatto / già fatto
+            user, _ = User.objects.get_or_create(username='admin')
+            user.set_password('vecchia')
+            user.save()
+            UserProfile.objects.update_or_create(user=user, defaults={'must_change_password': flag})
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                seed.seed_admin_user()
+            user = User.objects.get(username='admin')
+            shown = re.search(r'password temporanea: (\S+)', out.getvalue()).group(1)
+            assert user.check_password(shown) and user.archive_profile.must_change_password
+    test("seed_admin_user: la password mostrata funziona sempre", _seed_admin_twice)
+
     def _get_no_side_effects():
         unit = Unit.objects.create(title='Unità GET')
         for action in ('move_up', 'move_down'):

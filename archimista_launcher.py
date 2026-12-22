@@ -682,6 +682,7 @@ def _first_run_setup():
             f.write('Password: ' + temp_password + '\n')
             f.write('=' * 40 + '\n')
             f.write('Al primo accesso il sistema chiedera di cambiare la password.\n')
+            f.write('Dopo il cambio questo file viene eliminato automaticamente.\n')
             f.write('Generato il: ' + time.strftime('%Y-%m-%d %H:%M:%S') + '\n')
         _ok('Credenziali salvate in: ' + str(creds_file))
     except Exception:

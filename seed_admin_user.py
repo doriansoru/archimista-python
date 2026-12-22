@@ -29,34 +29,19 @@ temp_password = ''.join(secrets.choice(string.ascii_letters + string.digits + '!
 def seed_admin_user():
     if User.objects.filter(username=USERNAME).exists():
         user = User.objects.get(username=USERNAME)
-        # Reimposta la password e forza il cambio
-        profile, _ = UserProfile.objects.get_or_create(user=user)
-
-        if not profile.must_change_password:
-            # L'utente ha già cambiato password in passato: la resettiamo
-            user.set_password(temp_password)
-            user.save()
-            profile.must_change_password = True
-            profile.save()
-            print("=" * 60)
-            print(f"  Utente '{USERNAME}' già esistente — Password resettata!")
-            print("=" * 60)
-            print(f"  Username: {USERNAME}")
-            print(f"  Nuova password temporanea: {temp_password}")
-            print("=" * 60)
-            print("Al prossimo accesso, il sistema richiederà di cambiare la password.")
-            print("=" * 60)
-        else:
-            # L'utente esiste ma non ha ancora cambiato password: mostriamo quella attuale
-            print("=" * 60)
-            print(f"  Utente '{USERNAME}' già esistente — must_change_password attivo")
-            print("=" * 60)
-            print(f"  Username: {USERNAME}")
-            print(f"  Password temporanea: {temp_password}")
-            print("=" * 60)
-            print("Nota: la password originale è stata resettata. Usa questa.")
-            print("Al primo accesso, il sistema richiederà di cambiarla.")
-            print("=" * 60)
+        # Reimposta la password e forza il cambio. Sempre: quella precedente è salvata
+        # solo come hash e non si può mostrare di nuovo.
+        user.set_password(temp_password)
+        user.save()
+        UserProfile.objects.update_or_create(user=user, defaults={'must_change_password': True})
+        print("=" * 60)
+        print(f"  Utente '{USERNAME}' già esistente — Password resettata!")
+        print("=" * 60)
+        print(f"  Username: {USERNAME}")
+        print(f"  Nuova password temporanea: {temp_password}")
+        print("=" * 60)
+        print("Al prossimo accesso, il sistema richiederà di cambiare la password.")
+        print("=" * 60)
         return
 
     user = User.objects.create_user(

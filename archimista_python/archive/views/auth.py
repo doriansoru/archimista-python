@@ -1,5 +1,8 @@
 """Authentication views: login, logout, forced password change."""
 
+import logging
+
+from django.conf import settings
 from django.contrib.auth import login, logout, authenticate, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.decorators import login_required
@@ -11,6 +14,25 @@ from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
 
 from archimista_python.archive.models import UserProfile
+
+logger = logging.getLogger(__name__)
+
+
+def _remove_initial_credentials(username):
+    """Elimina il file con la password iniziale scritto dal launcher, se è di questo utente.
+
+    Restituisce False solo se il file c'è ma non si riesce a eliminarlo.
+    """
+    path = settings.BASE_DIR / 'admin_credentials.txt'
+    try:
+        if f'Username: {username}' in path.read_text(encoding='utf-8').splitlines():
+            path.unlink()
+    except FileNotFoundError:
+        pass
+    except (OSError, UnicodeDecodeError):
+        logger.exception('Impossibile eliminare %s', path)
+        return False
+    return True
 
 
 class ArchimistaLoginView(LoginView):
@@ -47,6 +69,9 @@ def password_change_view(request):
             # Remove forced password flag
             profile.must_change_password = False
             profile.save()
+            if not _remove_initial_credentials(user.username):
+                messages.warning(request, 'Elimina a mano il file admin_credentials.txt nella cartella '
+                                          'del programma: contiene la password iniziale.')
             if must_change:
                 messages.success(request, 'Password cambiata con successo. Ora puoi utilizzare il sistema.')
             else:
