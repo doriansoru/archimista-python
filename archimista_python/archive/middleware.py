@@ -1,5 +1,7 @@
 """Middleware che richiede autenticazione per tutte le pagine tranne login/logout."""
 
+import time
+
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 
@@ -12,6 +14,16 @@ def _matches_prefix(path, prefixes):
         if path == prefix or path == prefix + '/' or path.startswith(prefix + '/'):
             return True
     return False
+
+# Ogni quanto rinnovare la scadenza della sessione di chi sta lavorando. Non a ogni
+# richiesta: ogni rinnovo è una scrittura nel database.
+SESSION_REFRESH_SECONDS = 300
+
+
+def _keep_session_alive(request):
+    now = int(time.time())
+    if now - request.session.get('last_activity', 0) >= SESSION_REFRESH_SECONDS:
+        request.session['last_activity'] = now
 
 
 class LoginRequiredMiddleware:
@@ -38,6 +50,8 @@ class LoginRequiredMiddleware:
         path = request.path_info.lstrip('/')
 
         if request.user.is_authenticated:
+            if not _matches_prefix(path, ['static']):
+                _keep_session_alive(request)
             profile = getattr(request.user, 'archive_profile', None)
             if (profile is not None and profile.must_change_password
                     and not _matches_prefix(path, self.PASSWORD_CHANGE_PREFIXES)):

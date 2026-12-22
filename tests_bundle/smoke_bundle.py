@@ -87,6 +87,10 @@ def check(folder, log):
         assert resp.status_code == 200, resp.text[:300]
         fond_id = resp.json()['id']
 
+        for path in (f'/fonds/{fond_id}/', f'/fonds/{fond_id}/edit/', '/users/', '/admin/'):
+            assert s.get(BASE + path, timeout=20).status_code == 200, path
+        print('OK pagine principali')
+
         for fmt, magic in (('pdf', b'%PDF'), ('rtf', b'{\\rtf')):
             resp = s.get(f'{BASE}/reports/fond/{fond_id}/?format={fmt}', timeout=90)
             assert resp.status_code == 200 and resp.content.startswith(magic), (

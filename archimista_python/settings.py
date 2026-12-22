@@ -168,13 +168,30 @@ CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
         "LOCATION": "select2",
-    }
+    },
+    # Tentativi di login falliti (vedi archive/login_lock.py)
+    "login": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "login",
+        "OPTIONS": {"MAX_ENTRIES": 10000},
+    },
 }
 
 # Authentication
 LOGIN_URL = 'archive:login'
 LOGIN_REDIRECT_URL = 'archive:fond_list'
 LOGOUT_REDIRECT_URL = 'archive:login'
+AUTHENTICATION_BACKENDS = [
+    'archimista_python.archive.login_lock.LoginLockBackend',  # deve restare il primo
+    'django.contrib.auth.backends.ModelBackend',
+]
+LOGIN_MAX_FAILURES = 5
+LOGIN_LOCK_SECONDS = 15 * 60
+
+# La sessione scade dopo 8 ore di inattività (rinnovata in LoginRequiredMiddleware)
+# e alla chiusura del browser
+SESSION_COOKIE_AGE = 8 * 60 * 60
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/

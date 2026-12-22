@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load archive_links %}
 
 {% block content %}
 <div class="container-fluid">
@@ -134,7 +135,7 @@
                         <ul>
                             {% for cu in custodian.custodian_urls.all %}
                                 <li>
-                                    <a href="{{ cu.url }}" target="_blank">{{ cu.url }}</a>
+                                    {{ cu.url|external_link }}
                                     {% if cu.note %}[{{ cu.note }}]{% endif %}
                                 </li>
                             {% endfor %}

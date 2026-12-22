@@ -7,4 +7,4 @@ class ArchiveConfig(AppConfig):
     label = 'archive'
 
     def ready(self):
-        from archimista_python.archive import signals  # noqa: F401
+        from archimista_python.archive import login_lock, signals  # noqa: F401

@@ -370,6 +370,10 @@ Gli utenti si gestiscono dal menu con il proprio nome → **Utenti** (solo ammin
 | Redattore | anche creare, modificare, eliminare e importare schede |
 | Amministratore | anche gestire gli utenti e accedere a `/admin/` |
 
+Dopo 5 tentativi di accesso falliti il nome utente resta bloccato per 15 minuti da quel
+computer (riavviare il programma toglie il blocco). La sessione scade dopo 8 ore di
+inattività o alla chiusura del browser.
+
 ---
 
 ## Struttura del progetto

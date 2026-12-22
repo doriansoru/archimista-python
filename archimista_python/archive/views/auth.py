@@ -13,6 +13,7 @@ from django.views.generic import FormView
 from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
 
+from archimista_python.archive.login_lock import is_locked
 from archimista_python.archive.models import UserProfile
 
 logger = logging.getLogger(__name__)
@@ -38,6 +39,13 @@ def _remove_initial_credentials(username):
 class ArchimistaLoginView(LoginView):
     """Custom login view with Italian labels."""
     template_name = 'archive/login.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        username = self.request.POST.get('username', '')
+        context['login_locked'] = bool(username) and is_locked(self.request, username)
+        context['lock_minutes'] = settings.LOGIN_LOCK_SECONDS // 60
+        return context
 
     def get_success_url(self):
         """Redirect to password change if must_change_password is True."""

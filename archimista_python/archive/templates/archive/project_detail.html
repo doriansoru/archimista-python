@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load archive_links %}
 
 {% block title %}Dettaglio Progetto: {{ project.name }} - Archimista{% endblock %}
 
@@ -87,7 +88,7 @@
                         <ul class="list-group list-group-flush">
                             {% for u in project.project_urls.all %}
                             <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <a href="{{ u.url }}" target="_blank">{{ u.url }}</a>
+                                {{ u.url|external_link }}
                                 <span class="text-muted small">{{ u.note }}</span>
                             </li>
                             {% endfor %}
