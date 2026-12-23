@@ -1,261 +1,185 @@
 from django import forms
+from django.contrib import messages
 from django.contrib.contenttypes.forms import generic_inlineformset_factory
+from django.contrib.contenttypes.models import ContentType
+
+from archimista_python.archive import archidate
 from archimista_python.archive.models import Event
 
 # =============================================================================
 # FORM PER ESTREMI CRONOLOGICI (EVENT / ARCHIDATE)
-# Allineato a Ruby: 2 radio (data puntuale / data secolare), combo specifiche diverse
+# Le regole di calcolo sono in archive/archidate.py
 # =============================================================================
 
+# valore della maschera -> nome del campo, dopo "start_" o "end_"
+FIELDS = {'format': 'date_format', 'spec': 'date_spec', 'valid': 'date_valid', 'year': 'date_from_year',
+          'month': 'date_from_month', 'day': 'date_from_day', 'century': 'century', 'interval': 'century_interval'}
+FORMATS = {'Y': 'data puntuale', 'C': 'data secolare', 'O': 'data aperta', 'U': 'data sconosciuta'}
+SPECS = {'start': ('idem', 'circa', 'post'), 'end': ('idem', 'ante', 'circa')}
+VALID = [('C', 'certa'), ('U', 'incerta'), ('Q', 'attribuita'), ('UQ', 'incerta e attribuita')]
+SIDE_LABELS = {'start': 'Estremo iniziale', 'end': 'Estremo finale'}
+
+
+def _select(choices, css='form-select'):
+    return forms.ChoiceField(required=False, choices=choices, widget=forms.Select(attrs={'class': css}))
+
+
 class EventForm(forms.ModelForm):
-    """Form per estremi cronologici (Archidate) — allineato a Ruby."""
-
-    # Start date fields (separati come in Ruby: year, month, day)
-    start_date_from_year = forms.CharField(
-        required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'size': '7', 'placeholder': 'Anno'})
-    )
-    start_date_from_month = forms.ChoiceField(
-        required=False,
-        choices=[('', '---')] + [(i, str(i)) for i in range(1, 13)],
-        widget=forms.Select(attrs={'class': 'form-select'})
-    )
-    start_date_from_day = forms.ChoiceField(
-        required=False,
-        choices=[('', '---')] + [(i, str(i)) for i in range(1, 32)],
-        widget=forms.Select(attrs={'class': 'form-select'})
-    )
-
-    # Century fields (per data secolare)
-    start_century = forms.ChoiceField(
-        required=False,
-        choices=[('', '---')] + [(str(i), f'sec. {["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"][i-1]}') for i in range(1, 22)],
-        widget=forms.Select(attrs={'class': 'form-select'})
-    )
-    start_century_interval = forms.ChoiceField(
-        required=False,
-        choices=[
-            ('', 'parte...'),
-            ('beginning', 'inizio'), ('end', 'fine'), ('middle', 'metà'),
-            ('first_half', 'prima metà'), ('second_half', 'seconda metà'),
-            ('first_quarter', 'primo quarto'), ('second_quarter', 'secondo quarto'),
-            ('third_quarter', 'terzo quarto'), ('last_quarter', 'ultimo quarto'),
-        ],
-        widget=forms.Select(attrs={'class': 'form-select'})
-    )
-
-    # End date fields
-    end_date_from_year = forms.CharField(
-        required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'size': '7', 'placeholder': 'Anno'})
-    )
-    end_date_from_month = forms.ChoiceField(
-        required=False,
-        choices=[('', '---')] + [(i, str(i)) for i in range(1, 13)],
-        widget=forms.Select(attrs={'class': 'form-select'})
-    )
-    end_date_from_day = forms.ChoiceField(
-        required=False,
-        choices=[('', '---')] + [(i, str(i)) for i in range(1, 32)],
-        widget=forms.Select(attrs={'class': 'form-select'})
-    )
-
-    # Century fields (per data secolare)
-    end_century = forms.ChoiceField(
-        required=False,
-        choices=[('', '---')] + [(str(i), f'sec. {["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"][i-1]}') for i in range(1, 22)],
-        widget=forms.Select(attrs={'class': 'form-select'})
-    )
-    end_century_interval = forms.ChoiceField(
-        required=False,
-        choices=[
-            ('', 'parte...'),
-            ('beginning', 'inizio'), ('end', 'fine'), ('middle', 'metà'),
-            ('first_half', 'prima metà'), ('second_half', 'seconda metà'),
-            ('first_quarter', 'primo quarto'), ('second_quarter', 'secondo quarto'),
-            ('third_quarter', 'terzo quarto'), ('last_quarter', 'ultimo quarto'),
-        ],
-        widget=forms.Select(attrs={'class': 'form-select'})
-    )
+    """Estremi cronologici. Un estremo che non è stato toccato resta com'è registrato."""
 
     class Meta:
         model = Event
-        fields = [
-            'preferred', 'is_valid', 'event_type',
-            'start_date_spec', 'start_date_valid', 'start_date_format', 'start_date_place',
-            'end_date_spec', 'end_date_valid', 'end_date_format', 'end_date_place',
-            'note',
-        ]
-        widgets = {
-            'preferred': forms.CheckboxInput(attrs={'class': 'form-check-input preferred-event'}),
-            'is_valid': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-            'event_type': forms.TextInput(attrs={'class': 'form-control'}),
-            'start_date_spec': forms.Select(attrs={'class': 'form-select archidate-field'}),
-            'start_date_valid': forms.Select(attrs={'class': 'form-select archidate-field'}),
-            'start_date_format': forms.RadioSelect(attrs={'class': 'format-toggler start'}),
-            'start_date_place': forms.TextInput(attrs={'class': 'form-control'}),
-            'end_date_spec': forms.Select(attrs={'class': 'form-select archidate-field'}),
-            'end_date_valid': forms.Select(attrs={'class': 'form-select archidate-field'}),
-            'end_date_format': forms.RadioSelect(attrs={'class': 'format-toggler end'}),
-            'end_date_place': forms.TextInput(attrs={'class': 'form-control'}),
-            'note': forms.TextInput(attrs={'class': 'form-control'}),
-        }
+        fields = ['start_date_place', 'end_date_place', 'note']
+        widgets = {name: forms.TextInput(attrs={'class': 'form-control'}) for name in fields}
 
-    # Sovrascrivo i campi CharField come ChoiceField per far funzionare RadioSelect
-    start_date_format = forms.ChoiceField(
-        required=False,
-        widget=forms.RadioSelect(attrs={'class': 'format-toggler start'}),
-    )
-    end_date_format = forms.ChoiceField(
-        required=False,
-        widget=forms.RadioSelect(attrs={'class': 'format-toggler end'}),
-    )
-    start_date_spec = forms.ChoiceField(
-        required=False,
-        widget=forms.Select(attrs={'class': 'form-select archidate-field'}),
-    )
-    end_date_spec = forms.ChoiceField(
-        required=False,
-        widget=forms.Select(attrs={'class': 'form-select archidate-field'}),
-    )
-    start_date_valid = forms.ChoiceField(
-        required=False,
-        widget=forms.Select(attrs={'class': 'form-select archidate-field'}),
-    )
-    end_date_valid = forms.ChoiceField(
-        required=False,
-        widget=forms.Select(attrs={'class': 'form-select archidate-field'}),
-    )
-
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, kind='', **kwargs):
         super().__init__(*args, **kwargs)
-
-        # FORMAT RADIO: solo 2 opzioni come Ruby (data puntuale, data secolare)
-        self.fields['start_date_format'].choices = [
-            ('Y', 'data puntuale'), ('C', 'data secolare'),
-        ]
-        self.fields['end_date_format'].choices = [
-            ('Y', 'data puntuale'), ('C', 'data secolare'),
-        ]
-
-        # START DATE SPEC: combo con = ante circa (come Ruby)
-        self.fields['start_date_spec'].choices = [
-            ('', '---'), ('idem', '='), ('ante', 'ante'), ('circa', 'circa'),
-        ]
-
-        # END DATE SPEC: combo con ante = circa (come Ruby)
-        self.fields['end_date_spec'].choices = [
-            ('', '---'), ('ante', 'ante'), ('idem', '='), ('circa', 'circa'),
-        ]
-
-        # START/END DATE VALID: combo con certa, incerta, attribuita, incerta e attribuita
-        self.fields['start_date_valid'].choices = [
-            ('', '---'), ('C', 'certa'), ('U', 'incerta'), ('Q', 'attribuita'), ('UQ', 'incerta e attribuita'),
-        ]
-        self.fields['end_date_valid'].choices = [
-            ('', '---'), ('C', 'certa'), ('U', 'incerta'), ('Q', 'attribuita'), ('UQ', 'incerta e attribuita'),
-        ]
-
-        # Imposta default SOLO per eventi esistenti (non per il form vuoto extra)
-        is_existing = self.instance and self.instance.pk
-        if is_existing:
-            if not self.instance.start_date_spec:
-                self.fields['start_date_spec'].initial = 'idem'
-            if not self.instance.start_date_valid:
-                self.fields['start_date_valid'].initial = 'C'
-            if not self.instance.start_date_format:
-                self.fields['start_date_format'].initial = 'Y'
-            if not self.instance.end_date_spec:
-                self.fields['end_date_spec'].initial = 'idem'
-            if not self.instance.end_date_valid:
-                self.fields['end_date_valid'].initial = 'C'
-            if not self.instance.end_date_format:
-                self.fields['end_date_format'].initial = 'O'
-        # Per il form vuoto extra: nessun default, campi vuoti
-
-        # Popola i campi year/month/day da start_date_from se esiste
-        if self.instance and self.instance.pk and self.instance.start_date_from:
-            self.fields['start_date_from_year'].initial = self.instance.start_date_from.year
-            # Mostra mese/giorno solo se il formato non è 'Y' (anno solo)
-            fmt = self.instance.start_date_format
-            if fmt != 'Y':
-                self.fields['start_date_from_month'].initial = self.instance.start_date_from.month
-                if fmt == 'YMD':
-                    self.fields['start_date_from_day'].initial = self.instance.start_date_from.day
-
-        # Popola i campi year/month/day da end_date_from se esiste
-        if self.instance and self.instance.pk and self.instance.end_date_from:
-            self.fields['end_date_from_year'].initial = self.instance.end_date_from.year
-            fmt = self.instance.end_date_format
-            if fmt != 'Y':
-                self.fields['end_date_from_month'].initial = self.instance.end_date_from.month
-                if fmt == 'YMD':
-                    self.fields['end_date_from_day'].initial = self.instance.end_date_from.day
-
-        # Equal bounds checkbox
+        for name in self.Meta.fields:
+            self.fields[name].empty_value = None
+        self.initial_values = {}
+        for side in archidate.SIDES:
+            values = archidate.stored_values(self.instance, side)
+            self.initial_values[side] = values
+            formats = ['Y', 'C'] if side == 'start' else ['Y', 'C', 'O', 'U'] if kind == 'unit' else ['Y', 'C', 'O']
+            choices = {
+                'format': [(f, FORMATS[f]) for f in formats],
+                'spec': [(s, '=' if s == 'idem' else s) for s in SPECS[side]],
+                'valid': VALID,
+                'month': [('', '---')] + [(str(i), str(i)) for i in range(1, 13)],
+                'day': [('', '---')] + [(str(i), str(i)) for i in range(1, 32)],
+                'century': [('', '---')] + [(str(i), f'sec. {r}') for i, r in enumerate(archidate.ROMAN, 1)],
+                'interval': [('', 'parte...')] + [(k, v[2]) for k, v in archidate.INTERVALS.items()],
+            }
+            for name, suffix in FIELDS.items():
+                if name == 'year':
+                    field = forms.CharField(required=False, widget=forms.TextInput(
+                        attrs={'class': 'form-control', 'size': '7', 'placeholder': 'Anno'}))
+                else:
+                    options = choices[name]
+                    if values[name] and values[name] not in dict(options):
+                        # valore importato fuori elenco: resta selezionabile
+                        options = [*options, (values[name], FORMATS.get(values[name], values[name]))]
+                    field = _select(options)
+                    if name == 'format':
+                        field.widget = forms.RadioSelect(attrs={'class': f'format-toggler {side}'}, choices=options)
+                field.initial = values[name]
+                self.fields[f'{side}_{suffix}'] = field
+        self.was_equal = archidate.equal_bounds(self.instance) if self.instance.pk else False
         self.fields['equal_bounds'] = forms.BooleanField(
-            required=False,
-            widget=forms.CheckboxInput(attrs={'class': 'form-check-input equal-bounds-command'}),
-            label="Uguale all'estremo iniziale"
-        )
-        if is_existing and self.instance.start_date_from and self.instance.end_date_from:
-            if self.instance.start_date_from == self.instance.end_date_from:
-                self.fields['equal_bounds'].initial = True
+            required=False, label="Uguale all'estremo iniziale",
+            initial=self.was_equal if self.instance.pk else kind == 'unit',
+            widget=forms.CheckboxInput(attrs={'class': 'form-check-input equal-bounds-command'}))
+        if self.is_bound:
+            # i luoghi e la nota che la pagina non mostra (o disattiva) non si toccano
+            for name in self.Meta.fields:
+                if self.add_prefix(name) not in self.data:
+                    del self.fields[name]
+
+    def _posted(self, side):
+        """I valori inviati; quelli che il browser non invia (campi disattivati) restano gli iniziali."""
+        initial = self.initial_values[side]
+        return {name: self.cleaned_data.get(f'{side}_{suffix}') or ''
+                if self.add_prefix(f'{side}_{suffix}') in self.data else initial[name]
+                for name, suffix in FIELDS.items()}
+
+    @property
+    def is_blank(self):
+        """Riga nuova lasciata vuota: come in Ruby conta solo se c'è una data."""
+        return not self.instance.pk and not any(
+            str(self.data.get(self.add_prefix(name)) or '').strip()
+            for name in ('start_date_from_year', 'start_century', 'end_date_from_year', 'end_century',
+                         'start_date_place', 'end_date_place', 'note'))
+
+    def clean(self):
+        data = super().clean()
+        self.computed = {}
+        if self.errors or self.is_blank or data.get('DELETE'):
+            return data
+        new, posted = not self.instance.pk, {side: self._posted(side) for side in archidate.SIDES}
+        changed = {side: new or archidate.significant(posted[side]) != archidate.significant(self.initial_values[side])
+                   for side in archidate.SIDES}
+        self.equal = bool(data.get('equal_bounds'))
+        if self.equal:
+            changed['end'] = changed['start'] or not self.was_equal
+        for side in archidate.SIDES:
+            if changed[side] and not (side == 'end' and self.equal):
+                try:
+                    self.computed[side] = archidate.compute(side, posted[side])
+                except archidate.DateError as error:
+                    self.add_error(None, f'{SIDE_LABELS[side]}: {error}.')
+        if self.errors:
+            return data
+        if self.equal and changed['end']:
+            self.computed['end'] = self.computed.get('start') or {
+                name: getattr(self.instance, f'start_date_{name}')
+                for name in ('format', 'spec', 'valid', 'from', 'to', 'display')}
+        if self.equal and changed['end'] and self.computed['end']['spec'] == 'post':
+            self.add_error(None, 'Con "post" l\'estremo finale non può essere uguale a quello iniziale.')
+        if self.computed:
+            first = self.computed.get('start', {}).get('from') or self.instance.start_date_from
+            last = self.computed['end']['to'] if 'end' in self.computed else self.instance.end_date_to
+            if first and last and first > last:
+                self.add_error(None, "L'estremo iniziale deve precedere l'estremo finale.")
+        return data
 
     def save(self, commit=True):
-        """Costruisce le date da year/month/day e salva."""
-        instance = super().save(commit=False)
-
-        # Costruisci start_date_from
-        year = self.cleaned_data.get('start_date_from_year', '').strip()
-        month = self.cleaned_data.get('start_date_from_month', '')
-        day = self.cleaned_data.get('start_date_from_day', '')
-        if year:
-            from datetime import date
-            try:
-                instance.start_date_from = date(int(year), int(month or 1), int(day or 1))
-                instance.start_date_to = date(int(year), int(month or 12), int(day or 31))
-            except (ValueError, TypeError):
-                pass
-
-        # Costruisci end_date_from (se equal_bounds, copia da start)
-        if self.cleaned_data.get('equal_bounds'):
-            instance.end_date_from = instance.start_date_from
-            instance.end_date_to = instance.start_date_to
-        else:
-            year = self.cleaned_data.get('end_date_from_year', '').strip()
-            month = self.cleaned_data.get('end_date_from_month', '')
-            day = self.cleaned_data.get('end_date_from_day', '')
-            if year:
-                from datetime import date
-                try:
-                    instance.end_date_from = date(int(year), int(month or 1), int(day or 1))
-                    instance.end_date_to = date(int(year), int(month or 12), int(day or 31))
-                except (ValueError, TypeError):
-                    pass
-
-        # Imposta order_date per ordinamento (come Ruby)
-        if instance.start_date_from:
-            instance.order_date = instance.start_date_from.isoformat()
-
-        # Imposta display dates
-        if instance.start_date_from:
-            instance.start_date_display = instance.start_date_from.strftime('%Y-%m-%d')
-        if instance.end_date_from:
-            instance.end_date_display = instance.end_date_from.strftime('%Y-%m-%d')
-
+        event = super().save(commit=False)
+        for side, values in self.computed.items():
+            for name, value in values.items():
+                setattr(event, f'{side}_date_{name}', value)
+        if self.equal and 'end' in self.computed:
+            event.end_date_place = event.start_date_place
+        if self.computed:
+            event.order_date = archidate.order_date(event)
         if commit:
-            instance.save()
-        return instance
+            event.save()
+        return event
 
 
-# Formset generico per Event (usa GenericInlineFormSet)
-# extra=0: mostra solo gli eventi esistenti, come Ruby (nessun form vuoto extra)
-EventFormSet = generic_inlineformset_factory(
-    Event,
-    form=EventForm,
-    extra=0,
-    can_delete=True,
-    ct_field='content_type',
-    fk_field='object_id',
-)
+# extra: una riga vuota solo se non c'è ancora una data (vedi event_formset)
+_FORMSETS = {extra: generic_inlineformset_factory(
+    Event, form=EventForm, extra=extra, can_delete=True, ct_field='content_type', fk_field='object_id',
+) for extra in (0, 1)}
+EventFormSet = _FORMSETS[0]
+
+
+def _events(obj):
+    return Event.objects.filter(content_type=ContentType.objects.get_for_model(obj), object_id=obj.pk)
+
+
+def event_formset(kind, instance=None, data=None):
+    """Formset degli estremi cronologici di una scheda (kind: 'fond', 'unit', 'creator')."""
+    prefix = f'{kind}_events'
+    if data is not None and f'{prefix}-TOTAL_FORMS' not in data:
+        data = None  # maschera senza estremi cronologici: non si toccano
+    has_events = bool(instance and instance.pk and _events(instance).exists())
+    return _FORMSETS[0 if has_events else 1](data, instance=instance, prefix=prefix, form_kwargs={'kind': kind})
+
+
+def events_valid(request, formset):
+    """Controlla gli estremi cronologici e mostra gli errori in cima alla pagina."""
+    if not formset.is_bound or formset.is_valid():
+        return True
+    for form in formset.forms:
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, f'Estremi cronologici: {error}')
+    return False
+
+
+def save_events(formset, obj):
+    if not formset.is_bound:
+        return
+    for form in formset.forms:
+        if form.is_blank or not form.cleaned_data:
+            continue
+        if form.cleaned_data.get('DELETE'):
+            if form.instance.pk:
+                form.instance.delete()
+            continue
+        event = form.save(commit=False)
+        if not event.pk:
+            event.content_type = ContentType.objects.get_for_model(obj)
+            event.object_id = obj.pk
+            event.preferred = not _events(obj).filter(preferred=True).exists()
+        event.save()

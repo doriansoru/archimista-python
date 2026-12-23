@@ -13,15 +13,7 @@
                 <div class="mb-3 pb-2 {% if not forloop.last %}border-bottom{% endif %}">
                     <div class="d-flex justify-content-between">
                         <strong>
-                            {% if event.start_date_display and event.end_date_display %}
-                                {{ event.start_date_display }} – {{ event.end_date_display }}
-                            {% elif event.start_date_display %}
-                                {{ event.start_date_display }}
-                            {% elif event.end_date_display %}
-                                {{ event.end_date_display }}
-                            {% else %}
-                                Data non specificata
-                            {% endif %}
+                            {{ event.full_display_date|default:"Data non specificata" }}
                         </strong>
                         {% if event.preferred %}<span class="badge bg-success">Preferito</span>{% endif %}
                     </div>

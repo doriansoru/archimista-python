@@ -11,7 +11,7 @@ from archimista_python.archive.forms import (
     CreatorEditorFormSet,
     RelCreatorCreatorFormSet, RelCreatorInstitutionFormSet,
     RelCreatorSourceFormSet, RelCreatorFondFormSet,
-    EventFormSet,
+    event_formset, events_valid, save_events,
 )
 
 def _get_dropdown_lists():
@@ -87,7 +87,7 @@ class CreatorCreateView(View):
         relcreatorfond_set_formset = RelCreatorFondFormSet(prefix='relcreatorfond_set')
 
         # Estremi cronologici
-        event_formset = EventFormSet(prefix='creator_events')
+        events = event_formset('creator')
 
         context = {
             'creator_form': creator_form,
@@ -102,7 +102,7 @@ class CreatorCreateView(View):
             'relcreatorinstitution_set_formset': relcreatorinstitution_set_formset,
             'relcreatorsource_set_formset': relcreatorsource_set_formset,
             'relcreatorfond_set_formset': relcreatorfond_set_formset,
-            'event_formset': event_formset,
+            'event_formset': events,
             **_get_dropdown_lists(),
         }
         return render(request, self.template_name, context)
@@ -123,9 +123,10 @@ class CreatorCreateView(View):
         relcreatorfond_set_formset = RelCreatorFondFormSet(request.POST, prefix='relcreatorfond_set')
 
         # Estremi cronologici
-        event_formset = EventFormSet(request.POST, prefix='creator_events')
+        events = event_formset('creator', None, request.POST)
 
-        if creator_form.is_valid() and all([
+        dates_valid = events_valid(request, events)
+        if creator_form.is_valid() and dates_valid and all([
             preferred_name_form.is_valid(),
             creator_names_formset.is_valid(),
             creator_urls_formset.is_valid(),
@@ -165,70 +166,7 @@ class CreatorCreateView(View):
                             form.instance.delete()
 
             # Salva estremi cronologici (Event)
-            event_formset.is_valid()
-            for form in event_formset.forms:
-                if not form.cleaned_data:
-                    continue
-                if form.cleaned_data.get('DELETE', False):
-                    if form.instance.pk:
-                        form.instance.delete()
-                    continue
-
-                has_data = any(form.cleaned_data.get(f) for f in [
-                    'start_date_from_year', 'start_date_from_month', 'start_date_from_day',
-                    'end_date_from_year', 'end_date_from_month', 'end_date_from_day',
-                    'start_date_spec', 'end_date_spec', 'start_date_place', 'end_date_place', 'note'
-                ])
-                if not has_data and not form.instance.pk:
-                    continue
-
-                if form.instance.pk:
-                    event = form.instance
-                else:
-                    event = Event(
-                        content_type=ContentType.objects.get_for_model(Creator),
-                        object_id=creator.pk
-                    )
-
-                for field_name in ['preferred', 'is_valid', 'event_type',
-                                   'start_date_spec', 'start_date_valid', 'start_date_format', 'start_date_place',
-                                   'end_date_spec', 'end_date_valid', 'end_date_format', 'end_date_place', 'note']:
-                    if field_name in form.cleaned_data:
-                        setattr(event, field_name, form.cleaned_data[field_name])
-
-                year = form.cleaned_data.get('start_date_from_year', '').strip() if form.cleaned_data.get('start_date_from_year') else ''
-                month = form.cleaned_data.get('start_date_from_month', '')
-                day = form.cleaned_data.get('start_date_from_day', '')
-                if year:
-                    from datetime import date
-                    try:
-                        event.start_date_from = date(int(year), int(month or 1), int(day or 1))
-                        event.start_date_to = date(int(year), int(month or 12), int(day or 31))
-                        event.start_date_display = event.start_date_from.strftime('%Y-%m-%d')
-                    except (ValueError, TypeError):
-                        pass
-
-                if not form.cleaned_data.get('equal_bounds'):
-                    year = form.cleaned_data.get('end_date_from_year', '').strip() if form.cleaned_data.get('end_date_from_year') else ''
-                    month = form.cleaned_data.get('end_date_from_month', '')
-                    day = form.cleaned_data.get('end_date_from_day', '')
-                    if year:
-                        from datetime import date
-                        try:
-                            event.end_date_from = date(int(year), int(month or 1), int(day or 1))
-                            event.end_date_to = date(int(year), int(month or 12), int(day or 31))
-                            event.end_date_display = event.end_date_from.strftime('%Y-%m-%d')
-                        except (ValueError, TypeError):
-                            pass
-                else:
-                    event.end_date_from = event.start_date_from
-                    event.end_date_to = event.start_date_to
-                    event.end_date_display = event.start_date_display
-
-                if event.start_date_from:
-                    event.order_date = event.start_date_from.isoformat()
-
-                event.save()
+            save_events(events, creator)
 
             return redirect('archive:creator_detail', pk=creator.pk)
 
@@ -245,7 +183,7 @@ class CreatorCreateView(View):
             'relcreatorinstitution_set_formset': relcreatorinstitution_set_formset,
             'relcreatorsource_set_formset': relcreatorsource_set_formset,
             'relcreatorfond_set_formset': relcreatorfond_set_formset,
-            'event_formset': event_formset,
+            'event_formset': events,
             **_get_dropdown_lists(),
         }
         return render(request, self.template_name, context)
@@ -271,7 +209,7 @@ class CreatorUpdateView(View):
         relcreatorfond_set_formset = RelCreatorFondFormSet(instance=creator, prefix='relcreatorfond_set')
 
         # Estremi cronologici
-        event_formset = EventFormSet(instance=creator, prefix='creator_events')
+        events = event_formset('creator', creator)
 
         context = {
             'creator_form': creator_form,
@@ -286,7 +224,7 @@ class CreatorUpdateView(View):
             'relcreatorinstitution_set_formset': relcreatorinstitution_set_formset,
             'relcreatorsource_set_formset': relcreatorsource_set_formset,
             'relcreatorfond_set_formset': relcreatorfond_set_formset,
-            'event_formset': event_formset,
+            'event_formset': events,
             'creator': creator,
             **_get_dropdown_lists(),
         }
@@ -311,9 +249,10 @@ class CreatorUpdateView(View):
         relcreatorfond_set_formset = RelCreatorFondFormSet(request.POST, instance=creator, prefix='relcreatorfond_set')
 
         # Estremi cronologici
-        event_formset = EventFormSet(request.POST, instance=creator, prefix='creator_events')
+        events = event_formset('creator', creator, request.POST)
 
-        if creator_form.is_valid() and all([
+        dates_valid = events_valid(request, events)
+        if creator_form.is_valid() and dates_valid and all([
             preferred_name_form.is_valid(),
             creator_names_formset.is_valid(),
             creator_urls_formset.is_valid(),
@@ -352,70 +291,7 @@ class CreatorUpdateView(View):
                             form.instance.delete()
 
             # Salva estremi cronologici (Event)
-            event_formset.is_valid()
-            for form in event_formset.forms:
-                if not form.cleaned_data:
-                    continue
-                if form.cleaned_data.get('DELETE', False):
-                    if form.instance.pk:
-                        form.instance.delete()
-                    continue
-
-                has_data = any(form.cleaned_data.get(f) for f in [
-                    'start_date_from_year', 'start_date_from_month', 'start_date_from_day',
-                    'end_date_from_year', 'end_date_from_month', 'end_date_from_day',
-                    'start_date_spec', 'end_date_spec', 'start_date_place', 'end_date_place', 'note'
-                ])
-                if not has_data and not form.instance.pk:
-                    continue
-
-                if form.instance.pk:
-                    event = form.instance
-                else:
-                    event = Event(
-                        content_type=ContentType.objects.get_for_model(Creator),
-                        object_id=creator.pk
-                    )
-
-                for field_name in ['preferred', 'is_valid', 'event_type',
-                                   'start_date_spec', 'start_date_valid', 'start_date_format', 'start_date_place',
-                                   'end_date_spec', 'end_date_valid', 'end_date_format', 'end_date_place', 'note']:
-                    if field_name in form.cleaned_data:
-                        setattr(event, field_name, form.cleaned_data[field_name])
-
-                year = form.cleaned_data.get('start_date_from_year', '').strip() if form.cleaned_data.get('start_date_from_year') else ''
-                month = form.cleaned_data.get('start_date_from_month', '')
-                day = form.cleaned_data.get('start_date_from_day', '')
-                if year:
-                    from datetime import date
-                    try:
-                        event.start_date_from = date(int(year), int(month or 1), int(day or 1))
-                        event.start_date_to = date(int(year), int(month or 12), int(day or 31))
-                        event.start_date_display = event.start_date_from.strftime('%Y-%m-%d')
-                    except (ValueError, TypeError):
-                        pass
-
-                if not form.cleaned_data.get('equal_bounds'):
-                    year = form.cleaned_data.get('end_date_from_year', '').strip() if form.cleaned_data.get('end_date_from_year') else ''
-                    month = form.cleaned_data.get('end_date_from_month', '')
-                    day = form.cleaned_data.get('end_date_from_day', '')
-                    if year:
-                        from datetime import date
-                        try:
-                            event.end_date_from = date(int(year), int(month or 1), int(day or 1))
-                            event.end_date_to = date(int(year), int(month or 12), int(day or 31))
-                            event.end_date_display = event.end_date_from.strftime('%Y-%m-%d')
-                        except (ValueError, TypeError):
-                            pass
-                else:
-                    event.end_date_from = event.start_date_from
-                    event.end_date_to = event.start_date_to
-                    event.end_date_display = event.start_date_display
-
-                if event.start_date_from:
-                    event.order_date = event.start_date_from.isoformat()
-
-                event.save()
+            save_events(events, creator)
 
             return redirect('archive:creator_detail', pk=creator.pk)
 
@@ -432,7 +308,7 @@ class CreatorUpdateView(View):
             'relcreatorinstitution_set_formset': relcreatorinstitution_set_formset,
             'relcreatorsource_set_formset': relcreatorsource_set_formset,
             'relcreatorfond_set_formset': relcreatorfond_set_formset,
-            'event_formset': event_formset,
+            'event_formset': events,
             'creator': creator,
             **_get_dropdown_lists(),
         }

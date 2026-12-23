@@ -24,6 +24,16 @@ Limiti di Archimista 4, non correggibili da qui:
 - nel suo AEF mancano parte degli allegati, e aggiunge un byte in fondo a quelli che scrive;
 - non ha posto per i dati solo Python: note biografiche, eventi dei conservatori, alcuni campi ICCD.
 
+### Estremi cronologici con le regole di Ruby (2026-12-23)
+Le maschere di complessi, unità e produttori riscrivevano le date a ogni salvataggio. **Le date di schede importate e poi salvate con la 0.56 o precedenti vanno ricontrollate.**
+- Prima, salvando anche senza modifiche: si perdevano giorno, "post", data aperta e sconosciuta, il segno di preferito, il tipo; la fine dell'intervallo poteva cambiare. I secoli scelti non venivano mai salvati.
+- Ora un estremo non toccato resta com'è. Se si modifica, intervallo, testo e ordinamento si calcolano come in Ruby ("1899 marzo 5", "post 1850", "prima metà sec. XVIII", "[circa 1850 ?]").
+- Si può inserire una data in una scheda che non ne ha (prima la maschera non lo permetteva) ed eliminarla.
+- Le date sbagliate (inesistenti, future, inizio dopo la fine) danno un messaggio; prima erano ignorate.
+- Report e schede: datazione con inizio e fine (nei report mancava la fine) e luoghi.
+- Codice: `archive/archidate.py` (regole), `forms/event.py`, `templates/archive/partials/_archidates.html` e `_archidate_script.html`, uno solo per le tre maschere. Test: `tests/test_dates.py`, `tests_e2e/test_dates.py`.
+- README: indicato anche l'uso di Claude.
+
 ### Scheda ICCD, fonti e correzioni alle maschere (2026-12-23)
 **Prima di usare questa versione: `python manage.py migrate`** (migrazioni `0028` e `0029`).
 - Campi che aveva solo Archimista 4, ora letti e scritti anche qui:

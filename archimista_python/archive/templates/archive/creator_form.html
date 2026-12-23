@@ -181,51 +181,9 @@ document.addEventListener('DOMContentLoaded', function() {
     creatorTypeSelect.addEventListener('change', updateNameSection);
     updateNameSection();
 
-    // =====================================================
-    // Archidate JavaScript (porting semplificato da Ruby)
-    // =====================================================
-    function initArchidate() {
-        document.querySelectorAll('.format-toggler').forEach(function(radio) {
-            radio.addEventListener('change', function() {
-                const bound = this.classList.contains('start') ? 'start' : 'end';
-                const format = this.value;
-                const wrapper = this.closest('.bound-wrapper');
-                wrapper.querySelectorAll('.archidate-format-wrapper').forEach(function(fw) {
-                    if (fw.dataset.bound === bound) {
-                        if (fw.dataset.boundFormat === format) {
-                            fw.classList.add('active');
-                            fw.classList.remove('inactive');
-                            fw.querySelectorAll('input, select').forEach(function(f) { f.disabled = false; });
-                        } else {
-                            fw.classList.remove('active');
-                            fw.classList.add('inactive');
-                            fw.querySelectorAll('input, select').forEach(function(f) { f.disabled = true; });
-                        }
-                    }
-                });
-            });
-            if (radio.checked) radio.dispatchEvent(new Event('change'));
-        });
-
-        document.querySelectorAll('.equal-bounds-command').forEach(function(cb) {
-            cb.addEventListener('change', function() {
-                const wrapper = this.closest('.archidate-wrapper');
-                const endBound = wrapper.querySelector('.end.bound-wrapper');
-                if (this.checked) {
-                    endBound.classList.add('inactive');
-                    endBound.querySelectorAll('input, select').forEach(function(f) { f.disabled = true; });
-                } else {
-                    endBound.classList.remove('inactive');
-                    endBound.querySelectorAll('input, select').forEach(function(f) { f.disabled = false; });
-                }
-            });
-            cb.dispatchEvent(new Event('change'));
-        });
-    }
-
-    initArchidate();
 });
 </script>
+{% include "archive/partials/_archidate_script.html" %}
 
 <!-- Select2 media (django-select2) -->
 {{ relcreatorfond_set_formset.media }}

@@ -9,10 +9,8 @@ Inventario: 4 form singoli + 33 formset = 37 oggetti form
 
 from django.db import transaction
 from django.db import models
-from django.contrib.contenttypes.models import ContentType
-from datetime import date
 
-from archimista_python.archive.models import Unit, Event, IccdAuthor, IccdDescription, Term
+from archimista_python.archive.models import Unit, IccdAuthor, IccdDescription, Term
 from archimista_python.archive.forms import (
     UnitForm,
     UnitIdentifierFormSet, UnitOtherReferenceNumberFormSet, UnitLangFormSet,
@@ -26,7 +24,7 @@ from archimista_python.archive.forms import (
     FscCodeFormSet, FscOrganizationFormSet, FscNationalityFormSet, FscOpenFormSet, FscCloseFormSet,
     FeIdentificationFormSet, FeContextFormSet, FeOperaFormSet, FeDesignerFormSet,
     FeCadastralFormSet, FeLandParcelFormSet,
-    EventFormSet,
+    event_formset, save_events,
 )
 
 
@@ -132,90 +130,15 @@ class UnitExtensionsHandler:
 # =============================================================================
 
 class EventHandler:
-    """Gestisce il formset degli eventi (estremi cronologici).
-
-    Logica speciale: costruzione manuale delle date da year/month/day.
-    """
-
-    PREFIX = 'unit_events'
+    """Gestisce il formset degli eventi (estremi cronologici): vedi forms/event.py."""
 
     @staticmethod
     def build_formset(post_data=None, instance=None):
-        kwargs = {'prefix': EventHandler.PREFIX}
-        if instance:
-            kwargs['instance'] = instance
-        if post_data:
-            kwargs['data'] = post_data
-        return EventFormSet(**kwargs)
+        return event_formset('unit', instance, post_data)
 
     @staticmethod
     def save_all(unit, formset):
-        """Salva gli eventi collegati all'unità."""
-        formset.is_valid()
-        for form in formset.forms:
-            if not form.cleaned_data:
-                continue
-            if form.cleaned_data.get('DELETE', False):
-                if form.instance.pk:
-                    form.instance.delete()
-                continue
-
-            # Verifica se c'è almeno un dato compilato
-            has_data = any(form.cleaned_data.get(f) for f in [
-                'start_date_from_year', 'start_date_from_month', 'start_date_from_day',
-                'end_date_from_year', 'end_date_from_month', 'end_date_from_day',
-                'start_date_spec', 'end_date_spec', 'start_date_place', 'end_date_place', 'note'
-            ])
-            if not has_data and not form.instance.pk:
-                continue
-
-            # Costruisci o aggiorna l'evento
-            if form.instance.pk:
-                event = form.instance
-            else:
-                event = Event(
-                    content_type=ContentType.objects.get_for_model(Unit),
-                    object_id=unit.pk
-                )
-
-            # Aggiorna i campi dal cleaned_data
-            for field_name in ['preferred', 'is_valid', 'event_type',
-                               'start_date_spec', 'start_date_valid', 'start_date_format', 'start_date_place',
-                               'end_date_spec', 'end_date_valid', 'end_date_format', 'end_date_place', 'note']:
-                if field_name in form.cleaned_data:
-                    setattr(event, field_name, form.cleaned_data[field_name])
-
-            # Costruisci le date
-            EventHandler._build_date(form, event, 'start_date_from', 'start_date_to', 'start_date_display',
-                                     'start_date_from_year', 'start_date_from_month', 'start_date_from_day')
-
-            if not form.cleaned_data.get('equal_bounds'):
-                EventHandler._build_date(form, event, 'end_date_from', 'end_date_to', 'end_date_display',
-                                         'end_date_from_year', 'end_date_from_month', 'end_date_from_day')
-            else:
-                event.end_date_from = event.start_date_from
-                event.end_date_to = event.start_date_to
-                event.end_date_display = event.start_date_display
-
-            if event.start_date_from:
-                event.order_date = event.start_date_from.isoformat()
-
-            event.save()
-
-    @staticmethod
-    def _build_date(form, event, from_attr, to_attr, display_attr, year_field, month_field, day_field):
-        """Costruisce una data da year/month/day."""
-        year = form.cleaned_data.get(year_field, '').strip() if form.cleaned_data.get(year_field) else ''
-        month = form.cleaned_data.get(month_field, '')
-        day = form.cleaned_data.get(day_field, '')
-        if year:
-            try:
-                d = date(int(year), int(month or 1), int(day or 1))
-                setattr(event, from_attr, d)
-                setattr(event, to_attr, date(int(year), int(month or 12), int(day or 31)))
-                setattr(event, display_attr, d.strftime('%Y-%m-%d'))
-            except (ValueError, TypeError):
-                pass
+        save_events(formset, unit)
 
 
 # =============================================================================

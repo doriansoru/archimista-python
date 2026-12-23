@@ -12,7 +12,7 @@ from archimista_python.archive.forms.fond import (
 )
 
 from archimista_python.archive.forms.event import (
-    EventForm, EventFormSet,
+    EventForm, EventFormSet, event_formset, events_valid, save_events,
 )
 
 from archimista_python.archive.forms.unit import (

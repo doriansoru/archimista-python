@@ -96,7 +96,11 @@ Il codice è riscritto in Python. Questo progetto non è collegato alla Provinci
 **Strumenti utilizzati**: Il porting è stato sviluppato con l'assistenza di
 **Qwen** (modello di intelligenza artificiale di Alibaba Cloud), che ha
 supportato la riscrittura del codice, il refactoring, la scrittura dei test,
-la risoluzione di bug e la documentazione. Il codice prodotto è di esclusiva
+la risoluzione di bug e la documentazione. **Claude** (modello di intelligenza
+artificiale di Anthropic, tramite Claude Code) è stato usato per il controllo del
+codice (sicurezza, confronto con Archimista Ruby, prove di scambio con la 4.0) e per
+le parti riprese da Archimista 4.0, le correzioni alle maschere e gli estremi
+cronologici, con i relativi test. Il codice prodotto è di esclusiva
 titolarità dello sviluppatore umano che ne ha guidato, verificato e validato
 ogni modifica.
 

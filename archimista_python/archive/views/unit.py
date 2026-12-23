@@ -5,6 +5,7 @@ from django.db import transaction
 from django.db import models
 from django.contrib.contenttypes.models import ContentType
 from archimista_python.archive.views.errors import json_error
+from archimista_python.archive.forms import events_valid
 from archimista_python.archive.models import Unit, Event
 from archimista_python.archive.forms import UnitForm
 from archimista_python.archive.views.unit_formsets import (
@@ -80,7 +81,8 @@ class UnitCreateView(View):
         fe_formsets = FEHandler.build_formsets(post_data=request.POST)
 
         iccd_valid = ICCDHandler.is_valid(iccd_form, iccd_tech_form, iccd_formsets)
-        if unit_form.is_valid() and iccd_valid:
+        dates_valid = events_valid(request, event_formset)
+        if unit_form.is_valid() and iccd_valid and dates_valid:
             unit = unit_form.save()
 
             # Delegate saving to handlers
@@ -196,7 +198,8 @@ class UnitUpdateView(View):
         fe_formsets = FEHandler.build_formsets(post_data=request.POST, instance=unit)
 
         iccd_valid = ICCDHandler.is_valid(iccd_form, iccd_tech_form, iccd_formsets)
-        if unit_form.is_valid() and iccd_valid:
+        dates_valid = events_valid(request, event_formset)
+        if unit_form.is_valid() and iccd_valid and dates_valid:
             unit = unit_form.save()
 
             # Delegate saving to handlers

@@ -213,7 +213,9 @@ def run():
         Term.objects.get_or_create(vocabulary=vocab, term_value=value)
         assert list(adv().context['unit_types']).count(value) == 1
         assert found(q='zq', unit_type=value) == {('unit', u1.pk)}
-        assert found(q='zq', creator_type='C') == {('creator', body.pk)}
+        bodies = found(q='zq', creator_type='C')  # anche enti di altri test
+        assert ('creator', body.pk) in bodies and ('creator', person.pk) not in bodies
+        assert {kind for kind, _ in bodies} == {'creator'}
         assert ('unit', u2.pk) not in found(q='zqlettere', published_only='on')
     test("Ricerca avanzata: tipo unità, tipo produttore, pubblicati", _type_filters)
 

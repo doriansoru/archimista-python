@@ -222,28 +222,31 @@ class Event(models.Model):
     def __str__(self):
         return self.start_date_display or "Event"
 
+    def _display_dates(self, places=False):
+        """[inizio, fine], o solo l'inizio se i due estremi sono uguali."""
+        from archimista_python.archive.archidate import equal_bounds
+        texts = [' '.join((getattr(self, f'{side}_date_display') or '').split()) for side in ('start', 'end')]
+        if not any(texts):
+            years = [getattr(self, f'{side}_date_from') for side in ('start', 'end')]
+            texts = [str(d.year) if d and d.year != 9999 else '' for d in years]
+            if not any(texts):
+                texts = [self.legacy_display_date or '', '']
+        if texts[0] == texts[1] or not texts[1] and self.end_date_format != 'O' or equal_bounds(self):
+            texts = texts[:1]
+        if places:
+            for i, side in enumerate(('start', 'end')[:len(texts)]):
+                texts[i] = ', '.join(t for t in (getattr(self, f'{side}_date_place'), texts[i]) if t)
+        return texts
+
     @property
     def full_display_date(self):
-        """Restituisce la datazione completa come stringa leggibile."""
-        if self.start_date_display:
-            return self.start_date_display
-        parts = []
-        if self.start_date_from:
-            parts.append(self.start_date_from.strftime('%Y'))
-        if self.start_date_to and self.start_date_to != self.start_date_from:
-            parts.append(self.start_date_to.strftime('%Y'))
-        if self.end_date_display:
-            parts.append(self.end_date_display)
-        return ' - '.join(parts) if parts else ''
+        """Datazione completa, come in Ruby: "1850 marzo 5 - 1899"."""
+        return ' - '.join(self._display_dates()).strip()
 
     @property
     def full_display_date_with_place(self):
-        """Restituisce la datazione completa con il luogo."""
-        result = self.full_display_date
-        place = self.start_date_place or ''
-        if place:
-            result = f"{result} ({place})" if result else place
-        return result
+        """Datazione completa con i luoghi: "Pisa, 1850 - Lucca, 1899"."""
+        return ' - '.join(self._display_dates(places=True)).strip()
 
 
 class Project(models.Model):

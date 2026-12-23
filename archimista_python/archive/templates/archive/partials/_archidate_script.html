@@ -1,0 +1,26 @@
+<script>
+// Estremi cronologici: attiva solo i campi del formato scelto, gli altri non si inviano
+document.addEventListener('DOMContentLoaded', function() {
+    function refresh(wrapper) {
+        const equal = wrapper.querySelector('.equal-bounds-command').checked;
+        wrapper.querySelectorAll('.bound-wrapper').forEach(function(bound) {
+            const off = equal && bound.classList.contains('end');
+            bound.classList.toggle('inactive', off);
+            bound.querySelectorAll('input, select').forEach(function(f) { f.disabled = off; });
+            const radio = bound.querySelector('.format-toggler:checked');
+            bound.querySelectorAll('.archidate-format-wrapper').forEach(function(fw) {
+                const active = !!radio && fw.dataset.boundFormat === radio.value;
+                fw.classList.toggle('active', active);
+                fw.classList.toggle('inactive', !active);
+                if (!active) fw.querySelectorAll('input, select').forEach(function(f) { f.disabled = true; });
+            });
+        });
+    }
+    document.querySelectorAll('.archidate-wrapper').forEach(function(wrapper) {
+        wrapper.addEventListener('change', function(e) {
+            if (e.target.matches('.format-toggler, .equal-bounds-command')) refresh(wrapper);
+        });
+        refresh(wrapper);
+    });
+});
+</script>
