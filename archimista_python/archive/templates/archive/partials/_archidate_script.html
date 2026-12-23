@@ -1,6 +1,6 @@
 <script>
 // Estremi cronologici: attiva solo i campi del formato scelto, gli altri non si inviano
-document.addEventListener('DOMContentLoaded', function() {
+window.setupArchidates = function(root) {
     function refresh(wrapper) {
         const equal = wrapper.querySelector('.equal-bounds-command').checked;
         wrapper.querySelectorAll('.bound-wrapper').forEach(function(bound) {
@@ -16,11 +16,12 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     }
-    document.querySelectorAll('.archidate-wrapper').forEach(function(wrapper) {
+    root.querySelectorAll('.archidate-wrapper').forEach(function(wrapper) {
         wrapper.addEventListener('change', function(e) {
             if (e.target.matches('.format-toggler, .equal-bounds-command')) refresh(wrapper);
         });
         refresh(wrapper);
     });
-});
+};
+document.addEventListener('DOMContentLoaded', function() { setupArchidates(document); });
 </script>

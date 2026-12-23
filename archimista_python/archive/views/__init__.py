@@ -15,7 +15,7 @@ from archimista_python.archive.views.unit import (
 from archimista_python.archive.views.unit_list import UnitListView
 
 from archimista_python.archive.views.unit_table import (
-    FondUnitsTableView, unit_cell_update,
+    FondUnitsTableView, unit_cell_update, unit_dates_update,
     fond_units_create, fond_units_update_numbers, fond_units_delete,
 )
 

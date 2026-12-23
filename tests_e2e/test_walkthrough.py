@@ -170,6 +170,27 @@ def test_units_table(logged_in_page, base_url):
     cells.nth(0).press('Escape')
     assert cells.nth(0).input_value() == '20' and not page.is_visible('#table-error')
 
+    # data: finestra, errore, salva e passa alla successiva
+    dates, year = page.locator('.date-cell'), '#dates-form [name="unit_events-0-start_date_from_year"]'
+    dates.nth(0).click()
+    page.wait_for_selector(year)
+    page.fill(year, '9999')
+    page.click('#dates-form button:text-is("Salva")')
+    page.wait_for_selector('#dates-error:not([hidden])')
+    page.fill(year, '1912')
+    page.click('#dates-next')
+    page.wait_for_function("document.querySelector('#dates-body').textContent.includes('Quella fuori posto')")
+    assert dates.nth(0).inner_text() == '1912' and page.input_value(year) == ''
+    page.uncheck('#dates-form [name="unit_events-0-equal_bounds"]')
+    page.fill(year, '1913')
+    page.fill('#dates-form [name="unit_events-0-end_date_from_year"]', '1915')
+    page.screenshot(path='data.png')
+    page.press(year, 'Enter')
+    page.wait_for_selector('#dates-modal', state='hidden')
+    assert dates.nth(1).inner_text() == '1913 - 1915'
+    page.reload()
+    assert dates.all_inner_texts() == ['1912', '1913 - 1915', '', '']
+
     page.locator('.select-unit').nth(0).check()
     with page.expect_navigation():
         page.click('#delete-selected')

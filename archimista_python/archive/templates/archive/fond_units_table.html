@@ -16,6 +16,9 @@
     #units-table .saving { background: var(--bs-warning-bg-subtle); }
     #units-table .saved { background: var(--bs-success-bg-subtle); }
     #units-table .failed { background: var(--bs-danger-bg-subtle); }
+    #units-table .date-cell { width: 100%; min-height: 2rem; border: 0; padding: .25rem .5rem; background: transparent; text-align: left; }
+    .archidate-format-wrapper.inactive { display: none; }
+    .bound-wrapper.inactive { opacity: .5; }
     .table-frame { overflow: auto; max-height: 75vh; }
 </style>
 {% endblock %}
@@ -43,7 +46,7 @@
     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#columns-modal">Colonne</button>
     <button type="submit" form="delete-form" class="btn btn-sm btn-outline-danger" id="delete-selected" disabled>Elimina selezionate</button>
 </div>
-<p class="text-muted small mb-2">Ogni cella si salva quando la lasci. Invio passa alla riga sotto, Maiusc+Invio va a capo, Esc annulla.</p>
+<p class="text-muted small mb-2">Ogni cella si salva quando la lasci. Invio passa alla riga sotto, Maiusc+Invio va a capo, Esc annulla. La data si apre con un clic.</p>
 <div id="table-error" class="alert alert-danger py-2" role="alert" hidden></div>
 
 <form id="delete-form" method="post" action="{% url 'archive:fond_units_delete' fond.pk %}">{% csrf_token %}{% if subtree %}<input type="hidden" name="subtree" value="1">{% endif %}</form>
@@ -64,7 +67,7 @@
             <td class="plain text-nowrap"><a href="{% url 'archive:unit_update' row.unit.pk %}" title="Apri la scheda">{{ row.number }}</a></td>
             {% if subtree %}<td class="plain">{{ row.fond }}</td>{% endif %}
             {% for cell in row.cells %}{% with column=cell.column %}
-            {% if column.kind == 'date' %}<td class="plain">{{ cell.value }}</td>
+            {% if column.kind == 'date' %}<td><button type="button" class="date-cell" data-url="{% url 'archive:unit_dates_update' row.unit.pk %}" aria-label="{{ column.label }}: {{ cell.value|default:'nessuna data' }}">{{ cell.value }}</button></td>
             {% elif column.kind == 'check' %}<td class="plain text-center"><input type="checkbox" class="form-check-input" data-field="{{ column.name }}" aria-label="{{ column.label }}"{% if cell.value %} checked{% endif %}></td>
             {% elif column.choices %}<td><select data-field="{{ column.name }}" aria-label="{{ column.label }}">
                 {% if cell.off_list %}<option value="{{ cell.value }}" selected>{{ cell.value }}</option>{% endif %}
@@ -136,6 +139,18 @@
         <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button><button type="submit" class="btn btn-primary">Mostra</button></div>
     </form>
 </div></div>
+
+<div class="modal fade" id="dates-modal" tabindex="-1" aria-labelledby="dates-title" data-bs-backdrop="static"><div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <form id="dates-form" class="modal-content" novalidate>
+        <div class="modal-header"><h5 class="modal-title" id="dates-title">Estremi cronologici</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+        <div class="modal-body">
+            <div id="dates-error" class="alert alert-danger py-2" role="alert" hidden></div>
+            <div id="dates-body"></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button><button type="submit" class="btn btn-success">Salva</button><button type="submit" class="btn btn-outline-success" id="dates-next">Salva e passa alla successiva</button></div>
+    </form>
+</div></div>
 {% include 'archive/partials/_reorder_units.html' with table=True %}
+{% include 'archive/partials/_archidate_script.html' %}
 <script src="{% static 'units/table.js' %}"></script>
 {% endblock %}

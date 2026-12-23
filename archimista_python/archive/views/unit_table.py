@@ -1,15 +1,17 @@
 from django import forms
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from archimista_python.archive import unit_table
+from archimista_python.archive.forms import event_formset, save_events
 from archimista_python.archive.models import Fond, Unit, UserProfile
-from archimista_python.archive.report_lists import UnitList, prefetch
+from archimista_python.archive.report_lists import UnitList, date, prefetch
 from archimista_python.archive.unit_order import CRITERIA
 
 PER_PAGE = 200
@@ -59,6 +61,26 @@ def unit_cell_update(request, pk):
     if error:
         return JsonResponse({'error': error}, status=400)
     return JsonResponse({'value': unit_table.value_of(unit, name)})
+
+
+@require_http_methods(['GET', 'POST'])
+@transaction.atomic
+def unit_dates_update(request, pk):
+    """Estremi cronologici di un'unità, nella finestra della tabella. GET: la maschera; POST: salva."""
+    unit = Unit.objects.filter(pk=pk).first()
+    if unit is None:
+        return JsonResponse({'error': "L'unità non esiste più."}, status=404)
+    if request.method == 'GET':
+        return render(request, 'archive/partials/_unit_dates.html', {'unit': unit, 'event_formset': event_formset('unit', unit)})
+    formset = event_formset('unit', unit, request.POST)
+    if not formset.is_bound:
+        return JsonResponse({'error': 'Dati mancanti.'}, status=400)
+    if not formset.is_valid():
+        errors = [e for form in formset.forms for group in form.errors.values() for e in group]
+        return JsonResponse({'error': ' '.join([*errors, *formset.non_form_errors()])}, status=400)
+    save_events(formset, unit)
+    unit.save(update_fields=['updated_by', 'updated_at'])
+    return JsonResponse({'value': date(Unit.objects.get(pk=pk))})
 
 
 class AddForm(forms.Form):

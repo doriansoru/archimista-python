@@ -73,6 +73,37 @@ def run():
         cell(unit, 'tmp_reference_number', '119')
     test("Tabella: ogni cella si controlla e si salva da sola", _cells)
 
+    def _dates():
+        from archimista_python.archive.models import Event
+        unit = Unit.objects.filter(fond=fond).order_by('position').first()
+        where, key = reverse('archive:unit_dates_update', args=[unit.pk]), 'unit_events-0-'
+
+        def send(existing=False, **values):
+            data = {'unit_events-TOTAL_FORMS': 1, 'unit_events-INITIAL_FORMS': int(existing)}
+            if existing:
+                data[key + 'id'] = event().pk
+            return client.post(where, {**data, **{key + name: value for name, value in values.items()}})
+
+        def event():
+            return Event.objects.get(object_id=unit.pk, content_type__model='unit')
+        page = client.get(where).content.decode()
+        assert key + 'start_date_from_year' in page and '<html' not in page
+        year = {'start_date_format': 'Y', 'start_date_spec': 'idem', 'start_date_valid': 'C'}
+        resp = send(**year, start_date_from_year='1912', start_date_from_month='5', equal_bounds='on', start_date_place='Ivrea')
+        assert resp.status_code == 200 and '1912 maggio' in resp.json()['value'] and 'Ivrea' in resp.json()['value'], resp.content
+        assert event().preferred and resp.json()['value'] in client.get(url).content.decode()
+        for wrong in ({'start_date_from_year': 'mille'}, {'start_date_from_year': '9999'},
+                      {'start_date_from_year': '1912', 'start_date_from_month': '2', 'start_date_from_day': '31'}):
+            resp = send(True, **{**year, 'equal_bounds': 'on', **wrong})
+            assert resp.status_code == 400 and 'Estremo iniziale' in resp.json()['error'], (wrong, resp.content)
+        assert event().start_date_from.year == 1912
+        resp = send(True, **year, start_date_from_year='1920', equal_bounds='on')
+        assert resp.status_code == 200 and '1920' in resp.json()['value'] and event().start_date_from.year == 1920
+        assert send(True, DELETE='on').json()['value'] == '' and not Event.objects.filter(object_id=unit.pk, content_type__model='unit').exists()
+        assert client.post(where, {}).status_code == 400
+        assert client.get(reverse('archive:unit_dates_update', args=[999999])).status_code == 404
+    test("Tabella: la data si scrive dalla finestra, con le regole della scheda", _dates)
+
     def _shift():
         assert numbers() == [119, 120, 121, 122, 123, None]
         elsewhere = Unit.objects.create(title='Altrove', fond=serie, tmp_reference_number=121)

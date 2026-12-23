@@ -10,6 +10,7 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ### Tabella delle unità (2026-12-23)
 - Pagina del complesso, pulsante "Tabella": ogni cella si salva quando la si lascia, Invio passa alla riga sotto. Colonne a scelta, ricordate per utente; anche con le unità dei livelli inferiori; 200 righe per pagina.
+- Estremi cronologici: un clic sulla data apre la stessa maschera della scheda, con gli stessi controlli. "Salva e passa alla successiva" per datare molte unità di seguito.
 - Aggiunta di molte unità in una volta (fino a 200), con la segnatura provvisoria progressiva; eliminazione delle selezionate.
 - "Aumenta di 1" (o diminuisci) la segnatura provvisoria da un numero all'altro: in Ruby non c'è.
 
@@ -21,6 +22,7 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 - I test non lasciano più file in `media/`.
 
 ### Documenti e albero (2026-12-23)
+- README: sezione "In più rispetto ad Archimista", con le funzioni che non ci sono né nella 3.1.1 né nella 4.0.
 - Albero: un livello trascinato fra due fratelli resta dove lo si lascia (prima l'ordine poteva tornare diverso). Il server rifiuta di mettere un livello sotto se stesso.
 - `generate_reference_aef.py` cancellava tutte le schede di `db.sqlite3`: ora usa un database temporaneo.
 - `COMPLETION_STATUS.md` riscritto: che cosa c'è, che cosa manca rispetto a Ruby, che cosa non è provato. README corretto dove prometteva storico delle modifiche, PostgreSQL e wkhtmltopdf.

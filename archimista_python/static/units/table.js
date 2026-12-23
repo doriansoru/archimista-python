@@ -99,7 +99,7 @@
     refresh();
 
     // Riordino, aggiunte ecc. partono solo quando tutte le celle sono salvate
-    document.querySelectorAll('#delete-form, .modal form').forEach((form) => form.addEventListener('submit', async (event) => {
+    document.querySelectorAll('#delete-form, .modal form:not(#dates-form)').forEach((form) => form.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (form.id === 'delete-form' &&
             !confirm('Eliminare ' + chosen() + ' unità, con le loro sottounità e gli allegati? Non si può annullare.')) return;
@@ -114,9 +114,93 @@
         form.submit();
     }));
 
+    // Estremi cronologici: la maschera della scheda, in una finestra
+    const datesModal = document.getElementById('dates-modal');
+    const datesForm = document.getElementById('dates-form');
+    const datesBody = document.getElementById('dates-body');
+    const datesError = document.getElementById('dates-error');
+    const datesButtons = datesForm.querySelectorAll('[type="submit"]');
+    const dateCells = [...table.querySelectorAll('.date-cell')];
+    let dateCell = null;
+    let datesDirty = false;
+
+    function datesState(busy, error) {
+        datesButtons.forEach((b) => { b.disabled = busy; });
+        datesError.hidden = !error;
+        datesError.textContent = error || '';
+    }
+
+    async function openDates(cell) {
+        dateCell = cell;
+        datesDirty = false;
+        datesBody.replaceChildren();
+        datesState(true, '');
+        bootstrap.Modal.getOrCreateInstance(datesModal).show();
+        let html = '';
+        try {
+            const response = await fetch(cell.dataset.url);
+            if (response.ok && !response.redirected) html = await response.text();
+        } catch (e) { /* html resta vuoto */ }
+        if (dateCell !== cell) return;
+        if (!html) {
+            datesError.hidden = false;
+            datesError.textContent = 'Non riesco ad aprire la data; ricarica la pagina.';
+            return;
+        }
+        datesBody.innerHTML = html;
+        setupArchidates(datesBody);
+        datesState(false, '');
+        focusYear();
+    }
+
+    function focusYear() {
+        const year = datesBody.querySelector('[name$="start_date_from_year"]:not(:disabled)');
+        if (year) { year.focus(); year.select(); }
+    }
+
+    table.addEventListener('click', (event) => {
+        const cell = event.target.closest('.date-cell');
+        if (cell) openDates(cell);
+    });
+    datesForm.addEventListener('input', () => { datesDirty = true; });
+    datesModal.addEventListener('shown.bs.modal', focusYear);
+    datesModal.addEventListener('hidden.bs.modal', () => {
+        const cell = dateCell;
+        dateCell = null;
+        datesDirty = false;
+        if (cell) cell.focus();
+    });
+    datesForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const cell = dateCell;
+        if (!cell || datesButtons[0].disabled) return;
+        const goOn = event.submitter && event.submitter.id === 'dates-next';
+        const body = new URLSearchParams(new FormData(datesForm));
+        datesState(true, '');
+        let error = '';
+        try {
+            const response = await fetch(cell.dataset.url, { method: 'POST', headers: { 'X-CSRFToken': token }, body: body });
+            let answer = {};
+            try { answer = await response.json(); } catch (e) { error = 'Il server non ha risposto come previsto; ricarica la pagina.'; }
+            if (!error && !response.ok) error = answer.error || 'Operazione non riuscita.';
+            if (!error) {
+                cell.textContent = answer.value;
+                cell.setAttribute('aria-label', 'Estremi cronologici: ' + (answer.value || 'nessuna data'));
+                mark(cell, 'saved');
+            }
+        } catch (e) {
+            error = 'Il programma non risponde.';
+        }
+        if (dateCell !== cell) return;
+        datesState(false, error);
+        if (error) return;
+        const next = goOn && dateCells[dateCells.indexOf(cell) + 1];
+        if (next) openDates(next); else bootstrap.Modal.getOrCreateInstance(datesModal).hide();
+    });
+
     window.addEventListener('beforeunload', (event) => {
         const active = document.activeElement;
         const typing = active && active.matches('#units-table [data-field]') && read(active) !== active.dataset.saved;
-        if (!leaving && (waiting || failed.size || typing)) event.preventDefault();
+        if (!leaving && (waiting || failed.size || typing || datesDirty)) event.preventDefault();
     });
 }());

@@ -26,6 +26,7 @@ urlpatterns = [
     path('fonds/<int:pk>/units/numbers/', views.fond_units_update_numbers, name='fond_units_update_numbers'),
     path('fonds/<int:pk>/units/delete/', views.fond_units_delete, name='fond_units_delete'),
     path('units/<int:pk>/cell/', views.unit_cell_update, name='unit_cell_update'),
+    path('units/<int:pk>/dates/', views.unit_dates_update, name='unit_dates_update'),
 
     path('units/', views.UnitListView.as_view(), name='unit_list'),
     path('units/new/', views.UnitCreateView.as_view(), name='unit_create'),

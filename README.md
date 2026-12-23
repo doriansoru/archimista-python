@@ -150,6 +150,20 @@ METS; per i backup usare l'AEF), refactoring modulare dell'AEF exporter e **inst
 - **Autori**: di ogni scheda si registrano autore e ultimo autore
 - **Compilatori**: gestione dei curatori delle schede
 
+### In più rispetto ad Archimista
+
+Funzioni che non ci sono né in Archimista 3.1.1 né nella 4.0 di Lucca. Quelle riprese dalla 4.0 sono nei [Crediti](#archimista-40-provincia-di-lucca).
+
+- **Tabella delle unità**: "Aumenta di 1" o "Diminuisci di 1" la segnatura provvisoria, da un numero all'altro, per far posto a un'unità; "Salva e passa alla successiva" per datare molte unità di seguito
+- **Riordino ed elenchi**: le segnature seguono i numeri ("b. 2" prima di "b. 10") e quelle vuote vanno in fondo
+- **Titolario di classificazione**, con le unità assegnate a ogni voce
+- **Import**: elenco dei dati del file XML che non hanno un campo; avviso sui possibili doppioni; prima di annullare un import si vede che cosa si perderebbe in più
+- **Report**: si possono stampare anche schede ICCD, fascicolo personale, edilizia e oggetti digitali; il report di progetto comprende i complessi senza conservatore; elenchi delle unità in un vero file Excel (`.xlsx`)
+- **Estremi cronologici dei conservatori** e **note biografiche** di complessi e produttori
+- **Copia del database** a ogni avvio
+
+Che cosa invece manca: [COMPLETION_STATUS.md](markdown_porting/COMPLETION_STATUS.md).
+
 ### Autenticazione
 
 - Login obbligatorio per tutte le pagine
