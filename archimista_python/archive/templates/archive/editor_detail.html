@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load static %}
 {% block title %}Dettaglio compilatore - Archimista{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -23,3 +24,5 @@
     </div>
 </div></div>
 {% endblock %}
+
+{% block end_scripts %}<script src="{% static 'records.js' %}"></script>{% endblock %}

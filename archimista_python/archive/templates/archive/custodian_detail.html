@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load static %}
 {% load archive_labels %}
 {% load archive_textile %}
 {% load archive_links %}
@@ -11,11 +12,11 @@
             <div id="links">
                 <a href="{% url 'archive:custodian_list' %}" class="btn btn-sm btn-secondary">Lista conservatori</a>
                 <div class="btn-group btn-group-sm">
-                    <a href="{% url 'archive:custodian_digital_object_list' custodian_id=custodian.pk %}" class="btn btn-outline-info" title="Oggetti digitali">
+                    <a href="{% url 'archive:custodian_digital_object_list' custodian_id=custodian.pk %}" class="btn btn-outline-secondary" title="Oggetti digitali">
                         <i class="fas fa-images"></i> <span class="d-none d-md-inline">Oggetti digitali{% if custodian.digital_objects.count %} ({{ custodian.digital_objects.count }}){% endif %}</span>
                     </a>
-                    <a href="{% url 'archive:custodian_update' custodian.pk %}" class="btn btn-outline-primary" title="Modifica">
-                        <i class="fas fa-edit"></i>
+                    <a href="{% url 'archive:custodian_update' custodian.pk %}" class="btn btn-outline-primary">
+                        <i class="fas fa-edit"></i> Modifica
                     </a>
                     <a href="{% url 'archive:custodian_delete' custodian.pk %}" class="btn btn-outline-danger" title="Elimina">
                         <i class="fas fa-trash"></i>
@@ -51,8 +52,8 @@
             <tr>
                 <th>Pubblicato</th>
                 <td>
-                    {% if custodian.published %}<span class="badge bg-success">Sì</span>
-                    {% else %}<span class="badge bg-secondary">No</span>{% endif %}
+                    {% if custodian.published %}<span class="badge bg-light text-dark border">Sì</span>
+                    {% else %}<span class="badge bg-light text-dark border">No</span>{% endif %}
                 </td>
             </tr>
             <tr>
@@ -306,7 +307,8 @@
 
     <div class="d-flex justify-content-between mt-4 mb-4">
         <a href="{% url 'archive:custodian_list' %}" class="btn btn-secondary">Torna alla lista</a>
-        <a href="{% url 'archive:custodian_update' custodian.pk %}" class="btn btn-primary">Modifica</a>
     </div>
 </div>
 {% endblock %}
+
+{% block end_scripts %}<script src="{% static 'records.js' %}"></script>{% endblock %}

@@ -6,7 +6,7 @@
 {% block content %}
 <div class="row">
     <div class="col-12">
-        <h1 class="mb-4">Risultati della ricerca: <span class="text-primary">"{{ query }}"</span></h1>
+        <h1 class="mb-4">Risultati della ricerca: "{{ query }}"</h1>
 
         <p class="text-muted mb-5">Trovate {{ total_count }} occorrenze in totale.</p>
 
@@ -35,7 +35,7 @@
             {% for unit in results.units %}
             <a href="{% url 'archive:unit_detail' unit.pk %}" class="list-group-item list-group-item-action">
                 <div class="d-flex w-100 justify-content-between">
-                    <h5 class="mb-1 text-success">{{ unit.title|default:"Senza Titolo" }}</h5>
+                    <h5 class="mb-1 text-primary">{{ unit.title|default:"Senza Titolo" }}</h5>
                     <small class="text-muted">{{ unit.unit_type|default:"Unità" }} - {{ unit.reference_number|default:"No segnatura" }}</small>
                 </div>
                 <small class="text-muted">Fondo: {{ unit.fond.name }}</small>

@@ -8,6 +8,12 @@ Le fasi iniziali (v0.1 - v0.19) sono nella cronologia di git.
 
 ## Non ancora rilasciato
 
+### Grafica (2026-12-23)
+- Un solo colore d'accento e fasce grigie (`static/theme.css`). "Elimina" diventa rosso solo quando ci si arriva sopra; restano rosse le pagine di conferma.
+- Schede in lettura: le righe vuote e i titoli rimasti senza righe non si vedono, le linguette senza dati sono in grigio (`static/records.js`). In modifica i campi ci sono tutti.
+- Via le fasce che ripetevano il nome della linguetta, il pulsante "Modifica" doppio, le emoji e "Posizione" nella pagina iniziale.
+- La pagina iniziale si chiama ovunque "Complessi archivistici" (prima "Fondi", "Archivio", "Esplora" o "Home").
+
 ### Interfaccia (2026-12-23)
 - Albero: il doppio clic apre la scheda del complesso o dell'unità, e c'è il pulsante "Apri". Prima da lì non si apriva nulla. Per rinominare un livello: pulsante "Rinomina" o F2 (in Ruby era il doppio clic).
 - Albero: F2 su un'unità apriva un campo che non salvava; ora non fa nulla.

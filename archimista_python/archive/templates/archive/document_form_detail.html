@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load static %}
 {% load archive_textile %}
 {% block title %}{{ document_form.name|default:"Profilo documentario" }} - Archimista{% endblock %}
 {% block content %}
@@ -11,7 +12,7 @@
 </div>
 
 <div class="card shadow-sm mb-4">
-    <div class="card-header bg-primary text-white"><h5 class="mb-0">Descrizione</h5></div>
+    <div class="card-header"><h5 class="mb-0">Descrizione</h5></div>
     <div class="card-body">
         <table class="table table-borderless mb-0">
             <tbody>
@@ -41,7 +42,7 @@
 <!-- Compilatori -->
 {% if document_form_editors %}
 <div class="card shadow-sm mb-4">
-    <div class="card-header bg-secondary text-white"><h5 class="mb-0">Compilatori</h5></div>
+    <div class="card-header"><h5 class="mb-0">Compilatori</h5></div>
     <div class="card-body">
         <table class="table table-sm">
             <thead>
@@ -93,3 +94,5 @@
 {% endif %}
 
 {% endblock %}
+
+{% block end_scripts %}<script src="{% static 'records.js' %}"></script>{% endblock %}

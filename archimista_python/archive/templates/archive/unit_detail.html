@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load static %}
 
 {% block title %}{{ unit.title|default:"Unità" }} - Dettaglio unità{% endblock %}
 
@@ -7,7 +8,7 @@
     <div class="col-md-10">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Archivio</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Complessi archivistici</a></li>
                 {% if unit.fond %}
                 {% for f in unit.fond.ancestor_nodes %}
                 <li class="breadcrumb-item"><a href="{% url 'archive:fond_detail' f.pk %}">{{ f.name|default:"Senza nome" }}</a></li>
@@ -31,13 +32,13 @@
 
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h1 class="display-6">{{ unit.title|default:"Senza titolo" }}</h1>
-            <div>
+            <div class="flex-shrink-0 ms-3">
                 <div class="btn-group btn-group-sm">
-                    <a href="{% url 'archive:unit_move' unit.pk %}" class="btn btn-outline-info" title="Modifica livello nella gerarchia">
+                    <a href="{% url 'archive:unit_move' unit.pk %}" class="btn btn-outline-secondary" title="Modifica livello nella gerarchia">
                         <i class="fas fa-arrows-alt-v"></i> <span class="d-none d-md-inline">Modifica livello</span>
                     </a>
-                    <a href="{% url 'archive:unit_update' unit.pk %}" class="btn btn-outline-primary" title="Modifica">
-                        <i class="fas fa-edit"></i>
+                    <a href="{% url 'archive:unit_update' unit.pk %}" class="btn btn-outline-primary">
+                        <i class="fas fa-edit"></i> Modifica
                     </a>
                     <a href="{% url 'archive:unit_delete' unit.pk %}" class="btn btn-outline-danger" title="Elimina">
                         <i class="fas fa-trash"></i>
@@ -111,10 +112,9 @@
             <div class="card-body">
                 <h5 class="card-title">Azioni</h5>
                 <div class="d-grid gap-2">
-                    <a href="{% url 'archive:archive_tree' %}" class="btn btn-sm btn-info text-white">🌳 Albero</a>
-                    <a href="{% url 'archive:unit_update' unit.pk %}" class="btn btn-sm btn-outline-primary">✏️ Modifica</a>
+                    <a href="{% url 'archive:archive_tree' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-diagram-3"></i> Albero</a>
                     {% if unit.fond %}
-                    <a href="{% url 'archive:fond_detail' unit.fond.pk %}" class="btn btn-sm btn-outline-secondary">📁 Fondo</a>
+                    <a href="{% url 'archive:fond_detail' unit.fond.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-folder"></i> Fondo</a>
                     {% endif %}
                 </div>
             </div>
@@ -122,20 +122,22 @@
 
         {% if unit.digital_objects.exists %}
         <div class="card shadow-sm border-0 mb-4">
-            <div class="card-header bg-secondary text-white">
+            <div class="card-header">
                 <h6 class="mb-0">Oggetti digitali</h6>
             </div>
             <div class="card-body">
-                <a href="{% url 'archive:unit_digital_object_list' unit_id=unit.pk %}" class="btn btn-sm btn-outline-info w-100 mb-2">🖼️ Vedi tutti ({{ unit.digital_objects.count }})</a>
+                <a href="{% url 'archive:unit_digital_object_list' unit_id=unit.pk %}" class="btn btn-sm btn-outline-secondary w-100 mb-2"><i class="bi bi-images"></i> Vedi tutti ({{ unit.digital_objects.count }})</a>
             </div>
         </div>
         {% else %}
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-body">
-                <a href="{% url 'archive:unit_digital_object_list' unit_id=unit.pk %}" class="btn btn-sm btn-outline-info w-100">🖼️ Oggetti digitali</a>
+                <a href="{% url 'archive:unit_digital_object_list' unit_id=unit.pk %}" class="btn btn-sm btn-outline-secondary w-100"><i class="bi bi-images"></i> Oggetti digitali</a>
             </div>
         </div>
         {% endif %}
     </div>
 </div>
 {% endblock %}
+
+{% block end_scripts %}<script src="{% static 'records.js' %}"></script>{% endblock %}

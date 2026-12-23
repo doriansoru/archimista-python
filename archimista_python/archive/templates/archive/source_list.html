@@ -54,7 +54,7 @@
                     <td>{{ s.updated_at|date:"d/m/Y H:i" }}</td>
                     <td>
                         {% if s.use_legacy %}
-                        <span class="badge bg-secondary">importato</span>
+                        <span class="badge bg-light text-dark border">importato</span>
                         {% endif %}
                         <div class="btn-group btn-group-sm">
                             <a href="{% url 'archive:source_detail' s.pk %}" class="btn btn-outline-secondary" title="Dettaglio">

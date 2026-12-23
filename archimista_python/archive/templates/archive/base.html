@@ -24,6 +24,7 @@
     </script>
     <script src="{% static 'vendor/jstree/jstree.min.js' %}"></script>
     <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'theme.css' %}">
     <style>
         /* Sola lettura: nasconde i comandi di modifica (il controllo vero è sul server) */
         .read-only .requires-edit,
@@ -115,7 +116,7 @@
                     </li>
                     <!-- Azioni rapide -->
                     <li class="nav-item">
-                        <a class="nav-link text-info" href="{% url 'archive:archive_tree' %}">Albero</a>
+                        <a class="nav-link" href="{% url 'archive:archive_tree' %}">Albero</a>
                     </li>
                 </ul>
             </div>
@@ -128,6 +129,7 @@
         {% block content %}
         {% endblock %}
     </div>
+    {% block end_scripts %}{% endblock %}
 </body>
 
 </html>

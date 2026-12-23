@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load static %}
 {% load archive_textile %}
 {% block title %}{{ institution.name|default:"Istituzione" }} - Archimista{% endblock %}
 {% block content %}
@@ -8,7 +9,7 @@
     <a href="{% url 'archive:institution_edit' institution.pk %}" class="btn btn-sm btn-secondary">Modifica</a>
 </div>
 <div class="card shadow-sm">
-    <div class="card-header bg-primary text-white"><h5 class="mb-0">{{ institution.name|default:"Istituzione" }}</h5></div>
+    <div class="card-header"><h5 class="mb-0">{{ institution.name|default:"Istituzione" }}</h5></div>
     <div class="card-body">
         <table class="table">
             <tr><th style="width:200px">Denominazione</th><td>{{ institution.name|default:"—" }}</td></tr>
@@ -23,7 +24,7 @@
 
 <!-- Compilatori -->
 <div class="card shadow-sm mt-3">
-    <div class="card-header bg-secondary text-white"><h5 class="mb-0">Compilatori</h5></div>
+    <div class="card-header"><h5 class="mb-0">Compilatori</h5></div>
     <div class="card-body">
         {% if institution_editors %}
         <table class="table table-sm">
@@ -45,3 +46,5 @@
     </div>
 </div>
 {% endblock %}
+
+{% block end_scripts %}<script src="{% static 'records.js' %}"></script>{% endblock %}

@@ -4,10 +4,7 @@
 {% endcomment %}
 {% if unit.sc2_card or sc2_groups %}
 <div class="tab-pane fade" id="detail-sc2" role="tabpanel">
-    <div class="card shadow-sm mb-4 border-warning">
-        <div class="card-header bg-warning text-dark">
-            <h5 class="mb-0">Scheda speciale{% if sc2_type %}: {{ sc2_type }}{% endif %}</h5>
-        </div>
+    <div class="card shadow-sm mb-4">
         <div class="card-body">
             {% if unit.sc2_card.sgti %}
             <div class="row mb-3">

@@ -24,7 +24,7 @@
     <div class="col-md-12">
         <nav aria-label="breadcrumb" class="mb-4">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Archivio</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Complessi archivistici</a></li>
                 {% if form.instance.fond %}
                 <li class="breadcrumb-item"><a href="{% url 'archive:fond_detail' form.instance.fond.pk %}">{{ form.instance.fond.name }}</a></li>
                 {% endif %}
@@ -84,7 +84,7 @@
                 {% else %}
                 <a href="{% url 'archive:fond_list' %}" class="btn btn-secondary">Annulla</a>
                 {% endif %}
-                <button type="submit" class="btn btn-success btn-lg">Salva unità</button>
+                <button type="submit" class="btn btn-primary btn-lg">Salva unità</button>
             </div>
         </form>
     </div>

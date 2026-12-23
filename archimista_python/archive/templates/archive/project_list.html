@@ -4,7 +4,7 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2>Progetti</h2>
-    <a href="{% url 'archive:project_create' %}" class="btn btn-success">+ Nuovo progetto</a>
+    <a href="{% url 'archive:project_create' %}" class="btn btn-primary">+ Nuovo progetto</a>
 </div>
 <div class="card shadow-sm"><div class="card-body">
     {% if projects %}
@@ -26,9 +26,9 @@
                 <td>{{ p.status|default:"—" }}</td>
                 <td>
                     {% if p.published %}
-                    <span class="badge bg-success">Sì</span>
+                    <span class="badge bg-light text-dark border">Sì</span>
                     {% else %}
-                    <span class="badge bg-secondary">No</span>
+                    <span class="badge bg-light text-dark border">No</span>
                     {% endif %}
                 </td>
                 <td class="text-end">

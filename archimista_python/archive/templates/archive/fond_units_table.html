@@ -26,7 +26,7 @@
 {% block content %}
 <nav aria-label="breadcrumb" class="mb-3">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Fondi</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Complessi archivistici</a></li>
         {% for f in fond.ancestor_nodes %}
         <li class="breadcrumb-item"><a href="{% url 'archive:fond_detail' f.pk %}">{{ f.name|default:"Senza nome" }}</a></li>
         {% endfor %}
@@ -40,7 +40,7 @@
     {% if has_children %}
     <a class="btn btn-sm btn-outline-secondary" href="{% if subtree %}?{% else %}?subtree=1{% endif %}">{% if subtree %}Solo questo livello{% else %}Anche i livelli inferiori{% endif %}</a>
     {% endif %}
-    <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#add-modal">+ Aggiungi unità</button>
+    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#add-modal">+ Aggiungi unità</button>
     <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#shift-modal">Aumenta di 1</button>
     <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#reorder-modal">Riordina</button>
     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#columns-modal">Colonne</button>
@@ -107,7 +107,7 @@
             <label class="form-label" for="add-number">Segnatura provvisoria - numero, a partire da</label>
             <input class="form-control" type="number" name="number" id="add-number" min="0">
         </div>
-        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button><button type="submit" class="btn btn-success">Aggiungi</button></div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button><button type="submit" class="btn btn-primary">Aggiungi</button></div>
     </form>
 </div></div>
 
@@ -147,7 +147,7 @@
             <div id="dates-error" class="alert alert-danger py-2" role="alert" hidden></div>
             <div id="dates-body"></div>
         </div>
-        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button><button type="submit" class="btn btn-success">Salva</button><button type="submit" class="btn btn-outline-success" id="dates-next">Salva e passa alla successiva</button></div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button><button type="submit" class="btn btn-primary">Salva</button><button type="submit" class="btn btn-outline-secondary" id="dates-next">Salva e passa alla successiva</button></div>
     </form>
 </div></div>
 {% include 'archive/partials/_reorder_units.html' with table=True %}

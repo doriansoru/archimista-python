@@ -5,7 +5,7 @@
         <strong>
             {{ event.full_display_date|default:"Data non specificata" }}
         </strong>
-        {% if event.preferred %}<span class="badge bg-success">Preferito</span>{% endif %}
+        {% if event.preferred %}<span class="badge bg-light text-dark border">Preferito</span>{% endif %}
     </div>
     {% if event.event_type %}
     <div class="text-muted small">Tipo: {{ event.event_type }}</div>

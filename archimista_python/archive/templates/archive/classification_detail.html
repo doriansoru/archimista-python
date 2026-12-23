@@ -9,7 +9,7 @@
         <div class="col">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Complessi archivistici</a></li>
                     <li class="breadcrumb-item"><a href="{% url 'archive:classification_list' %}">Titolario</a></li>
                     {% if breadcrumbs %}
                     {% for bc in breadcrumbs %}
@@ -143,7 +143,7 @@
                                 <td>{{ child.name }}</td>
                                 <td>
                                     {% if child.units.count > 0 %}
-                                    <span class="badge bg-primary">{{ child.units.count }}</span>
+                                    <span class="badge bg-light text-dark border">{{ child.units.count }}</span>
                                     {% else %}
                                     <span class="text-muted">0</span>
                                     {% endif %}
@@ -207,7 +207,7 @@
                                 </td>
                                 <td>
                                     {% if unit.unit_type_term %}
-                                    <span class="badge bg-secondary">{{ unit.unit_type_term }}</span>
+                                    <span class="badge bg-light text-dark border">{{ unit.unit_type_term }}</span>
                                     {% else %}
                                     <span class="text-muted">—</span>
                                     {% endif %}

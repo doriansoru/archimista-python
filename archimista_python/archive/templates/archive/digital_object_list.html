@@ -61,7 +61,7 @@
                         <span class="text-muted">—</span>
                     {% endif %}
                 </td>
-                <td>{% if d.published %}<span class="badge bg-success">Sì</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+                <td>{% if d.published %}<span class="badge bg-light text-dark border">Sì</span>{% else %}<span class="badge bg-light text-dark border">No</span>{% endif %}</td>
                 <td>
                     <div class="btn-group btn-group-sm">
                         <a href="{% url 'archive:digital_object_detail' d.pk %}" class="btn btn-outline-secondary" title="Dettaglio">

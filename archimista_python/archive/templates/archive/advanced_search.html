@@ -92,7 +92,7 @@
 
     {% if searched %}
     <div class="mb-3" id="search-counts">
-        <span class="badge bg-secondary">{{ page_obj.paginator.count }} risultati trovati</span>
+        <span class="badge bg-light text-dark border">{{ page_obj.paginator.count }} risultati trovati</span>
         {% for label, count in counts %}
         <span class="badge bg-light text-dark border">{{ label }}: {{ count }}</span>
         {% endfor %}
@@ -113,16 +113,16 @@
                     {% for row in rows %}
                     <tr>
                         <td>
-                            {% if row.type == 'fond' %}<span class="badge bg-primary">Fondo</span>
-                            {% elif row.type == 'unit' %}<span class="badge bg-secondary">Unità</span>
-                            {% elif row.type == 'creator' %}<span class="badge bg-success">Produttore</span>
+                            {% if row.type == 'fond' %}<span class="badge bg-light text-dark border">Fondo</span>
+                            {% elif row.type == 'unit' %}<span class="badge bg-light text-dark border">Unità</span>
+                            {% elif row.type == 'creator' %}<span class="badge bg-light text-dark border">Produttore</span>
                             {% elif row.type == 'custodian' %}<span class="badge bg-warning text-dark">Conservatore</span>
-                            {% elif row.type == 'heading' %}<span class="badge bg-info">Voce indice</span>
-                            {% elif row.type == 'source' %}<span class="badge bg-dark">Fonte</span>
-                            {% elif row.type == 'project' %}<span class="badge bg-purple">Progetto</span>
-                            {% elif row.type == 'anagraphic' %}<span class="badge bg-info">Anagrafica</span>
-                            {% elif row.type == 'institution' %}<span class="badge bg-dark">Profilo istituzionale</span>
-                            {% elif row.type == 'document_form' %}<span class="badge bg-dark">Profilo documentario</span>
+                            {% elif row.type == 'heading' %}<span class="badge bg-light text-dark border">Voce indice</span>
+                            {% elif row.type == 'source' %}<span class="badge bg-light text-dark border">Fonte</span>
+                            {% elif row.type == 'project' %}<span class="badge bg-light text-dark border">Progetto</span>
+                            {% elif row.type == 'anagraphic' %}<span class="badge bg-light text-dark border">Anagrafica</span>
+                            {% elif row.type == 'institution' %}<span class="badge bg-light text-dark border">Profilo istituzionale</span>
+                            {% elif row.type == 'document_form' %}<span class="badge bg-light text-dark border">Profilo documentario</span>
                             {% endif %}
                         </td>
                         <td>

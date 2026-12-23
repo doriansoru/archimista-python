@@ -4,10 +4,7 @@
 {% endcomment %}
 {% if unit.iccd_card or unit.iccd_tech_spec or unit.iccd_damages.exists %}
 <div class="tab-pane fade" id="detail-iccd" role="tabpanel">
-    <div class="card shadow-sm mb-4 border-primary">
-        <div class="card-header bg-primary text-white">
-            <h5 class="mb-0">Scheda beni culturali (ICCD)</h5>
-        </div>
+    <div class="card shadow-sm mb-4">
         <div class="card-body">
             {% if unit.iccd_card.denomination %}
             <div class="row mb-3">

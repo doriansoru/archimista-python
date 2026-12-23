@@ -39,7 +39,7 @@
                             <td class="text-end">
                                 <form method="POST" action="{% url 'archive:tree_restore_subtree' fond.id %}" class="d-inline requires-edit">
                                     {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Ripristina">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Ripristina">
                                         <i class="bi bi-arrow-counterclockwise"></i> Ripristina
                                     </button>
                                 </form>

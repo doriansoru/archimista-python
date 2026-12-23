@@ -1,0 +1,49 @@
+/* Aspetto di Archimista sopra Bootstrap: un solo colore d'accento, il resto grigio.
+   Il rosso si vede solo quando si sta per eliminare, il giallo solo per gli avvisi. */
+:root {
+    --accent: #2b5c86;
+    --accent-dark: #21476a;
+    --bs-primary: #2b5c86;
+    --bs-primary-rgb: 43, 92, 134;
+    --bs-link-color: #2b5c86;
+    --bs-link-color-rgb: 43, 92, 134;
+    --bs-link-hover-color: #21476a;
+    --bs-link-hover-color-rgb: 33, 71, 106;
+}
+
+h1, h2, .display-5, .display-6 { font-size: 1.75rem; font-weight: 500 !important; }
+h3 { font-size: 1.35rem; }
+
+.btn-primary {
+    --bs-btn-bg: var(--accent); --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-bg: var(--accent-dark); --bs-btn-hover-border-color: var(--accent-dark);
+    --bs-btn-active-bg: var(--accent-dark); --bs-btn-active-border-color: var(--accent-dark);
+    --bs-btn-disabled-bg: var(--accent); --bs-btn-disabled-border-color: var(--accent);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--accent); --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-bg: var(--accent); --bs-btn-hover-border-color: var(--accent);
+    --bs-btn-active-bg: var(--accent); --bs-btn-active-border-color: var(--accent);
+    --bs-btn-disabled-color: var(--accent); --bs-btn-disabled-border-color: var(--accent);
+}
+.btn-outline-secondary { --bs-btn-border-color: #adb5bd; --bs-btn-color: #495057; }
+/* "Elimina" diventa rosso quando ci si arriva sopra, col mouse o con Tab */
+.btn-outline-danger { --bs-btn-color: #495057; --bs-btn-border-color: #adb5bd; --bs-btn-disabled-color: #6c757d; --bs-btn-disabled-border-color: #adb5bd; }
+.btn-outline-danger:focus-visible { color: #fff; background: #dc3545; border-color: #dc3545; }
+
+.btn-group .btn { white-space: nowrap; }
+.form-actions { align-items: center; }
+
+.form-check-input:checked { background-color: var(--accent); border-color: var(--accent); }
+.form-control:focus, .form-select:focus, .form-check-input:focus { border-color: #8fb0cd; box-shadow: 0 0 0 .2rem rgba(43, 92, 134, .2); }
+.pagination { --bs-pagination-active-bg: var(--accent); --bs-pagination-active-border-color: var(--accent); }
+.dropdown-menu { --bs-dropdown-link-active-bg: var(--accent); }
+
+.card-header:not(.bg-danger) { background: #f1f3f5; }
+.card-header h5, .card-header h4 { font-size: 1.1rem; }
+
+/* pagine con un contenitore dentro il contenitore: stesso margine delle altre */
+.container .container, .container .container-fluid { padding-left: 0; padding-right: 0; margin-top: 0 !important; max-width: none; }
+
+/* linguetta senza dati (static/records.js) */
+.nav-tabs .nav-link.is-empty:not(.active) { color: #6c757d; }

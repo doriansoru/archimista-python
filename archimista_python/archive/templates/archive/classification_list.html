@@ -9,7 +9,7 @@
         <div class="col">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Complessi archivistici</a></li>
                     <li class="breadcrumb-item active">Titolario di classificazione</li>
                 </ol>
             </nav>
@@ -94,14 +94,14 @@
                                 <td>{{ c.name }}</td>
                                 <td>
                                     {% if c.parent %}
-                                    <span class="badge bg-secondary">{{ c.parent.code|default:"" }} {{ c.parent.name }}</span>
+                                    <span class="badge bg-light text-dark border">{{ c.parent.code|default:"" }} {{ c.parent.name }}</span>
                                     {% else %}
                                     <span class="text-muted">Root</span>
                                     {% endif %}
                                 </td>
                                 <td>
                                     {% if c.units.count > 0 %}
-                                    <a href="{% url 'archive:classification_units' c.pk %}" class="badge bg-primary">
+                                    <a href="{% url 'archive:classification_units' c.pk %}" class="badge bg-light text-dark border">
                                         {{ c.units.count }} unità
                                     </a>
                                     {% else %}

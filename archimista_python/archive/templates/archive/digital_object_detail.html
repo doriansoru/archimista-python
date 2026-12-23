@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load static %}
 {% block title %}Oggetto digitale - Archimista{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -42,7 +43,7 @@
     <div class="row mb-3">
         <div class="col-md-3 text-muted fw-bold">Pubblicato:</div>
         <div class="col-md-9">
-            {% if digital_object.published %}<span class="badge bg-success">Sì</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}
+            {% if digital_object.published %}<span class="badge bg-light text-dark border">Sì</span>{% else %}<span class="badge bg-light text-dark border">No</span>{% endif %}
         </div>
     </div>
     <div class="row mb-3">
@@ -69,3 +70,5 @@
     </div>
 </div></div>
 {% endblock %}
+
+{% block end_scripts %}<script src="{% static 'records.js' %}"></script>{% endblock %}

@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load static %}
 {% load archive_labels %}
 {% load archive_textile %}
 {% load archive_links %}
@@ -22,11 +23,11 @@
         </h1>
         <div>
             <div class="btn-group btn-group-sm">
-                <a href="{% url 'archive:creator_digital_object_list' creator_id=creator.pk %}" class="btn btn-outline-info" title="Oggetti digitali">
+                <a href="{% url 'archive:creator_digital_object_list' creator_id=creator.pk %}" class="btn btn-outline-secondary" title="Oggetti digitali">
                     <i class="fas fa-images"></i> <span class="d-none d-md-inline">Oggetti digitali{% if creator.digital_objects.count %} ({{ creator.digital_objects.count }}){% endif %}</span>
                 </a>
-                <a href="{% url 'archive:creator_update' creator.pk %}" class="btn btn-outline-primary" title="Modifica">
-                    <i class="fas fa-edit"></i>
+                <a href="{% url 'archive:creator_update' creator.pk %}" class="btn btn-outline-primary">
+                    <i class="fas fa-edit"></i> Modifica
                 </a>
                 <a href="{% url 'archive:creator_delete' creator.pk %}" class="btn btn-outline-danger" title="Elimina">
                     <i class="fas fa-trash"></i>
@@ -65,7 +66,6 @@
         <!-- 1. IDENTIFICAZIONE -->
         <div class="tab-pane fade show active" id="detail-identification" role="tabpanel">
             <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white"><h5 class="mb-0">Identificazione</h5></div>
                 <div class="card-body">
                     <div class="row mb-3">
                         <div class="col-sm-3 fw-bold">Tipo:</div>
@@ -85,8 +85,8 @@
                     <div class="row mb-3">
                         <div class="col-sm-3 fw-bold">Pubblicato:</div>
                         <div class="col-sm-9">
-                            {% if creator.published %}<span class="badge bg-success">Sì</span>
-                            {% else %}<span class="badge bg-secondary">No</span>{% endif %}
+                            {% if creator.published %}<span class="badge bg-light text-dark border">Sì</span>
+                            {% else %}<span class="badge bg-light text-dark border">No</span>{% endif %}
                         </div>
                     </div>
                     <div class="row mb-3">
@@ -180,7 +180,6 @@
         <!-- 2. DESCRIZIONE -->
         <div class="tab-pane fade" id="detail-description" role="tabpanel">
             <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white"><h5 class="mb-0">Descrizione</h5></div>
                 <div class="card-body">
                     {% if creator.abstract %}
                     <h6 class="fw-bold mb-3 border-bottom pb-2">Abstract</h6>
@@ -215,7 +214,6 @@
         <!-- 3. RELAZIONI -->
         <div class="tab-pane fade" id="detail-relations" role="tabpanel">
             <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white"><h5 class="mb-0">Relazioni</h5></div>
                 <div class="card-body">
                     <!-- Fondi -->
                     <h6 class="fw-bold mb-3 border-bottom pb-2">Fondi collegati</h6>
@@ -257,7 +255,6 @@
         <!-- 4. FONTI -->
         <div class="tab-pane fade" id="detail-sources" role="tabpanel">
             <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white"><h5 class="mb-0">Fonti</h5></div>
                 <div class="card-body">
                     {% if creator.rel_creator_sources.exists %}
                     <ul class="list-unstyled">
@@ -271,7 +268,6 @@
         <!-- 5. COMPILATORI -->
         <div class="tab-pane fade" id="detail-editors" role="tabpanel">
             <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white"><h5 class="mb-0">Compilatori</h5></div>
                 <div class="card-body">
                     {% if creator.creator_editors.exists %}
                     <table class="table table-striped">
@@ -296,7 +292,6 @@
         {% if events %}
         <div class="tab-pane fade" id="detail-dates" role="tabpanel">
             <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white"><h5 class="mb-0">Estremi cronologici</h5></div>
                 <div class="card-body">
                     {% include 'archive/partials/_event_list.html' %}
                 </div>
@@ -312,8 +307,7 @@
                 <div class="card-body">
                     <h5 class="card-title">Azioni</h5>
                     <div class="d-grid gap-2 d-md-flex">
-                        <a href="{% url 'archive:creator_update' creator.pk %}" class="btn btn-sm btn-outline-primary">✏️ Modifica</a>
-                        <a href="{% url 'archive:creator_list' %}" class="btn btn-sm btn-outline-secondary">📋 Lista</a>
+                        <a href="{% url 'archive:creator_list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-list"></i> Lista</a>
                     </div>
                 </div>
             </div>
@@ -321,3 +315,5 @@
     </div>
 </div>
 {% endblock %}
+
+{% block end_scripts %}<script src="{% static 'records.js' %}"></script>{% endblock %}

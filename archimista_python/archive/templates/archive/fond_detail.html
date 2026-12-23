@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load static %}
 {% load archive_labels %}
 {% load archive_textile %}
 {% load archive_links %}
@@ -8,7 +9,7 @@
 {% block content %}
 <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Fondi</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Complessi archivistici</a></li>
         {% for f in fond.ancestor_nodes %}
         <li class="breadcrumb-item"><a href="{% url 'archive:fond_detail' f.pk %}">{{ f.name|default:"Senza nome" }}</a></li>
         {% endfor %}
@@ -18,16 +19,16 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="display-6">{{ fond.name }}</h1>
-    <div>
+    <div class="flex-shrink-0 ms-3">
         <div class="btn-group btn-group-sm">
-            <a href="{% url 'archive:fond_digital_object_list' fond_id=fond.pk %}" class="btn btn-outline-info" title="Oggetti digitali">
+            <a href="{% url 'archive:fond_digital_object_list' fond_id=fond.pk %}" class="btn btn-outline-secondary" title="Oggetti digitali">
                 <i class="fas fa-images"></i> <span class="d-none d-md-inline">Oggetti digitali{% if fond.digital_objects.count %} ({{ fond.digital_objects.count }}){% endif %}</span>
             </a>
-            <a href="{% url 'archive:fond_create' %}?parent_id={{ fond.pk }}" class="btn btn-outline-success" title="Aggiungi serie o sottofondo">
+            <a href="{% url 'archive:fond_create' %}?parent_id={{ fond.pk }}" class="btn btn-outline-secondary" title="Aggiungi serie o sottofondo">
                 <i class="fas fa-folder-plus"></i> <span class="d-none d-md-inline">Aggiungi serie</span>
             </a>
-            <a href="{% url 'archive:fond_update' fond.pk %}" class="btn btn-outline-primary" title="Modifica">
-                <i class="fas fa-edit"></i>
+            <a href="{% url 'archive:fond_update' fond.pk %}" class="btn btn-outline-primary">
+                <i class="fas fa-edit"></i> Modifica
             </a>
             <a href="{% url 'archive:fond_delete' fond.pk %}" class="btn btn-outline-danger" title="Elimina">
                 <i class="fas fa-trash"></i>
@@ -69,7 +70,6 @@
     <!-- 1. DESCRIZIONE -->
     <div class="tab-pane fade show active" id="detail-desc" role="tabpanel">
         <div class="card shadow-sm mb-4">
-            <div class="card-header bg-primary text-white"><h5 class="mb-0">Descrizione</h5></div>
             <div class="card-body">
                 <!-- Contesto -->
                 <h6 class="fw-bold mb-3 border-bottom pb-2">Contesto</h6>
@@ -86,8 +86,8 @@
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Pubblicato:</div>
                     <div class="col-sm-9">
-                        {% if fond.published %}<span class="badge bg-success">Sì</span>
-                        {% else %}<span class="badge bg-secondary">No</span>{% endif %}
+                        {% if fond.published %}<span class="badge bg-light text-dark border">Sì</span>
+                        {% else %}<span class="badge bg-light text-dark border">No</span>{% endif %}
                     </div>
                 </div>
 
@@ -120,7 +120,7 @@
                     {% for n in fond.fond_names.all %}
                     <li><strong>{{ n.name }}</strong>
                         {% if n.qualifier %} ({{ n.qualifier }}){% endif %}
-                        {% if n.preferred %} <span class="badge bg-info">Preferito</span>{% endif %}
+                        {% if n.preferred %} <span class="badge bg-light text-dark border">Preferito</span>{% endif %}
                         {% if n.patronymic %} — Patronimico: {{ n.patronymic }}{% endif %}
                         {% if n.nickname %} — Nickname: {{ n.nickname }}{% endif %}
                         {% if n.note %} — {{ n.note }}{% endif %}
@@ -181,7 +181,6 @@
     <!-- 2. ALTRE INFORMAZIONI -->
     <div class="tab-pane fade" id="detail-info" role="tabpanel">
         <div class="card shadow-sm mb-4">
-            <div class="card-header bg-primary text-white"><h5 class="mb-0">Altre informazioni</h5></div>
             <div class="card-body">
                 {% if fond.related_materials %}
                 <div class="row mb-3">
@@ -226,7 +225,6 @@
     <!-- 3. ACCESSO -->
     <div class="tab-pane fade" id="detail-access" role="tabpanel">
         <div class="card shadow-sm mb-4">
-            <div class="card-header bg-primary text-white"><h5 class="mb-0">Accesso</h5></div>
             <div class="card-body">
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Condizione di accesso:</div>
@@ -271,7 +269,6 @@
     <!-- 4. RELAZIONI -->
     <div class="tab-pane fade" id="detail-relations" role="tabpanel">
         <div class="card shadow-sm mb-4">
-            <div class="card-header bg-primary text-white"><h5 class="mb-0">Relazioni</h5></div>
             <div class="card-body">
                 <h6 class="fw-bold mb-3 border-bottom pb-2">Soggetti produttori</h6>
                 {% if fond.rel_creator_fonds_fond.exists %}
@@ -316,7 +313,6 @@
     <!-- 5. FONTI -->
     <div class="tab-pane fade" id="detail-sources" role="tabpanel">
         <div class="card shadow-sm mb-4">
-            <div class="card-header bg-primary text-white"><h5 class="mb-0">Fonti</h5></div>
             <div class="card-body">
                 {% if fond.rel_fond_sources.exists %}
                 <ul class="list-unstyled">
@@ -330,7 +326,6 @@
     <!-- 6. COMPILATORI -->
     <div class="tab-pane fade" id="detail-editors" role="tabpanel">
         <div class="card shadow-sm mb-4">
-            <div class="card-header bg-primary text-white"><h5 class="mb-0">Compilatori</h5></div>
             <div class="card-body">
                 {% if fond.fond_editors.exists %}
                 <table class="table table-striped">
@@ -355,7 +350,6 @@
     {% if events %}
     <div class="tab-pane fade" id="detail-dates" role="tabpanel">
         <div class="card shadow-sm mb-4">
-            <div class="card-header bg-primary text-white"><h5 class="mb-0">Estremi cronologici</h5></div>
             <div class="card-body">
                 {% include 'archive/partials/_event_list.html' %}
             </div>
@@ -366,17 +360,17 @@
 
 <!-- Struttura unità d'archivio -->
 <div class="card shadow-sm border-0 mb-5">
-    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <div class="card-header d-flex justify-content-between align-items-center">
         <span class="fw-bold">Struttura unità d'archivio</span>
         <div>
-            <button id="btn-mass-classify" class="requires-edit btn btn-sm btn-outline-light disabled" data-bs-toggle="modal" data-bs-target="#mass-classify-modal">
+            <button id="btn-mass-classify" class="requires-edit btn btn-sm btn-outline-secondary disabled" data-bs-toggle="modal" data-bs-target="#mass-classify-modal">
                 <i class="bi bi-folder"></i> Classifica selezionate
             </button>
-            <a href="{% url 'archive:fond_units_edit' fond.pk %}" class="btn btn-sm btn-outline-light ms-1"><i class="bi bi-table"></i> Tabella</a>
-            <button type="button" class="requires-edit btn btn-sm btn-outline-light ms-1" data-bs-toggle="modal" data-bs-target="#reorder-modal">
+            <a href="{% url 'archive:fond_units_edit' fond.pk %}" class="btn btn-sm btn-outline-secondary ms-1"><i class="bi bi-table"></i> Tabella</a>
+            <button type="button" class="requires-edit btn btn-sm btn-outline-secondary ms-1" data-bs-toggle="modal" data-bs-target="#reorder-modal">
                 <i class="bi bi-sort-down"></i> Riordina
             </button>
-            <a href="{% url 'archive:unit_create' %}?fond={{ fond.pk }}" class="btn btn-sm btn-success ms-1">+ Aggiungi Unità</a>
+            <a href="{% url 'archive:unit_create' %}?fond={{ fond.pk }}" class="btn btn-sm btn-primary ms-1">+ Aggiungi Unità</a>
         </div>
     </div>
     <div class="card-body p-0">
@@ -387,7 +381,7 @@
                 {% for level in levels %}
                 <li class="py-1">
                     <a href="{% url 'archive:fond_detail' level.fond.pk %}" class="text-decoration-none fw-medium">
-                        📁 {{ level.fond.name|default:"Senza nome" }}
+                        <i class="bi bi-folder"></i> {{ level.fond.name|default:"Senza nome" }}
                     </a>
                     <span class="text-muted small ms-2">({{ level.total }} unità{% if level.direct and level.direct != level.total %}, di cui {{ level.direct }} a questo livello{% endif %})</span>
                 </li>
@@ -555,16 +549,17 @@ $(function() {
             <div class="card-body">
                 <h5 class="card-title">Azioni</h5>
                 <div class="d-grid gap-2 d-md-flex">
-                    <a href="{% url 'archive:fond_update' fond.pk %}" class="btn btn-sm btn-outline-primary">✏️ Modifica</a>
-                    <a href="{% url 'archive:report_inventory' fond.pk %}" class="btn btn-sm btn-info">📋 Inventario completo (PDF/RTF)</a>
+                    <a href="{% url 'archive:report_inventory' fond.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-text"></i> Inventario completo (PDF/RTF)</a>
                     <a href="{% url 'archive:report_summary' fond.pk %}" class="btn btn-sm btn-outline-secondary">Struttura</a>
                     <a href="{% url 'archive:report_units' fond.pk %}" class="btn btn-sm btn-outline-secondary">Lista unità</a>
                     <a href="{% url 'archive:report_labels' fond.pk %}" class="btn btn-sm btn-outline-secondary">Etichette unità</a>
                     <a href="{% url 'archive:report_creators' fond.pk %}" class="btn btn-sm btn-outline-secondary">Lista produttori</a>
-                    <a href="{% url 'archive:fond_export_aef' fond.pk %}" class="btn btn-sm btn-success">📦 Esporta AEF</a>
+                    <a href="{% url 'archive:fond_export_aef' fond.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-box-arrow-up"></i> Esporta AEF</a>
                 </div>
             </div>
         </div>
     </div>
 </div>
 {% endblock %}
+
+{% block end_scripts %}<script src="{% static 'records.js' %}"></script>{% endblock %}

@@ -213,3 +213,22 @@ class TestUnitShowHide:
         # Verifica che non siamo tornati alla pagina di edit con errori
         # (il redirect può andare a fond_detail, unit_detail, o unit_list)
         assert '/edit/' not in current_url, f'Form non salvato — ancora su edit: {current_url}'
+
+
+def test_record_hides_empty_fields(logged_in_page, base_url, unit_pk, fond_pk):
+    """Scheda in lettura: niente righe vuote né titoli senza righe; le linguette vuote lo dicono."""
+    page = logged_in_page
+    page.goto(f'{base_url}/units/{unit_pk}/', wait_until='networkidle')
+    row = page.locator('#detail-desc .row')
+    assert row.filter(has_text='Fondo:').is_visible()
+    assert row.filter(has_text='Unità padre:').is_hidden()
+    page.click('#detail-sources-tab')
+    assert page.locator('#detail-sources').get_by_text('Nessun dato inserito.').is_visible()
+    assert 'is-empty' in page.get_attribute('#detail-sources-tab', 'class')
+    assert 'is-empty' not in page.get_attribute('#detail-desc-tab', 'class')
+
+    page.goto(f'{base_url}/fonds/{fond_pk}/', wait_until='networkidle')
+    assert page.locator('#detail-desc li', has_text='Fondo E2E Alternativo').is_visible()
+    # in modifica i campi ci sono tutti
+    page.goto(f'{base_url}/units/{unit_pk}/edit/', wait_until='networkidle')
+    assert page.locator('label', has_text='Unità padre').first.is_visible()
