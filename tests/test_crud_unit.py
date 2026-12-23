@@ -240,3 +240,25 @@ def run():
         assert line() == 'No segnatura'
 
     test("Unit: segnatura provvisoria solo se manca la definitiva", _provisional_only_without_final)
+
+    def _levels_count_below():
+        """Pagina del complesso: accanto a ogni livello il totale, livelli sotto compresi e cestino escluso."""
+        import re
+        from archimista_python.archive.models import Fond, Unit
+        root = Fond.objects.create(name='Conteggi')
+        mixed, above, trashed = (Fond.objects.create(name=n, parent=root, position=p, trashed=t)
+                                 for n, p, t in (('Misto', 2, False), ('Sopra', 1, False), ('Cestinato', 3, True)))
+        for parent, name, bin_, count in ((mixed, 'a', False, 2), (above, 'b', False, 3), (above, 'c', True, 4)):
+            level = Fond.objects.create(name=name, parent=parent, trashed=bin_)
+            for i in range(count):
+                Unit.objects.create(title=f'{name}{i}', fond=level)
+        Unit.objects.create(title='diretta', fond=mixed)
+        Unit.objects.create(title='via', fond=trashed)
+
+        def counts(fond):
+            page = client.get(reverse('archive:fond_detail', args=[fond.pk])).content.decode()
+            return re.findall(r'<span class="text-muted small ms-2">\((.*?)\)</span>', page)
+        assert counts(root) == ['3 unità', '3 unità, di cui 1 a questo livello'], counts(root)
+        assert counts(above) == ['3 unità'], counts(above)
+
+    test("Complesso: unità contate anche nei livelli sotto", _levels_count_below)

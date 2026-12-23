@@ -14,6 +14,7 @@ Le fasi iniziali (v0.1 - v0.19) sono nella cronologia di git.
 - Maschere lunghe: "Annulla" e "Salva" restano sempre visibili in fondo alla finestra.
 - Scheda dell'unità: "Precedente" e "Successiva", nell'ordine dell'elenco del complesso, con la posizione ("3 di 60").
 - Pagina del complesso: la segnatura provvisoria si vede solo nelle unità che non hanno ancora quella definitiva. Nella scheda e nella tabella ci sono sempre tutte e due.
+- Pagina del complesso, serie e sottofondi: il numero di unità comprende i livelli sotto ("176 unità, di cui 12 a questo livello"); prima contava solo quelle dirette, e un livello pieno di serie risultava a 0. I livelli seguono l'ordine dell'albero e quelli nel cestino non si vedono più.
 - Elenco delle unità: i comandi stanno su una riga, con le stesse icone della pagina del complesso; si vede più del doppio delle unità.
 
 ---

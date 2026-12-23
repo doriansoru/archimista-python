@@ -150,10 +150,8 @@ class Fond(AncestryMixin, models.Model):
 
     @property
     def active_descendant_units_count(self):
-        """Conta le unità attive nel sottoalbero di questo fondo."""
-        from archimista_python.archive.models.core import Unit
-        ids = self.subtree_ids
-        return Unit.objects.filter(fond_id__in=ids).count()
+        """Unità di questo livello e dei livelli sotto, esclusi quelli nel cestino."""
+        return Unit.objects.filter(fond_id__in=self.subtree_ids, fond__trashed=False).count()
 
     # Convenience properties per relazioni through tabelle di join
     @property

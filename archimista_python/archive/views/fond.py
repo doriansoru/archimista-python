@@ -64,6 +64,10 @@ class FondDetailView(DetailView):
             object_id=self.object.pk
         ).order_by('order_date')
         context['unit_rows'] = unit_rows(self.object)
+        context['levels'] = [
+            {'fond': f, 'total': f.active_descendant_units_count, 'direct': f.units.count()}
+            for f in self.object.children.filter(trashed=False).order_by('position', 'pk')
+        ]
         context['order_criteria'] = CRITERIA.items()
         return context
 

@@ -380,16 +380,16 @@
         </div>
     </div>
     <div class="card-body p-0">
-        {% if fond.children.exists %}
+        {% if levels %}
         <div class="card-body bg-light border-bottom">
             <h6 class="mb-2 fw-bold text-muted"><i class="bi bi-folder2-open"></i> Serie e sottofondi</h6>
             <ul class="list-unstyled mb-0">
-                {% for child in fond.children.all %}
+                {% for level in levels %}
                 <li class="py-1">
-                    <a href="{% url 'archive:fond_detail' child.pk %}" class="text-decoration-none fw-medium">
-                        📁 {{ child.name|default:"Senza nome" }}
+                    <a href="{% url 'archive:fond_detail' level.fond.pk %}" class="text-decoration-none fw-medium">
+                        📁 {{ level.fond.name|default:"Senza nome" }}
                     </a>
-                    <span class="text-muted small ms-2">({{ child.units.count }} unità)</span>
+                    <span class="text-muted small ms-2">({{ level.total }} unità{% if level.direct and level.direct != level.total %}, di cui {{ level.direct }} a questo livello{% endif %})</span>
                 </li>
                 {% endfor %}
             </ul>
@@ -421,7 +421,7 @@
             {% endwith %}{% empty %}
             <div class="p-4 text-center text-muted fst-italic">
                 Nessuna unità registrata per questo fondo.
-                {% if fond.children.exists %}
+                {% if levels %}
                     Vedi le <a href="#serie-sottofondi" class="alert-link">serie e i sottofondi</a> qui sopra.
                 {% else %}
                     <a href="{% url 'archive:unit_create' %}?fond={{ fond.pk }}" class="alert-link">Aggiungine una ora</a>.
