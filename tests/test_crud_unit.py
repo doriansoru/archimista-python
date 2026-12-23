@@ -223,3 +223,20 @@ def run():
         assert around(alone) == around(orphan) == []
 
     test("Unit: precedente e successiva", _previous_next)
+
+    def _provisional_only_without_final():
+        """Pagina del complesso: la segnatura provvisoria solo se manca la definitiva."""
+        from archimista_python.archive.models import Fond, Unit
+        fond = Fond.objects.create(name='Segnature')
+
+        def line(**fields):
+            fond.units.all().delete()
+            Unit.objects.create(title='x', fond=fond, **fields)
+            page = client.get(reverse('archive:fond_detail', args=[fond.pk])).content.decode()
+            return page.split('<small class="text-muted">Unità | ')[1].split('</small>')[0].strip()
+        assert line(reference_number='b. 1', tmp_reference_number=12) == 'b. 1'
+        assert line(tmp_reference_number=0) == 'provv. 0'
+        assert line(tmp_reference_string='12 bis').split() == ['provv.', '12', 'bis']
+        assert line() == 'No segnatura'
+
+    test("Unit: segnatura provvisoria solo se manca la definitiva", _provisional_only_without_final)

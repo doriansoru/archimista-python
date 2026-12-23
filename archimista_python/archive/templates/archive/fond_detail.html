@@ -403,7 +403,7 @@
                     <input type="checkbox" class="requires-edit unit-checkbox form-check-input" value="{{ unit.pk }}" data-unit-title="{{ unit.title|default:'Senza titolo' }}">
                     <div>
                         <h6 class="mb-0 fw-bold"><a href="{% url 'archive:unit_detail' unit.pk %}" class="text-decoration-none">{{ unit.title|default:"Senza titolo" }}</a></h6>
-                        <small class="text-muted">{{ unit.unit_type|default:"Unità" }} | {{ unit.reference_number|default:"No segnatura" }}{% if unit.tmp_reference_number is not None or unit.tmp_reference_string %} | provv. {{ unit.tmp_reference_number|default_if_none:"" }} {{ unit.tmp_reference_string|default:"" }}{% endif %}</small>
+                        <small class="text-muted">{{ unit.unit_type|default:"Unità" }} | {% if unit.reference_number %}{{ unit.reference_number }}{% elif unit.tmp_reference_number is not None or unit.tmp_reference_string %}provv. {{ unit.tmp_reference_number|default_if_none:"" }} {{ unit.tmp_reference_string|default:"" }}{% else %}No segnatura{% endif %}</small>
                     </div>
                 </div>
                 <div class="btn-group btn-group-sm">

@@ -13,6 +13,7 @@ Le fasi iniziali (v0.1 - v0.19) sono nella cronologia di git.
 - Albero: F2 su un'unità apriva un campo che non salvava; ora non fa nulla.
 - Maschere lunghe: "Annulla" e "Salva" restano sempre visibili in fondo alla finestra.
 - Scheda dell'unità: "Precedente" e "Successiva", nell'ordine dell'elenco del complesso, con la posizione ("3 di 60").
+- Pagina del complesso: la segnatura provvisoria si vede solo nelle unità che non hanno ancora quella definitiva. Nella scheda e nella tabella ci sono sempre tutte e due.
 - Elenco delle unità: i comandi stanno su una riga, con le stesse icone della pagina del complesso; si vede più del doppio delle unità.
 
 ---
