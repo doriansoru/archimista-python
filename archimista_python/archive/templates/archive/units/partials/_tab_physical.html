@@ -14,10 +14,9 @@
                     <label for="id_unit_medium" class="form-label">Supporto</label>
                     <input type="text" name="medium" id="id_unit_medium" class="form-control"
                            value="{{ form.instance.medium|default:'' }}"
-                           list="medium_datalist"
                            placeholder="Seleziona o inserisci supporto">
-                    <datalist id="medium_datalist">
-                        <!-- Opzioni di default (tutti i supporti) -->
+                    {# senza scheda speciale: i supporti del vocabolario; con: terms.json #}
+                    <datalist id="medium_terms">
                         {% for term in terms.units_medium %}
                         <option value="{{ term.term_value }}">
                         {% endfor %}

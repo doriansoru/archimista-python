@@ -21,7 +21,7 @@ Confronto con https://github.com/francesco74/archimista (copia in `../v4/archimi
    - ✅ Report PDF e RTF con l'archivio completo (2026-12-23, vedi CHANGELOG).
    - ⬜ Report di Ruby che qui mancano: struttura del complesso, lista ed etichette delle unità (anche CSV e XLS), lista dei soggetti produttori (`app/views/reports/{summary,units,labels,creators}.html.erb`).
    - ⬜ Export rapido PDF/DOCX nella scheda del complesso (`export_utils.py`): solo abstract, storia e tabella delle unità del livello; non controllato con l'archivio completo.
-   - ⬜ Elenchi di suggerimenti SC2 di Ruby (`sc2_terms.json`: ruoli, motivi, tecniche, esecuzione, scale, rappresentazione): nella maschera c'è solo quello dei supporti.
+   - ✅ Suggerimenti di Ruby nei campi delle schede speciali e ICCD (2026-12-23, `static/units/suggestions.js`, elenchi da `db/seeds`).
    - ✅ `test_server.py`: ogni modulo parte dallo stesso database e con l'utente collegato (2026-12-23); prima alcuni test fallivano solo se lanciati tutti insieme.
 3. ✅ **Formattazione Textile** (2026-12-23, vedi CHANGELOG): schede, report, elenchi ed editor visuale.
 4. ⬜ **Import ICAR/EAD** (`app/models/import.rb`): dopo i punti 2 e 3, così si può provare andata e ritorno.

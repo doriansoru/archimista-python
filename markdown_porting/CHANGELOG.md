@@ -8,6 +8,12 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## In sviluppo (dopo v0.56.0)
 
+### Suggerimenti nelle schede speciali e ICCD (2026-12-23)
+- Mentre si scrive, i campi propongono i valori degli elenchi di Ruby; si può sempre inserire altro.
+- Schede speciali, secondo il tipo (CARS, D, DT, F, S): ruolo dell'autore, motivo dell'attribuzione, supporto, tecnica, esecuzione, scala, tipo di rappresentazione, rappresentazione tematica. Fascicolo personale: codice.
+- Scheda ICCD: denominazione (4.400 voci), tipo, materia e tecnica (17.700 voci), indicazioni di colore, attribuzione, qualifica dell'autore, stato di conservazione.
+- Gli elenchi sono in `static/units/*.json`, generati da `db/seeds` della versione Ruby; quelli lunghi si caricano solo entrando nel campo.
+
 ### Schede e ricerca: ogni campo si vede e si trova (2026-12-23)
 Prove con ogni campo compilato, su tutte le schede.
 - Schede: aggiunti estremi cronologici, proprietà e note storico-biografiche dei conservatori; note biografiche di complessi e produttori; tipo di descrizione dei complessi; collegamenti delle unità, qualifica e nota delle altre segnature; note dei nomi dei produttori; codice identificativo dei profili.

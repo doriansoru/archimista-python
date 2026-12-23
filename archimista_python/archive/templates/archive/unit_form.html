@@ -1,5 +1,6 @@
 {% extends 'archive/base.html' %}
 
+{% load static %}
 {% block title %}{% if form.instance.pk %}Modifica{% else %}Nuova{% endif %} unità - Archimista{% endblock %}
 
 {% block content %}
@@ -148,7 +149,6 @@ document.addEventListener('DOMContentLoaded', function() {
         toggle(document.getElementById('file_type_wrapper'), /fascicolo/i.test(type), byUser);
         const sc2 = sc2Type.value.toLowerCase(), file = fileType.value.toLowerCase();
         document.getElementById('div_physical_type_wrapper').style.display = sc2 ? 'none' : '';
-        updateMediumDatalist(sc2 || 'all');
         document.querySelectorAll('.sc2_container').forEach(box => toggle(
             box, sc2 !== '' && (box.classList.contains('sc2_all') || box.classList.contains('sc2_' + sc2)), byUser));
         const personal = /personale/.test(file);
@@ -159,73 +159,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const title = document.querySelector(`h6.${kind}_container`);
             const any = document.querySelector(`div.${kind}_container[data-on="1"]`);
             title.style.display = any ? '' : 'none';
-        });
-    }
-
-    // Filtra i supporti in base al tipo SC2 (allineato a Ruby sc2_terms.json)
-    function updateMediumDatalist(sc2Type) {
-        const datalist = document.getElementById('medium_datalist');
-        if (!datalist) return;
-        // Supporti specifici per tipo (da Ruby db/seeds/sc2_terms.json, sc2_vocabulary_id:4)
-        const mediumByType = {
-            'all': [
-                'carta', 'pergamena', 'carta telata', 'cartoncino', 'pellicola', 'altro'
-            ],
-            'f': [
-                'albumina/carta', 'ambrotipo', 'aristotipo', 'autocromia', 'calotipo',
-                'carbone/carta', 'carta salata', 'cianotipia', 'collodio/vetro', 'dagherrotipo',
-                'digitale / virtuale', 'fax / carta termica', 'ferrotipo', 'fotocopia',
-                'gelatina ai sali d\'argento/carta',
-                'gelatina bromuro d\'argento/carta',
-                'gelatina bromuro d\'argento/pellicola in rullo diapositiva (acetato)',
-                'gelatina bromuro d\'argento/pellicola in rullo diapositiva (nitrato)',
-                'gelatina bromuro d\'argento/pellicola in rullo negativa (acetato)',
-                'gelatina bromuro d\'argento/pellicola in rullo negativa (nitrato)',
-                'gelatina bromuro d\'argento/pellicola piana diapositiva (acetato)',
-                'gelatina bromuro d\'argento/pellicola piana diapositiva (nitrato)',
-                'gelatina bromuro d\'argento/pellicola piana negativa (acetato)',
-                'gelatina bromuro d\'argento/pellicola piana negativa (nitrato)',
-                'gelatina bromuro d\'argento/vetro',
-                'gelatina cloruro d\'argento/carta', 'gomma bicromatata/carta',
-                'inchiostri grassi/carta', 'platinotipo/carta', 'polaroid', 'provini/carta',
-                'stampa ai pigmenti/carta', 'telefoto', 'varie', 'collotipia',
-                'fotoincisione', 'fotoincisione a retino',
-                'stampa dye-transfer / carta', 'stampa cromogenica / carta',
-                'stampa cibachrome/ilfochrome / carta', 'stampa lambda / carta',
-                'stampa ink-jet / carta'
-            ],
-            'cars': [
-                'carta', 'carta vegetale', 'carta di riso', 'carta telata', 'pergamena',
-                'cuoio', 'tela', 'supporti misti'
-            ],
-            'd': [
-                'carta', 'carta a mano', 'carta argentata', 'carta bianca', 'carta cerata',
-                'carta colorata', 'carta da lucido', 'carta da spolvero', 'carta di riso',
-                'carta dorata', 'carta filigranata', 'carta giapponese', 'carta goffrata',
-                'carta lucida', 'carta marmorizzata', 'carta millimetrata', 'carta oliata',
-                'carta paglierina', 'carta patinata', 'carta pergamena', 'carta quadrettata',
-                'carta timbrata', 'carta tinta', 'carta velina', 'carta vellutata',
-                'carta vergata', 'cartoncino', 'cartoncino bianco', 'cartoncino colorato',
-                'cartoncino da spolvero', 'cartoncino telato', 'cartone', 'cartone bianco',
-                'cartone colorato', 'cartone da spolvero', 'cartone telato', 'pergamena'
-            ],
-            'dt': [
-                'carta', 'carta vegetale', 'carta di riso', 'carta telata', 'carta da lucido',
-                'carta millimetrata', 'radex', 'file/supporto elettronico', 'supporti misti'
-            ],
-            's': [
-                'carta', 'carta giapponese', 'carta velina', 'cartoncino', 'cartone', 'cuoio',
-                'heliogravure', 'ialografia', 'maniera a granito', 'maniera a lavis',
-                'pergamena', 'pirografia', 'seta', 'stoffa', 'tela', 'tessuto', 'vari',
-                'velluto', 'vetro'
-            ]
-        };
-        const terms = mediumByType[sc2Type] || mediumByType['all'];
-        datalist.innerHTML = '';
-        terms.forEach(function(term) {
-            const opt = document.createElement('option');
-            opt.value = term;
-            datalist.appendChild(opt);
         });
     }
 
@@ -392,4 +325,5 @@ document.addEventListener('DOMContentLoaded', function() {
 {{ rel_unit_heading_formset.media }}
 
 {% include 'archive/partials/_textile_editor.html' %}
+<script src="{% static 'units/suggestions.js' %}"></script>
 {% endblock %}
