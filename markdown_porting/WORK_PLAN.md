@@ -14,13 +14,13 @@ Confronto con https://github.com/francesco74/archimista (copia in `../v4/archimi
      - ✅ report PDF e RTF (2026-12-23);
      - ✅ (2026-12-23: AEF e ICAR verso la v4, AEF dalla v4) Archimista 4 in container con Podman (Docker non è installato): immagine dal `Dockerfile` di `../v4/archimista` e MySQL 8.4 vuoto. Non usare `docker/docker-compose.yml`, che avvia le immagini del 2021 con MySQL 5.7. Importare lì AEF e ICAR, confrontare, poi AEF dalla v4 a Python.
    - ✅ Campi che aveva solo la v4 (ICCD, pagine e dati delle fonti) e tipo di legame fra produttori (2026-12-23, vedi CHANGELOG).
-   - ⬜ Da controllare nelle maschere (trovato salvando senza modifiche, con valori artificiali: va riprovato nel browser):
+   - ✅ Da controllare nelle maschere (trovato salvando senza modifiche, con valori artificiali: va riprovato nel browser):
      - ✅ estremi cronologici (2026-12-23, vedi CHANGELOG);
      - ✅ unità: valori fuori vocabolario (2026-12-23, vedi CHANGELOG);
      - ✅ righe SC2, fascicolo personale, edilizia (2026-12-23, vedi CHANGELOG).
    - ✅ Report PDF e RTF con l'archivio completo (2026-12-23, vedi CHANGELOG).
    - ✅ Struttura, lista ed etichette delle unità (PDF, CSV, Excel), lista dei soggetti produttori (2026-12-23, `report_lists.py`).
-   - ⬜ Export rapido PDF/DOCX nella scheda del complesso (`export_utils.py`): solo abstract, storia e tabella delle unità del livello; non controllato con l'archivio completo.
+   - ⬜ **Da decidere:** export rapido PDF/DOCX (`export_utils.py`, `/fonds/<id>/export/pdf|rtf/`): nessuna pagina lo collega e l'inventario PDF/RTF lo comprende. Proposta: toglierlo, con le dipendenze reportlab e python-docx se non servono ad altro.
    - ✅ Suggerimenti di Ruby nei campi delle schede speciali e ICCD (2026-12-23, `static/units/suggestions.js`, elenchi da `db/seeds`).
    - ✅ `test_server.py`: ogni modulo parte dallo stesso database e con l'utente collegato (2026-12-23); prima alcuni test fallivano solo se lanciati tutti insieme.
 3. ✅ **Formattazione Textile** (2026-12-23, vedi CHANGELOG): schede, report, elenchi ed editor visuale.
