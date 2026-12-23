@@ -53,6 +53,8 @@ READ_VIEWS = {
 READ_POST_VIEWS = {
     'archive:login', 'archive:logout', 'archive:password_change',
     'archive:export_aef', 'archive:export_units_aef', 'archive:export_units_csv',
+    # solo la scelta dei campi, nel profilo di chi la fa
+    'archive:report_inventory', 'archive:report_project', 'archive:report_custodian',
 }
 
 

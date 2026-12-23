@@ -18,7 +18,7 @@
 | **Compatibilità Ruby** | ✅ 100% | Ruby importa AEF Python, unità visibili, confronto AEF/PDF/RTF PASS (v0.53.0) |
 | **Export CSV** | ✅ 100% | Export unità con filtri (v0.44.0) |
 | **Export PDF/RTF** | ✅ 100% | Report inventario completo identico a Ruby: 29 campi Fond, 49 Unit, 18 Creator, 32 Custodian, 10 Project + schede SC2/ICCD/FSC/FE (v0.46.0) |
-| **Report** | ✅ 100% | Report inventario (fond), progetto, conservatore — PDF (WeasyPrint) + RTF (RtfBuilder custom) (v0.46.0) |
+| **Report** | ✅ | Inventario, progetto, conservatore: anteprima, PDF (WeasyPrint) e RTF con lo stesso contenuto, scelta dei campi (dopo v0.56.0). Mancano struttura, lista ed etichette unità, lista produttori |
 | **Ricerca Avanzata** | ✅ 100% | Tutti i campi, accenti indifferenti, sottofondi, frase esatta, evidenziazione (dopo v0.56.0) |
 | **Django Admin** | ✅ 100% | Tutti i modelli registrati |
 | **Menu Navigazione** | ✅ 100% | Completo: Schede + Strumenti (Inventario completo, Esporta AEF, CSV, Report, Ricerca avanzata, Titolario, Controllo qualità, Compilatori) |

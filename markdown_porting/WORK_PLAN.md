@@ -9,17 +9,20 @@ Confronto con https://github.com/francesco74/archimista (copia in `../v4/archimi
    - 🔶 **Prove con un archivio completo** (prima del punto 3), su database di prova:
      - ogni campo di ogni scheda compilato, partendo da `Filler` e `full_archive` in `tests/test_xml_export.py`;
      - ✅ AEF andata e ritorno in un database vuoto, confronto campo per campo (2026-12-23, vedi CHANGELOG);
-     - ⬜ schede e maschere: tutto visibile, salvare senza modifiche non cambia nulla; report PDF e RTF; ricerca;
+     - ⬜ schede e maschere: tutto visibile, salvare senza modifiche non cambia nulla; ricerca;
+     - ✅ report PDF e RTF (2026-12-23);
      - ✅ (2026-12-23: AEF e ICAR verso la v4, AEF dalla v4) Archimista 4 in container con Podman (Docker non è installato): immagine dal `Dockerfile` di `../v4/archimista` e MySQL 8.4 vuoto. Non usare `docker/docker-compose.yml`, che avvia le immagini del 2021 con MySQL 5.7. Importare lì AEF e ICAR, confrontare, poi AEF dalla v4 a Python.
    - ✅ Campi che aveva solo la v4 (ICCD, pagine e dati delle fonti) e tipo di legame fra produttori (2026-12-23, vedi CHANGELOG).
    - ⬜ Da controllare nelle maschere (trovato salvando senza modifiche, con valori artificiali: va riprovato nel browser):
      - ✅ estremi cronologici (2026-12-23, vedi CHANGELOG);
      - ✅ unità: valori fuori vocabolario (2026-12-23, vedi CHANGELOG);
      - ✅ righe SC2, fascicolo personale, edilizia (2026-12-23, vedi CHANGELOG).
-   - ⬜ Report PDF e RTF con l'archivio completo: prossimo passo.
+   - ✅ Report PDF e RTF con l'archivio completo (2026-12-23, vedi CHANGELOG).
+   - ⬜ Report di Ruby che qui mancano: struttura del complesso, lista ed etichette delle unità (anche CSV e XLS), lista dei soggetti produttori (`app/views/reports/{summary,units,labels,creators}.html.erb`).
+   - ⬜ Export rapido PDF/DOCX nella scheda del complesso (`export_utils.py`): solo abstract, storia e tabella delle unità del livello; non controllato con l'archivio completo.
    - ⬜ Elenchi di suggerimenti SC2 di Ruby (`sc2_terms.json`: ruoli, motivi, tecniche, esecuzione, scale, rappresentazione): nella maschera c'è solo quello dei supporti.
    - ✅ `test_server.py`: ogni modulo parte dallo stesso database e con l'utente collegato (2026-12-23); prima alcuni test fallivano solo se lanciati tutti insieme.
-3. ⬜ **Formattazione Textile**: mostrarla in schede e report, editor visuale (`public/javascripts/textile-editor.js`). Il riconoscimento c'è già (`archive/textile.py`, usato dall'export).
+3. ⬜ **Formattazione Textile**: mostrarla nelle schede (nei report c'è), editor visuale (`public/javascripts/textile-editor.js`). Il riconoscimento c'è già (`archive/textile.py`, usato dall'export).
 4. ⬜ **Import ICAR/EAD** (`app/models/import.rb`): dopo i punti 2 e 3, così si può provare andata e ritorno.
 
 ## ✅ Fase 10: Installer Windows Standalone (.exe) (COMPLETATA v0.55.0)

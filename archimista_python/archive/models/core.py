@@ -535,23 +535,9 @@ class Unit(AncestryMixin, models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    @staticmethod
-    def display_sequence_numbers_of(root_fond, index=0):
-        """Restituisce un dict {unit_id: display_sequence_number} per tutte le unità del fondo.
-        Porting semplificato di Unit.display_sequence_numbers_of da Ruby.
-        """
-        result = {}
-        units = Unit.objects.filter(fond_id=root_fond.pk).order_by('sequence_number')
-        for u in units:
-            index += 1
-            result[u.pk] = index
-        return result
-
-    def display_sequence_number_from_hash(self, display_sequence_numbers):
-        """Restituisce il numero di sequenza visualizzabile dall'hash."""
-        if display_sequence_numbers:
-            return display_sequence_numbers.get(self.pk, self.sequence_number or '')
-        return self.sequence_number or ''
+    # Relazioni per modelli aggiuntivi
+    events = GenericRelation('Event', related_query_name='unit')
+    digital_objects = GenericRelation('DigitalObject', related_query_name='unit')
 
     class Meta:
         db_table = 'units'

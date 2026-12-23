@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2.5cm 2cm;
+            @bottom-center { content: "pag. " counter(page) " di " counter(pages); font-size: 8pt; }
+        }
+        body { font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.4; margin: 0; }
+        {% include "archive/_report_style.html" %}
+    </style>
+</head>
+<body class="report">
+{{ content }}
+</body>
+</html>

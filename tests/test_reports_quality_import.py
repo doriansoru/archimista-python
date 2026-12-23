@@ -114,14 +114,6 @@ def run():
             assert isinstance(fond.subtree_ids, list)
     test("Fond: proprietà (root, is_root, subtree_ids)", _test_fond_properties)
 
-    def _test_unit_sequence_numbers():
-        from archimista_python.archive.models import Unit, Fond
-        fond = Fond.objects.first()
-        if fond:
-            result = Unit.display_sequence_numbers_of(fond)
-            assert isinstance(result, dict)
-    test("Unit: display_sequence_numbers_of", _test_unit_sequence_numbers)
-
     def _test_event_display_date():
         from archimista_python.archive.models import Event, Fond
         from django.contrib.contenttypes.models import ContentType

@@ -1,0 +1,87 @@
+{% extends "archive/base.html" %}
+
+{% block title %}{{ caption }} — {{ doc.title }}{% endblock %}
+
+{% block extra_media %}<style>{% include "archive/_report_style.html" %}</style>{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'archive:report_index' %}">Report</a></li>
+            <li class="breadcrumb-item active">{{ caption }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a href="?format=rtf" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-richtext"></i> Genera RTF</a>
+        <a href="?format=pdf" class="btn btn-sm btn-primary"><i class="bi bi-file-earmark-pdf"></i> Genera PDF</a>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#report-settings">
+            <i class="bi bi-gear"></i> Impostazioni report
+        </button>
+    </div>
+
+    <div class="report bg-white p-4 border rounded">{{ content }}</div>
+</div>
+
+<div class="modal fade" id="report-settings" tabindex="-1" aria-labelledby="report-settings-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <form method="post" class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header">
+                <h5 class="modal-title" id="report-settings-title">{{ caption }}: impostazioni</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    {% for tab in tabs %}
+                    <li class="nav-item" role="presentation">
+                        <button type="button" class="nav-link{% if forloop.first %} active{% endif %}" role="tab"
+                                data-bs-toggle="tab" data-bs-target="#settings-{{ tab.entity }}">{{ tab.title }}</button>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="tab-content">
+                    {% for tab in tabs %}
+                    <div class="tab-pane{% if forloop.first %} show active{% endif %}" id="settings-{{ tab.entity }}" role="tabpanel">
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="{{ tab.entity }}_no_captions"
+                                   id="{{ tab.entity }}-no-captions"{% if not tab.captions %} checked{% endif %}>
+                            <label class="form-check-label" for="{{ tab.entity }}-no-captions">Non utilizzare le etichette dei campi</label>
+                        </div>
+                        <p class="mb-2">Selezionare i campi da utilizzare per il report</p>
+                        <div class="btn-group btn-group-sm mb-3">
+                            <button type="button" class="btn btn-outline-secondary" data-select="all">Seleziona tutti i campi</button>
+                            <button type="button" class="btn btn-outline-secondary" data-select="none">Deseleziona tutti i campi</button>
+                            <button type="button" class="btn btn-outline-secondary" data-select="default">Ripristina i valori predefiniti</button>
+                        </div>
+                        {% for field, checked in tab.fields %}
+                        <div class="form-check">
+                            <input class="form-check-input report-field" type="checkbox" name="{{ tab.entity }}" value="{{ field.name }}"
+                                   id="{{ tab.entity }}-{{ forloop.counter }}" data-default="{{ field.default|yesno:'1,0' }}"{% if checked %} checked{% endif %}>
+                            <label class="form-check-label" for="{{ tab.entity }}-{{ forloop.counter }}">{{ field.label }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                <button type="submit" class="btn btn-primary">Salva e aggiorna</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('#report-settings [data-select]').forEach(function (button) {
+    button.addEventListener('click', function () {
+        button.closest('.tab-pane').querySelectorAll('.report-field').forEach(function (box) {
+            box.checked = button.dataset.select === 'all' ||
+                (button.dataset.select === 'default' && box.dataset.default === '1');
+        });
+    });
+});
+</script>
+{% endblock %}

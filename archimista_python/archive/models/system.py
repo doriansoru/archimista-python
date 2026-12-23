@@ -611,6 +611,7 @@ class UserProfile(models.Model):
     role = models.CharField(
         max_length=10, choices=[('reader', 'Sola lettura'), ('editor', 'Redattore')], default='reader',
         help_text='Gli amministratori si riconoscono da is_superuser')
+    report_settings = models.JSONField(default=dict, blank=True, help_text='Campi scelti per ogni report')
 
     class Meta:
         db_table = 'user_profiles'

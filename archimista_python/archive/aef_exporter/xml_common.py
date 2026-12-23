@@ -298,6 +298,22 @@ class FondTree:
             yield fond
             stack.extend(reversed(self.children[fond.pk]))
 
+    def unit_numbers(self, root):
+        """{id unità: numero di ordinamento gerarchico (3, 3.1, 3.1.2)}, continuo su tutto il fondo."""
+        numbers, stack, order = {}, [root], []
+        while stack:
+            fond = stack.pop()
+            order.append(fond)
+            stack.extend(reversed(self.children[fond.pk]))
+        units = [unit for fond in order for unit in self.roots[fond.pk]]
+        pending = [(unit, str(index)) for index, unit in enumerate(units, 1)]
+        while pending:
+            unit, number = pending.pop()
+            numbers[unit.pk] = number
+            pending.extend((child, f'{number}.{index}')
+                           for index, child in enumerate(self.sub_units[unit.pk], 1))
+        return numbers
+
 
 def ancestors(fond):
     """Complessi superiori, dal più alto."""

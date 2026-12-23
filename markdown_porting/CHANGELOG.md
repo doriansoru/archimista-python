@@ -8,6 +8,22 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## In sviluppo (dopo v0.56.0)
 
+### Report PDF e RTF: contenuto completo e scelta dei campi (2026-12-23)
+**Prima di usare questa versione: `python manage.py migrate`** (migrazione `0031`).
+Prove con ogni campo compilato, in anteprima, PDF e RTF. Anteprima, PDF e RTF hanno ora sempre lo stesso contenuto.
+- RTF: mancavano tutti gli elenchi e le tabelle collegate (date, fonti, nomi, lingue, soggetti collegati...). L'inventario conteneva solo l'ultimo sottolivello invece del complesso richiesto. Simboli come €, virgolette curve e alfabeti non latini diventavano "?", e una graffa nel testo rovinava il file.
+- Le date delle unità e i loro oggetti digitali non comparivano mai, neanche nella scheda dell'unità per gli oggetti digitali.
+- I livelli nel cestino finivano nell'inventario e nell'elenco dei report.
+- "Impostazioni report", come in Ruby: campi da stampare per ogni tipo di scheda, con o senza etichette. Prima non c'era, e con tutti i campi il report andava in errore. La scelta resta nel profilo dell'utente, separata per ogni report.
+- Campi, etichette e valori predefiniti di Ruby. In più, selezionabili: schede ICCD, fascicolo personale, edilizia, voci d'indice, schede anagrafiche, classificazione, note biografiche, oggetti digitali.
+- Formattazione Textile: grassetto, corsivo, collegamenti, elenchi.
+- Unità in ordine, con le sottounità e la numerazione 1, 1.1, 1.1.1, la stessa dell'export ICAR.
+- Report per progetto: ogni complesso sotto il suo conservatore, e in fondo quelli senza conservatore, che Ruby ometteva. Prima erano ripetuti sotto ogni conservatore.
+- Il PDF dell'inventario non contiene più il menu del sito. Nell'RTF i titoli formano il sommario e ogni campo ha il suo stile, come in Ruby.
+- Codice: `report_content.py` (campi e struttura) e `report_render.py` (HTML e RTF) sostituiscono `report_support.py`, `rtf_builder.py` e `rtf_writer.py`. Test: `tests/test_reports_full.py`, `tests_e2e/test_reports.py`.
+
+Come in Ruby, i report per progetto e per conservatore stampano il complesso collegato e le sue unità, non i sottolivelli: per quelli c'è l'inventario.
+
 ### Schede speciali delle unità: SC2, fascicolo personale, edilizia (2026-12-23)
 **Prima di usare questa versione: `python manage.py migrate`** (migrazione `0030`).
 - Righe: si aggiungono, modificano e tolgono in tutti i gruppi. Prima quasi tutti i pulsanti "Aggiungi" non facevano nulla, e le righe del fascicolo personale non si vedevano mai.

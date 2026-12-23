@@ -59,7 +59,6 @@ def run():
     def _import_utils():
         from archimista_python.archive import import_utils
         from archimista_python.archive import aef_exporter
-        from archimista_python.archive import report_support
-        from archimista_python.archive import rtf_writer
-        from archimista_python.archive import rtf_builder
+        from archimista_python.archive import report_content
+        from archimista_python.archive import report_render
     test("Import utility (import, export, report)", _import_utils)

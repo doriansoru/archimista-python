@@ -139,7 +139,7 @@ funzionalità implementate, vedere
 - **Import AEF**: compatibilità totale con il formato di esportazione di Archimista Ruby
 - **Export AEF**: round-trip completo (esporta → reimporta senza perdita di dati)
 - **Export CSV**: esportazione unità con filtri
-- **Export PDF/RTF**: report inventario completo identico a Ruby (29 campi Fond, 49 Unit, 18 Creator, 32 Custodian, 10 Project + schede SC2/ICCD/FSC/FE)
+- **Report PDF/RTF**: inventario, progetto e conservatore, con i campi di Ruby più le schede ICCD, fascicolo personale ed edilizia; i campi da stampare si scelgono in "Impostazioni report"
 
 ### Strumenti
 
@@ -510,9 +510,8 @@ archimista-python/
         │   ├── san_export.py          # CAT-SAN e METS-SAN
         │   └── xml_common.py          # Parti comuni agli export XML
         ├── aef_exporter.py            # Compatibilità legacy (thin shim)
-        ├── report_support.py          # Configurazione report (porting da Ruby)
-        ├── rtf_writer.py              # Generatore RTF
-        └── rtf_builder.py             # Builder report RTF
+        ├── report_content.py          # Campi e struttura dei report
+        └── report_render.py           # Report in HTML (anteprima, PDF) e RTF
 ```
 
 ---
@@ -526,7 +525,7 @@ archimista-python/
 | Export AEF | ✅ | ✅ Round-trip + modulare |
 | Export XML (ICAR-IMPORT, SAN, METS) | ✅ | ✅ |
 | Export PDF inventario | ✅ (wkhtmltopdf) | ✅ (WeasyPrint) |
-| Export RTF | ✅ (RtfWriter) | ✅ (RtfBuilder porting) |
+| Export RTF | ✅ (RtfWriter) | ✅ (report_render.py) |
 | Export CSV | ✅ | ✅ |
 | Form unità | 6 tab | 6 tab ✅ |
 | Form fondo | 6 tab | 6 tab ✅ |

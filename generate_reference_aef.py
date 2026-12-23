@@ -627,104 +627,16 @@ if not fond:
 print(f"Fondo importato: {{fond.name}} (ID {{fond.pk}})")
 
 # Genera PDF e RTF
-from django.test import RequestFactory
-from django.template.loader import render_to_string
-from weasyprint import HTML, CSS
-from weasyprint.text.fonts import FontConfiguration
+from archimista_python.archive import report_content
+from archimista_python.archive.report_render import to_rtf
+from archimista_python.archive.views.reports import report_pdf
 
-from archimista_python.archive.views.reports import (
-    _get_fond_subtree,
-    ReportSettings, EntityReportSettings,
-    project_available_attributes_info, custodian_available_attributes_info,
-    creator_available_attributes_info, fond_available_attributes_info,
-    unit_available_attributes_info, make_html,
-)
-from archimista_python.archive.rtf_builder import RtfBuilder
-from archimista_python.archive.models import Unit
-
-rf = RequestFactory()
-request = rf.get(f"/fonds/{{fond.pk}}/report/")
-request.COOKIES = {{}}
-request.GET = {{}}
-
-report_settings = ReportSettings(None, "inventory", "Inventario di complesso archivistico", "inventory", None)
-report_settings.entity_add(EntityReportSettings("project", project_available_attributes_info(), False))
-report_settings.entity_add(EntityReportSettings("custodian", custodian_available_attributes_info(), False))
-report_settings.entity_add(EntityReportSettings("creator", creator_available_attributes_info(), False))
-report_settings.entity_add(EntityReportSettings("fond", fond_available_attributes_info(), False))
-report_settings.entity_add(EntityReportSettings("unit", unit_available_attributes_info(), False))
-report_settings.initialize_entities_selected_attribute_names(request.GET, request.COOKIES)
-
-fonds = _get_fond_subtree(fond.pk)
-root_fond = fonds[0] if fonds else fond
-display_sequence_numbers = Unit.display_sequence_numbers_of(root_fond)
-
-fonds_data = []
-for fd in fonds:
-    creators_sorted = sorted(list(fd.creators.all()), key=lambda x: x.display_name if hasattr(x, "display_name") else "")
-    creators_data = [(c, make_html(report_settings, "creator", c)) for c in creators_sorted]
-    custodians_data = [(c, make_html(report_settings, "custodian", c)) for c in fd.custodians.all()]
-    projects_data = [(p, make_html(report_settings, "project", p)) for p in fd.projects.all()]
-    units_data = []
-    for u in fd.units.all():
-        seq_num = ""
-        if hasattr(u, "display_sequence_number_from_hash"):
-            seq_num = u.display_sequence_number_from_hash(display_sequence_numbers)
-        units_data.append((u, make_html(report_settings, "unit", u), seq_num))
-    fond_html = make_html(report_settings, "fond", fd)
-    fonds_data.append({{
-        "fond": fd,
-        "fond_html": fond_html,
-        "creators_data": creators_data,
-        "custodians_data": custodians_data,
-        "projects_data": projects_data,
-        "units_data": units_data,
-    }})
-
-context = {{
-    "fonds_data": fonds_data,
-    "root_fond": root_fond,
-    "display_sequence_numbers": display_sequence_numbers,
-    "report_settings": report_settings,
-}}
-
-html_str = render_to_string("archive/inventory_report.html", context)
-
-# PDF
-print("Generazione PDF...")
-font_config = FontConfiguration()
-css_text = """
-@page {{
-    size: A4;
-    margin: 2.5cm 2cm 2.5cm 2cm;
-    @bottom-center {{
-        content: "pag. " counter(page) " di " counter(pages);
-        font-size: 8pt;
-    }}
-}}
-body {{ font-family: Arial, sans-serif; font-size: 10pt; }}
-h2 {{ font-size: 16pt; font-weight: bold; }}
-h3 {{ font-size: 14pt; font-weight: bold; }}
-h4 {{ font-size: 12pt; font-weight: bold; }}
-.fldcaption {{ margin-top: 12px; margin-bottom: 2px; }}
-.field-header {{ font-weight: bold; }}
-.pbi_avoid {{ page-break-inside: avoid; }}
-hr {{ border: none; border-bottom: 1px solid #000; margin: 10px 0; }}
-"""
-css = CSS(string=css_text, font_config=font_config)
-
-pdf_path = "{output_dir}/python_report.pdf"
-pdf_bytes = HTML(string=html_str).write_pdf(stylesheets=[css], font_config=font_config)
-with open(pdf_path, "wb") as fout:
-    fout.write(pdf_bytes)
-print(f"PDF: {{pdf_path}} ({{len(pdf_bytes)}} bytes)")
-
-# RTF
-print("Generazione RTF...")
-rtf_path = "{output_dir}/python_report.rtf"
-builder = RtfBuilder(target_id=fond.pk, dest_file=rtf_path)
-builder.build_fond_rtf_file(request.GET, request.COOKIES)
-print(f"RTF: {{rtf_path}} ({{os.path.getsize(rtf_path)}} bytes)")
+doc = report_content.inventory(fond, report_content.Settings())
+for extension, content in (("pdf", report_pdf(doc)), ("rtf", to_rtf(doc))):
+    path = "{output_dir}/python_report." + extension
+    with open(path, "wb") as fout:
+        fout.write(content)
+    print(f"{{path}} ({{len(content)}} bytes)")
 
 # Pulizia connessioni
 from django.db import connection

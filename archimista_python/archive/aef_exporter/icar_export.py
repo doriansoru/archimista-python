@@ -16,7 +16,7 @@ from archimista_python.archive.models import Anagraphic, BiogHist, Institution, 
 from archimista_python.archive.textile import blocks, plain, plain_segments
 
 from .xml_common import (
-    PROVIDER, XLINK, XSI, FondTree, Related, blank, clean, coded, date_text, fetch, file_name, full_date, opt,
+    PROVIDER, XLINK, XSI, FondTree, Related, blank, clean, coded, date_text, file_name, full_date, opt,
     person_or_name, split_names, sub, timestamp, token, uri, write_xml,
 )
 
@@ -490,19 +490,7 @@ class Exporter:
             tree = self.tree
         else:
             tree = FondTree([root.pk])
-        start = [t for t in tree.tops if t.pk == root.pk] or [root]
-        stack, order = list(start), []
-        while stack:
-            fond = stack.pop()
-            order.append(fond)
-            stack.extend(reversed(tree.children[fond.pk]))
-        units = [unit for fond in order for unit in tree.roots[fond.pk]]
-        pending = [(unit, str(index)) for index, unit in enumerate(units, 1)]
-        while pending:
-            unit, number = pending.pop()
-            self.numbers[unit.pk] = number
-            pending.extend((child, f'{number}.{index}')
-                           for index, child in enumerate(tree.sub_units[unit.pk], 1))
+        self.numbers.update(tree.unit_numbers(root))
 
     @staticmethod
     def unit_level(unit):

@@ -1,7 +1,7 @@
 """Test: proprietà e metodi dei modelli — Fond, Unit, Creator, Custodian, Event, Classification.
 COPRE:
   - Fond: root, is_root, descendants, subtree, subtree_ids, active_descendant_units_count
-  - Unit: is_movable_up, is_movable_down, full_path, display_sequence_numbers_of, display_sequence_number_from_hash
+  - Unit: is_movable_up, is_movable_down, full_path
   - Creator: preferred_name, sources, institutions, fonds
   - Custodian: preferred_name, sources, fonds
   - Event: full_display_date, full_display_date_with_place (edge cases)
@@ -138,21 +138,6 @@ def run():
         assert isinstance(path, list), f"Expected list, got {type(path)}"
         assert len(path) >= 1, "Path should have at least 1 element"
     test("Unit: full_path()", _test_unit_full_path)
-
-    def _test_unit_display_sequence_numbers_of():
-        from archimista_python.archive.models import Fond, Unit
-        fond = Fond.objects.create(name='Seq Fond', created_by=1, updated_by=1)
-        result = Unit.display_sequence_numbers_of(fond)
-        assert isinstance(result, dict), f"Expected dict, got {type(result)}"
-    test("Unit: display_sequence_numbers_of()", _test_unit_display_sequence_numbers_of)
-
-    def _test_unit_display_sequence_number_from_hash():
-        from archimista_python.archive.models import Unit
-        # display_sequence_number_from_hash is an instance method requiring display_sequence_numbers dict
-        result = Unit().display_sequence_number_from_hash({})
-        # Returns empty string or None for empty dict
-        assert result is None or result == '', f"Expected None or empty for empty dict, got {result!r}"
-    test("Unit: display_sequence_number_from_hash()", _test_unit_display_sequence_number_from_hash)
 
     section("12c. Creator — proprietà")
 
