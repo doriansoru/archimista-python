@@ -92,6 +92,8 @@ def run():
         resp = send(**year, start_date_from_year='1912', start_date_from_month='5', equal_bounds='on', start_date_place='Ivrea')
         assert resp.status_code == 200 and '1912 maggio' in resp.json()['value'] and 'Ivrea' in resp.json()['value'], resp.content
         assert event().preferred and resp.json()['value'] in client.get(url).content.decode()
+        detail = client.get(reverse('archive:unit_detail', args=[unit.pk])).content.decode()
+        assert '1912 maggio' in detail and '>idem<' not in detail and '>C<' not in detail, 'codici interni nella scheda'
         for wrong in ({'start_date_from_year': 'mille'}, {'start_date_from_year': '9999'},
                       {'start_date_from_year': '1912', 'start_date_from_month': '2', 'start_date_from_day': '31'}):
             resp = send(True, **{**year, 'equal_bounds': 'on', **wrong})

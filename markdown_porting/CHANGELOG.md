@@ -8,6 +8,10 @@ Le fasi iniziali (v0.1 - v0.19) sono nella cronologia di git.
 
 ## Non ancora rilasciato
 
+### Prova con un inventario vero di Archimista 3.1.1 (2026-12-23)
+- Un complesso con 176 fotografie e le loro schede speciali: import, ordine, schede, tabella, riordino, report ed export AEF senza perdite.
+- Schede: sotto gli estremi cronologici non compaiono più i codici interni ("idem", "C").
+
 ### Tabella delle unità (2026-12-23)
 - Pagina del complesso, pulsante "Tabella": ogni cella si salva quando la si lascia, Invio passa alla riga sotto. Colonne a scelta, ricordate per utente; anche con le unità dei livelli inferiori; 200 righe per pagina.
 - Estremi cronologici: un clic sulla data apre la stessa maschera della scheda, con gli stessi controlli. "Salva e passa alla successiva" per datare molte unità di seguito.

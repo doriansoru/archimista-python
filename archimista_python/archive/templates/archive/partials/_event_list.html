@@ -10,14 +10,6 @@
     {% if event.event_type %}
     <div class="text-muted small">Tipo: {{ event.event_type }}</div>
     {% endif %}
-    {% if event.start_date_spec or event.start_date_valid %}
-    <div class="small">
-        {% if event.start_date_spec %}<span class="badge bg-secondary me-1">{{ event.start_date_spec }}</span>{% endif %}
-        {% if event.start_date_valid %}<span class="badge bg-info me-1">{{ event.start_date_valid }}</span>{% endif %}
-        {% if event.end_date_spec %}<span class="badge bg-secondary me-1">{{ event.end_date_spec }}</span>{% endif %}
-        {% if event.end_date_valid %}<span class="badge bg-info me-1">{{ event.end_date_valid }}</span>{% endif %}
-    </div>
-    {% endif %}
     {% if event.start_date_place or event.end_date_place %}
     <div class="small text-muted">
         {% if event.start_date_place %}Luogo inizio: {{ event.start_date_place }}{% endif %}
