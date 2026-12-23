@@ -767,7 +767,7 @@ class DigitalObject(models.Model):
             if img.mode in ('RGBA', 'P'):
                 img = img.convert('RGB')
 
-            thumb_dir = settings.MEDIA_ROOT / 'thumbnails'
+            thumb_dir = os.path.join(settings.MEDIA_ROOT, 'thumbnails')
             os.makedirs(thumb_dir, exist_ok=True)
 
             # Stili allineati a Ruby Paperclip
@@ -779,7 +779,7 @@ class DigitalObject(models.Model):
             for style, (max_w, max_h) in sizes.items():
                 thumb = img.copy()
                 thumb.thumbnail((max_w, max_h), Image.LANCZOS)
-                thumb_path = thumb_dir / f'{self.access_token}_{style}.jpg'
+                thumb_path = os.path.join(thumb_dir, f'{self.access_token}_{style}.jpg')
                 thumb.save(thumb_path, 'JPEG', quality=85)
         except Exception:
             pass  # Silenzioso come Ruby's rescue

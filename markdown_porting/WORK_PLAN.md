@@ -4,7 +4,7 @@
 
 1. ✅ **Confronto delle maschere con Ruby, campo per campo** (2026-12-23): vedi CHANGELOG e RUBY_VS_PYTHON_COMPARISON.
 2. ✅ **Giro completo nel browser** (2026-12-23): vedi CHANGELOG; è anche un test, `tests_e2e/test_walkthrough.py`.
-3. **Pulizia dei documenti**: `COMPLETION_STATUS.md` elenca come mancanti cose già fatte.
+3. ✅ **Pulizia dei documenti** (2026-12-23): `COMPLETION_STATUS.md` riscritto; elenca anche che cosa manca davvero rispetto a Ruby.
 
 ## Fase 11: Novità dalla 4.0 Ruby (Provincia di Lucca)
 

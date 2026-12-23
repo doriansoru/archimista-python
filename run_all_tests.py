@@ -3,9 +3,9 @@
 Runner unificato per tutti i test di Archimista Python.
 
 Lancia in sequenza:
-  1. Test server-side (323 test, harness custom in tests/__init__.py)
+  1. Test server-side (harness custom in tests/__init__.py)
   2. Test regressione Python vs Ruby (confronto AEF/PDF/RTF) — se i file esistono
-  3. Test E2E (35 test, Playwright con pytest)
+  3. Test E2E (Playwright con pytest)
 
 Se i test server-side falliscono, gli step successivi non partono.
 

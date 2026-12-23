@@ -106,11 +106,10 @@ ogni modifica.
 
 **Versione corrente**: v0.57.0
 
-**Stato del porting**: tutte le funzionalità core di Archimista Ruby sono state
+**Stato del porting**: le funzionalità principali di Archimista Ruby sono state
 replicate in Python/Django, con l'aggiunta di export XML (SAN, EAD/ICAR-IMPORT,
 METS; per i backup usare l'AEF), refactoring modulare dell'AEF exporter e **installer Windows standalone**
-(.exe) che include Python embedded e configurazione guidata. Per il dettaglio completo delle
-funzionalità implementate, vedere
+(.exe) che include Python embedded e configurazione guidata. Per che cosa c'è e che cosa manca, vedere
 [COMPLETION_STATUS.md](markdown_porting/COMPLETION_STATUS.md) e
 [CHANGELOG.md](markdown_porting/CHANGELOG.md) nella directory
 `markdown_porting/`.
@@ -148,7 +147,7 @@ funzionalità implementate, vedere
 
 - **Controllo qualità**: analisi completezza e consistenza dati per fondi, creatori e conservatori
 - **Ricerca avanzata**: in tutti i campi, senza distinguere maiuscole e accenti; tutte le parole, almeno una o frase esatta; filtri per tipo di scheda, fondo (sottofondi compresi), tipo, pubblicati
-- **Storico modifiche**: tracciamento di chi ha modificato cosa e quando (EditorLog)
+- **Autori**: di ogni scheda si registrano autore e ultimo autore
 - **Compilatori**: gestione dei curatori delle schede
 
 ### Autenticazione
@@ -164,8 +163,7 @@ funzionalità implementate, vedere
 
 - **Python** 3.11 o superiore
 - **pip** (_pip installs packages_, il gestore di pacchetti per Python)
-- **SQLite** (sviluppo) / **PostgreSQL** (produzione, consigliato)
-- **wkhtmltopdf** (opzionale, solo se si vuole il rendering PDF alternativo; di default si usa WeasyPrint)
+- **SQLite**, già compreso in Python
 
 ---
 
@@ -315,7 +313,7 @@ build_all.bat
 Lo script:
 1. Esegue `build_installer.bat` (PyInstaller)
 2. Compila `archimista_installer.iss` con Inno Setup
-3. Produce `output\Archimista-Setup-0.55.0.exe`
+3. Produce `output\Archimista-Setup-<versione>.exe`
 
 ### Cosa include l'installer
 
@@ -439,6 +437,7 @@ archimista-python/
 └── archimista_python/                 # Progetto Django
     ├── settings.py                    # Configurazione Django
     ├── urls.py                        # Routing URL
+    ├── formats/it/formats.py          # Formati delle date nei campi
     ├── db_backup.py                   # Copia del database a ogni avvio
     ├── static/vendor/                 # jQuery, Bootstrap, jsTree, icone (copie locali)
     │
@@ -494,7 +493,9 @@ archimista-python/
         ├── permissions.py             # Ruoli e viste consentite
         ├── middleware.py              # Login obbligatorio, ruoli, durata sessione
         ├── login_lock.py              # Blocco dopo troppi login falliti
-        ├── signals.py                 # Autore e ultimo autore delle schede
+        ├── signals.py                 # Autori delle schede, file degli allegati eliminati
+        ├── vocabularies.py            # Vocabolari controllati
+        ├── languages.py               # Lingue ISO 639-2
         ├── admin.py                   # Registrazione Django Admin
         ├── import_utils.py            # Import AEF
         ├── xml_import.py              # Import ICAR-IMPORT, EAD3, EAC-CPF, SCONS2
@@ -543,8 +544,10 @@ archimista-python/
 | Albero interattivo | ✅ | ✅ (jsTree) |
 | Vocabolari controllati | 30 | 30 ✅ |
 | Controllo qualità | ✅ | ✅ |
-| Autenticazione | Multi-utente | Singolo admin (v0.45.0) |
+| Autenticazione | Utenti e gruppi | Utenti con tre ruoli, senza gruppi |
 | Installer Windows (.exe) | ❌ | ✅ (v0.55.0) |
+
+Che cosa manca: vedi [COMPLETION_STATUS.md](markdown_porting/COMPLETION_STATUS.md#che-cosa-manca-rispetto-a-ruby).
 
 ### Differenze note
 
@@ -649,7 +652,8 @@ python tests_bundle/smoke_bundle.py dist/archimista
 # Test regressione Python vs Ruby (richiede file Ruby in tests/regression/ruby_output/)
 python tests/regression/test_ruby_comparison.py
 
-# Genera dati di riferimento e export (AEF + SAN + EAD + METS + PDF + RTF)
+# Rigenera i file di riferimento per il confronto con Ruby, in un database temporaneo
+# (vanno poi rifatti anche i file esportati da Ruby)
 python generate_reference_aef.py
 ```
 

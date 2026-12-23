@@ -1,5 +1,7 @@
 # Walkthrough Legacy: Fasi Iniziali della Migrazione (v0.1 - v0.19)
 
+> **Documento storico, non aggiornato.** Lo stato attuale è in [COMPLETION_STATUS.md](COMPLETION_STATUS.md).
+
 Questo documento traccia la cronologia delle fasi iniziali della riscrittura del software "Archimista" da Ruby on Rails a Django.
 
 Per le release recenti (v0.20+), vedere [CHANGELOG.md](CHANGELOG.md).

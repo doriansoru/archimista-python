@@ -2,8 +2,10 @@
 """
 Genera un AEF di riferimento completo + export XML per il confronto Python <-> Ruby.
 
+Lavora in un database temporaneo: l'archivio in db.sqlite3 e i suoi allegati non si toccano.
+
 Questo script:
-1. Crea dati completi nel DB (Fond + Unit + SC2 + ICCD + FSC + FE + Creator + Custodian
+1. Crea dati completi (Fond + Unit + SC2 + ICCD + FSC + FE + Creator + Custodian
    + Project + relazioni + oggetti digitali)
 2. Esporta il fondo in 5 file nella directory tests/regression/reference/:
 
@@ -42,9 +44,17 @@ WORKFLOW CONFRONTO CON RUBY:
 """
 import os
 import sys
+import tempfile
+from pathlib import Path
+
 import django
+from django.conf import settings
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'archimista_python.settings')
+# Prima di django.setup(): più sotto si cancellano tutte le schede
+_WORK = tempfile.TemporaryDirectory(prefix='archimista-riferimento-')
+settings.DATABASES['default']['NAME'] = Path(_WORK.name) / 'db.sqlite3'
+settings.MEDIA_ROOT = Path(_WORK.name) / 'media'
 django.setup()
 
 from datetime import date
@@ -600,6 +610,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "archimista_python.settings")
 import django
 from django.conf import settings
 settings.DATABASES["default"]["NAME"] = "{tmp_db_path}"
+settings.MEDIA_ROOT = "{_WORK.name}/media"
 django.setup()
 
 from django.core.management import call_command
@@ -679,6 +690,10 @@ def main():
     output_path = os.path.join(output_dir, 'reference_aef.zip')
     aef_path = os.path.join(output_dir, 'reference_aef.aef')
 
+    from django.core.management import call_command
+    from django.db import connection
+    assert _WORK.name in str(connection.settings_dict['NAME']), 'non è il database temporaneo'
+    call_command('migrate', verbosity=0)
     clear_reference_data()
     fond = create_reference_data()
     export_aef(fond, output_path)

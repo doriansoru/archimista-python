@@ -1,5 +1,7 @@
 # Piano di Migrazione Archimista - Stato Avanzamento
 
+> **Documento storico, non aggiornato.** Lo stato attuale è in [COMPLETION_STATUS.md](COMPLETION_STATUS.md).
+
 Il presente documento riassume l'approccio e lo stato della migrazione del software "Archimista" verso Python/Django.
 
 ## Stato Attuale: v0.50.0 COMPLETATA — Suite test completa (242 test) (2026-04-07)

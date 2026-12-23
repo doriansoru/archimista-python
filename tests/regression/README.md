@@ -1,7 +1,8 @@
 # Test di Regressione Python vs Ruby — Istruzioni
 
-**Data:** 2026-04-08
-**Versione:** 0.53.0 (in sviluppo)
+**Aggiornato:** 2026-12-23
+
+I file in `reference/` e `ruby_output/` vanno insieme: rigenerando i primi, che ora contengono anche le date di unità e produttori, vanno rifatti anche quelli di Ruby.
 
 ---
 
@@ -45,13 +46,12 @@ Questo approccio risolve il problema della non-installabilità di Ruby su sistem
 ## Passaggio 1 — Genera l'AEF di riferimento
 
 ```bash
-cd /home/srbntt/Documenti/ProgrammiInformatici/Python/archimista/python_rewrite
 source venv/bin/activate
 python generate_reference_aef.py
 ```
 
 **Cosa fa:**
-- Pulisce il database
+- Lavora in un database temporaneo: `db.sqlite3` e `media/` non si toccano
 - Crea dati completi (vedi dettaglio sotto)
 - Genera **DUE** file:
   - `reference_aef.zip` — formato NDJSON (per Python)

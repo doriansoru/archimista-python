@@ -1,5 +1,7 @@
 # Valutazione Onesta della Copertura dei Test
 
+> **Documento storico, non aggiornato.** Lo stato attuale è in [COMPLETION_STATUS.md](COMPLETION_STATUS.md).
+
 **Data:** 2026-04-08
 **Versione Python:** 0.53.0 — 359/359 test passati (323 server + 36 E2E) + regressione Ruby
 **Autore:** Aggiornato dopo test regressione Python vs Ruby

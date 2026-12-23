@@ -8,6 +8,11 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## Non ancora rilasciato
 
+### Documenti e albero (2026-12-23)
+- Albero: un livello trascinato fra due fratelli resta dove lo si lascia (prima l'ordine poteva tornare diverso). Il server rifiuta di mettere un livello sotto se stesso.
+- `generate_reference_aef.py` cancellava tutte le schede di `db.sqlite3`: ora usa un database temporaneo.
+- `COMPLETION_STATUS.md` riscritto: che cosa c'è, che cosa manca rispetto a Ruby, che cosa non è provato. README corretto dove prometteva storico delle modifiche, PostgreSQL e wkhtmltopdf.
+
 ### Giro completo nel browser (2026-12-23)
 Un archivio schedato da zero, dal conservatore al reimport dell'export. Ora è anche un test (`tests_e2e/test_walkthrough.py`).
 

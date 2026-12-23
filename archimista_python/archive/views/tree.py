@@ -185,8 +185,8 @@ def tree_move_node(request, fond_id):
     try:
         fond = get_object_or_404(Fond, pk=fond_id)
         data = json.loads(request.body) if request.body else request.POST
-        new_parent_id = data.get('new_parent_id')
-        new_position = int(data.get('new_position', 0))
+        new_parent_id = int(data.get('new_parent_id') or 0) or None  # il browser manda testo
+        new_position = int(data.get('new_position') or 0)
 
         # Prevenire riferimenti circolari
         if new_parent_id:
@@ -203,30 +203,11 @@ def tree_move_node(request, fond_id):
 
         with transaction.atomic():
             old_parent = fond.parent
-            old_position = fond.position
-
-            # Aggiorna parent e position
             fond.parent = new_parent
-            fond.position = new_position
-
-            # Aggiorna ancestry
-            if new_parent:
-                parent_ancestry = new_parent.ancestry or ''
-                fond.ancestry = f"{parent_ancestry}/{new_parent.id}" if parent_ancestry else str(new_parent.id)
-                fond.ancestry_depth = (new_parent.ancestry_depth or 0) + 1
-            else:
-                fond.ancestry = None
-                fond.ancestry_depth = 0
-
-            fond.save()
-
-            # Ricalcola posizioni del vecchio genitore
-            if old_parent:
-                _reorder_siblings(old_parent.id)
-
-            # Ricalcola posizioni del nuovo genitore
-            if new_parent:
-                _reorder_siblings(new_parent.id)
+            fond.save()  # ricalcola anche l'ancestry, sua e dei discendenti
+            _place(fond, new_position)
+            if old_parent != new_parent:
+                _reorder_siblings(old_parent.id if old_parent else None)
 
             # Aggiorna units_count per i fondi coinvolti
             _update_units_count(fond.id)
@@ -369,6 +350,17 @@ def _trash_subtree(fond):
     fond.save()
     for child in fond.children.filter(trashed=False):
         _trash_subtree(child)
+
+
+def _place(fond, position):
+    """Mette il livello al posto indicato (da 1) fra i fratelli visibili; quelli nel cestino vanno in fondo."""
+    siblings = list(Fond.objects.filter(parent_id=fond.parent_id).exclude(pk=fond.pk).order_by('trashed', 'position', 'pk'))
+    visible = sum(not sibling.trashed for sibling in siblings)
+    siblings.insert(min(max(position, 1) - 1, visible), fond)
+    for number, sibling in enumerate(siblings, 1):
+        if sibling.position != number:
+            sibling.position = number
+            sibling.save(update_fields=['position'])
 
 
 def _reorder_siblings(parent_id):

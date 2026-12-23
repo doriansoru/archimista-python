@@ -1,5 +1,7 @@
 # Checklist dei task: Riscrittura di Archimista (Django)
 
+> **Documento storico, non aggiornato.** Lo stato attuale è in [COMPLETION_STATUS.md](COMPLETION_STATUS.md).
+
 ## ✅ COMPLETATO - v0.50.0 (2026-04-07)
 
 Suite test estesa a 242 test (+140 nuovi), 17 moduli in `tests/`. Copertura: CRUD completi, viste, proprietà modelli, validazione form, import AEF reale, export content validation, auth, middleware, seed scripts. 4 bug Python scoperti e corretti.
