@@ -14,7 +14,7 @@ class UnitListView(ListView):
     paginate_by = 50
 
     def get_queryset(self):
-        qs = Unit.objects.select_related('fond', 'parent').order_by('fond_id', 'position')
+        qs = Unit.objects.select_related('fond', 'parent').order_by('fond_id', 'position', 'sequence_number', 'pk')
 
         # Filtro per fondo
         fond_id = self.request.GET.get('fond_id')

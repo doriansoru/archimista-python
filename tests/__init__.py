@@ -5,7 +5,9 @@ Modulo __init__.py — esporta globals condivise + main().
 
 import os
 import sys
+import tempfile
 import traceback
+from pathlib import Path
 
 # =============================================================================
 # Database setup — DEVE avvenire PRIMA di django.setup()
@@ -23,6 +25,9 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'archimista_python.test_settings
 
 import django.conf
 django.conf.settings.DATABASES['default']['NAME'] = TEST_DB_FILE
+# Gli allegati di prova non devono finire in media/
+TEST_MEDIA = tempfile.TemporaryDirectory(prefix='archimista-test-media-')
+django.conf.settings.MEDIA_ROOT = Path(TEST_MEDIA.name)
 
 import django
 django.setup()

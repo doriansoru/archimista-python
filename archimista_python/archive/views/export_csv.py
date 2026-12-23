@@ -38,7 +38,7 @@ class ExportUnitsCSVView(View):
         if query:
             units = units.filter(title__icontains=query) | units.filter(reference_number__icontains=query)
 
-        units = units.order_by('sequence_number')
+        units = units.order_by('fond_id', 'position', 'sequence_number', 'pk')
 
         # Build CSV
         output = io.StringIO()

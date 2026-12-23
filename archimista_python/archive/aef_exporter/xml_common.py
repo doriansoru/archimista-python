@@ -268,7 +268,7 @@ class FondTree:
         while level:
             found = [f for f in fetch(Fond, level, 'parent_id', trashed=False)]
             level = []
-            for fond in sorted(found, key=lambda f: (f.sequence_number or 0, f.position or 0, f.pk)):
+            for fond in sorted(found, key=lambda f: (f.position or 0, f.sequence_number or 0, f.pk)):
                 self.children[fond.parent_id].append(fond)
                 if fond.pk not in self.fonds:
                     self.fonds[fond.pk] = fond
@@ -278,7 +278,7 @@ class FondTree:
 
     def _load_units(self):
         units = fetch(Unit, self.fonds, 'fond_id')
-        units.sort(key=lambda u: (u.sequence_number or 0, u.position or 0, u.pk))
+        units.sort(key=lambda u: (u.position or 0, u.sequence_number or 0, u.pk))
         self.units = {u.pk: u for u in units}
         for unit in units:
             parent = self.units.get(unit.parent_id)
@@ -301,6 +301,15 @@ class FondTree:
             fond = stack.pop()
             yield fond
             stack.extend(reversed(self.children[fond.pk]))
+
+    def flat_units(self, fond):
+        """Unità di un livello, ciascuna seguita dalle sue sottounità."""
+        stack, out = list(reversed(self.roots[fond.pk])), []
+        while stack:
+            unit = stack.pop()
+            out.append(unit)
+            stack.extend(reversed(self.sub_units[unit.pk]))
+        return out
 
     def unit_numbers(self, root):
         """{id unità: numero di ordinamento gerarchico (3, 3.1, 3.1.2)}, continuo su tutto il fondo."""

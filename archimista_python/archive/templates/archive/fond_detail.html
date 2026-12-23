@@ -372,6 +372,9 @@
             <button id="btn-mass-classify" class="requires-edit btn btn-sm btn-outline-light disabled" data-bs-toggle="modal" data-bs-target="#mass-classify-modal">
                 <i class="bi bi-folder"></i> Classifica selezionate
             </button>
+            <button type="button" class="requires-edit btn btn-sm btn-outline-light ms-1" data-bs-toggle="modal" data-bs-target="#reorder-modal">
+                <i class="bi bi-sort-down"></i> Riordina
+            </button>
             <a href="{% url 'archive:unit_create' %}?fond={{ fond.pk }}" class="btn btn-sm btn-success ms-1">+ Aggiungi Unità</a>
         </div>
     </div>
@@ -399,7 +402,7 @@
                     <input type="checkbox" class="requires-edit unit-checkbox form-check-input" value="{{ unit.pk }}" data-unit-title="{{ unit.title|default:'Senza titolo' }}">
                     <div>
                         <h6 class="mb-0 fw-bold"><a href="{% url 'archive:unit_detail' unit.pk %}" class="text-decoration-none">{{ unit.title|default:"Senza titolo" }}</a></h6>
-                        <small class="text-muted">{{ unit.unit_type|default:"Unità" }} | {{ unit.reference_number|default:"No segnatura" }}</small>
+                        <small class="text-muted">{{ unit.unit_type|default:"Unità" }} | {{ unit.reference_number|default:"No segnatura" }}{% if unit.tmp_reference_number is not None or unit.tmp_reference_string %} | provv. {{ unit.tmp_reference_number|default_if_none:"" }} {{ unit.tmp_reference_string|default:"" }}{% endif %}</small>
                     </div>
                 </div>
                 <div class="btn-group btn-group-sm">
@@ -425,6 +428,66 @@
             </div>
             {% endfor %}
         </div>
+    </div>
+</div>
+
+<!-- Riordino delle unità -->
+<div class="modal fade" id="reorder-modal" tabindex="-1" aria-labelledby="reorder-title">
+    <div class="modal-dialog">
+        <form method="post" action="{% url 'archive:fond_reorder_units' fond.pk %}" class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header">
+                <h5 class="modal-title" id="reorder-title">Riordina unità</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-2 mb-2">
+                    <div class="col-8">
+                        <select name="criterion" class="form-select" aria-label="Ordina per">
+                            {% for value, label in order_criteria %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <select name="direction" class="form-select" aria-label="Verso">
+                            <option value="asc">crescente</option><option value="desc">decrescente</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-8">
+                        <select name="criterion" class="form-select" aria-label="poi per">
+                            <option value="">poi per…</option>{% for value, label in order_criteria %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <select name="direction" class="form-select" aria-label="Verso">
+                            <option value="asc">crescente</option><option value="desc">decrescente</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-8">
+                        <select name="criterion" class="form-select" aria-label="e infine per">
+                            <option value="">e infine per…</option>{% for value, label in order_criteria %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <select name="direction" class="form-select" aria-label="Verso">
+                            <option value="asc">crescente</option><option value="desc">decrescente</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" name="include_subtree" value="1" id="reorder-subtree">
+                    <label class="form-check-label" for="reorder-subtree">Riordina anche le unità dei livelli inferiori</label>
+                </div>
+                <p class="text-muted small mt-2 mb-0">Le unità senza valore vanno in fondo.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                <button type="submit" class="btn btn-primary">Riordina</button>
+            </div>
+        </form>
     </div>
 </div>
 

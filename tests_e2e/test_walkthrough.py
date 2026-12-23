@@ -97,3 +97,24 @@ def test_walkthrough(logged_in_page, base_url, tmp_path):
     page.wait_for_load_state('networkidle')
     _save(page, '**/digital-objects/')
     assert not errors, errors
+
+
+def test_reorder_units(logged_in_page, base_url):
+    """La nuova prende il posto 121: si cambia la segnatura provvisoria e si riordina."""
+    page = logged_in_page
+    _open(page, f'{base_url}/fonds/new/')
+    page.fill('[name="name"]', 'Fotografie')
+    _save(page, re.compile(r'/fonds/\d+/$'))
+    for title, number in (('Foto A', 120), ('Foto B', 122), ('Foto C', 121)):
+        page.click('text="+ Aggiungi Unità"')
+        page.wait_for_load_state('networkidle')
+        page.fill('[name="title"]', title)
+        page.fill('[name="tmp_reference_number"]', str(number))
+        _save(page, re.compile(r'/fonds/\d+/$'))
+    titles = page.locator('.list-group-item h6 a')
+    assert titles.all_inner_texts() == ['Foto A', 'Foto B', 'Foto C']
+    page.click('button:has-text("Riordina"):visible')
+    page.wait_for_selector('#reorder-modal.show')
+    page.click('#reorder-modal button[type="submit"]')
+    page.wait_for_selector('text=Unità riordinate')
+    assert titles.all_inner_texts() == ['Foto A', 'Foto C', 'Foto B']

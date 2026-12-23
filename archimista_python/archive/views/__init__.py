@@ -4,6 +4,7 @@
 
 from archimista_python.archive.views.fond import (
     FondListView, FondDetailView, FondCreateView, FondUpdateView, FondDeleteView,
+    fond_reorder_units,
 )
 
 from archimista_python.archive.views.unit import (

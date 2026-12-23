@@ -11,7 +11,7 @@ from tests import test, section, admin_user
 from archimista_python.archive import permissions as P
 
 # Nomi che indicano una modifica: nessuno deve finire tra le viste in sola lettura
-MUTATING = re.compile(r'create|update|edit$|delete|move|rename|restore|classify|import|new|user_|reset')
+MUTATING = re.compile(r'create|update|edit$|delete|move|rename|restore|reorder|classify|import|new|user_|reset')
 
 
 def _archive_urls():

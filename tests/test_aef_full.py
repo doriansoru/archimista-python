@@ -14,7 +14,7 @@ from PIL import Image
 from tests import test, section
 
 # campi assegnati dall'applicazione o validi solo nell'archivio di partenza
-IGNORED = {'id', 'group', 'db_source', 'created_at', 'updated_at', 'created_by', 'updated_by', 'access_token',
+IGNORED = {'sequence_number', 'id', 'group', 'db_source', 'created_at', 'updated_at', 'created_by', 'updated_by', 'access_token',
            'asset', 'object_id', 'ancestry', 'trashed_ancestor_id', 'attachable_id', 'attachable_type'}
 # tabelle di riferimento o condivise: l'import riusa le righe che trova
 SHARED = {'Group', 'UserProfile', 'Import', 'Export', 'Editor', 'IccdAuthor', 'CustodianType', 'CreatorCorporateType'}

@@ -126,3 +126,77 @@ def run():
             from tests import skip
             skip("Units classify (no unit/fond)", "Nessuna unità con fondo")
     test("Unit: classify API", _test_units_classify)
+
+    def _reorder_units():
+        """Come con le foto: 121 e 122 diventano 122 e 123, la nuova prende 121, poi si riordina."""
+        from archimista_python.archive.models import Fond, Unit
+        from archimista_python.archive.aef_exporter.xml_common import FondTree
+        from archimista_python.archive.report_lists import UnitList
+        fond = Fond.objects.create(name='Fototeca')
+        serie = Fond.objects.create(name='Serie', parent=fond)
+
+        def add(title, number=None, **more):
+            return Unit.objects.create(**{'title': title, 'fond': fond, 'tmp_reference_number': number, **more})
+
+        def order(**where):
+            return ''.join(Unit.objects.filter(**(where or {'fond': fond, 'parent': None})).order_by('position').values_list('title', flat=True))
+
+        def reorder(*criteria, **more):
+            resp = client.post(reverse('archive:fond_reorder_units', args=[fond.pk]), {
+                'criterion': [c for c, _ in criteria], 'direction': [d for _, d in criteria], **more}, follow=True)
+            assert resp.status_code == 200
+            return resp.content.decode()
+        a, b, c = add('A', 120), add('B', 121), add('C', 122)
+        add('x', None)
+        assert order() == 'ABCx', 'una scheda nuova va in fondo'
+        d = add('D', 121)
+        for unit, number in ((b, 122), (c, 123)):
+            Unit.objects.filter(pk=unit.pk).update(tmp_reference_number=number)
+        assert 'Unità riordinate' in reorder(('tmp_reference_number', 'asc'), ('', 'asc')) and order() == 'ADBCx'
+        assert 'erano già' in reorder(('tmp_reference_number', 'asc'))
+        # l'ordine vale anche per report ed export, qualunque numero abbia lasciato un import
+        Unit.objects.filter(pk=c.pk).update(sequence_number=1)
+        assert ''.join(u.title for u in UnitList(fond).units) == 'ADBCx'
+        assert ''.join(u.title for u in FondTree([fond.pk]).flat_units(fond)) == 'ADBCx'
+        reorder(('tmp_reference_number', 'desc'))
+        assert order() == 'CBDAx', 'quelle senza numero restano in fondo'
+        # sottounità fra loro, livelli inferiori solo se richiesto, segnature con i numeri
+        for title, reference in (('p', 'b. 10'), ('q', 'b. 2')):
+            add(title, parent=a, reference_number=reference)
+            add(title, fond=serie, reference_number=reference)
+        reorder(('reference_number', 'asc'))
+        assert order(parent=a) == 'qp' and order(fond=serie) == 'pq' and order() == 'CBDAx'
+        reorder(('reference_number', 'asc'), include_subtree='1')
+        assert order(fond=serie) == 'qp'
+        # secondo criterio e date
+        Unit.objects.filter(pk__in=[b.pk, c.pk]).update(tmp_reference_number=121)
+        reorder(('tmp_reference_number', 'asc'), ('title', 'desc'))
+        assert order() == 'ADCBx'
+        b.events.create(preferred=True, start_date_from='1900-01-01')
+        d.events.create(preferred=True, start_date_from='1850-01-01')
+        reorder(('start_date_from', 'asc'))
+        assert order() == 'DBACx'
+        assert 'almeno un campo' in reorder(('pk; DROP', 'asc')) and order() == 'DBACx'
+
+    test("Unit: riordino per segnatura provvisoria e altri campi", _reorder_units)
+
+    def _aef_follows_order():
+        """Ruby ordina per sequence_number: l'AEF lo ricava dall'ordine attuale."""
+        import io
+        import json
+        from archimista_python.archive.aef_exporter.fond_units import export_fonds_and_units
+        from archimista_python.archive.models import Fond, Unit
+        root = Fond.objects.create(name='Radice', sequence_number=9)
+        second, first = (Fond.objects.create(name=n, parent=root, position=p) for n, p in (('Seconda', 2), ('Prima', 1)))
+        Unit.objects.create(title='tre', fond=second, sequence_number=1)
+        two = Unit.objects.create(title='due', fond=first, position=2, sequence_number=1)
+        Unit.objects.create(title='due bis', fond=first, parent=two)
+        Unit.objects.create(title='uno', fond=first, position=1)
+        out = io.StringIO()
+        export_fonds_and_units(out, [root.pk, second.pk, first.pk])
+        rows = [json.loads(line) for line in out.getvalue().splitlines() if line.strip()]
+        found = [(list(r)[0], list(r.values())[0]) for r in rows]
+        assert [(f['name'], f['sequence_number']) for k, f in found if k == 'fond'] == [('Radice', 1), ('Prima', 2), ('Seconda', 3)]
+        assert [(u['title'], u['sequence_number']) for k, u in found if k == 'unit'] == [('uno', 1), ('due', 2), ('due bis', 3), ('tre', 4)]
+
+    test("Unit: l'AEF segue l'ordine delle unità", _aef_follows_order)

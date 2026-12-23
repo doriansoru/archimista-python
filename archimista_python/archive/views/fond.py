@@ -1,6 +1,8 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, View
+from django.contrib import messages
 from django.urls import reverse_lazy
+from django.views.decorators.http import require_POST
 from django.db import transaction
 from django.contrib.contenttypes.models import ContentType
 from archimista_python.archive.models import Fond, Event
@@ -13,6 +15,7 @@ from archimista_python.archive.forms import (
 )
 from archimista_python.archive.forms.relations import FondCreatorFormSet, FondCustodianFormSet, FondProjectFormSet
 from archimista_python.archive.forms.rows import rows_valid
+from archimista_python.archive.unit_order import CRITERIA, reorder_units
 
 class FondListView(ListView):
     model = Fond
@@ -35,6 +38,7 @@ class FondDetailView(DetailView):
             object_id=self.object.pk
         ).order_by('order_date')
         context['unit_rows'] = self._unit_rows(self.object)
+        context['order_criteria'] = CRITERIA.items()
         return context
 
     @staticmethod
@@ -62,6 +66,21 @@ class FondDetailView(DetailView):
         # Eventuali unità rimaste fuori (riferimenti circolari) in coda, senza rientro
         rows.extend({'unit': u, 'depth': 0, 'indent': 0} for u in units if u.pk not in seen)
         return rows
+
+
+@require_POST
+def fond_reorder_units(request, pk):
+    """Riordina le unità del complesso secondo uno o più campi. Ruby: PUT /units/reorder_rows"""
+    fond = get_object_or_404(Fond, pk=pk)
+    chosen = dict.fromkeys(zip(request.POST.getlist('criterion'), request.POST.getlist('direction')))
+    criteria = [(name, direction == 'desc') for name, direction in chosen if name in CRITERIA]
+    if criteria:
+        moved = reorder_units(fond.subtree_ids if request.POST.get('include_subtree') else [fond.pk], criteria)
+        messages.success(request, 'Unità riordinate.' if moved else "Le unità erano già in quest'ordine.")
+    else:
+        messages.error(request, 'Scegliere almeno un campo per il riordino.')
+    return redirect('archive:fond_detail', pk=pk)
+
 
 class FondFormView(View):
     """Vista comune per creare/modificare fondi con tutte le estensioni.

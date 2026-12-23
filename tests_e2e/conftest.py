@@ -16,6 +16,7 @@ Utilizzo:
 
 import os
 import sys
+import tempfile
 import time
 import signal
 import subprocess
@@ -41,6 +42,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 TEST_DB_FILE = PROJECT_ROOT / 'test_e2e_db.sqlite3'
+TEST_MEDIA = tempfile.TemporaryDirectory(prefix='archimista-e2e-media-')  # non in media/
 SERVER_PORT = 8888
 BASE_URL = f'http://127.0.0.1:{SERVER_PORT}'
 
@@ -156,11 +158,13 @@ def _write_e2e_settings(db_file):
     content = (
         "# Settings E2E — generato automaticamente da conftest.py\n"
         "# NON modificare manualmente.\n"
+        "from pathlib import Path\n"
         "from archimista_python.settings import *  # noqa: F401,F403\n\n"
         "DATABASES['default'] = {\n"
         "    'ENGINE': 'django.db.backends.sqlite3',\n"
         f"    'NAME': '{db_path}',\n"
         "}\n"
+        f"MEDIA_ROOT = Path({TEST_MEDIA.name!r})\n"
     )
     E2E_SETTINGS_FILE.write_text(content)
 

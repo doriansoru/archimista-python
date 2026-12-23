@@ -551,6 +551,12 @@ class Unit(AncestryMixin, models.Model):
     def __str__(self):
         return str(self.title)
 
+    def save(self, *args, **kwargs):
+        if self._state.adding and not self.position:  # una scheda nuova va in fondo
+            last = Unit.objects.filter(fond_id=self.fond_id, parent_id=self.parent_id).aggregate(models.Max('position'))
+            self.position = (last['position__max'] or 0) + 1
+        super().save(*args, **kwargs)
+
     # =========================================================================
     # Movibilità unità (porting da Ruby unit.rb)
     # Ruby: MAX_LEVEL_OF_NODES = 2 (3 livelli: 0, 1, 2)

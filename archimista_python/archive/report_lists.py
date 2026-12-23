@@ -15,6 +15,7 @@ from django.db.models import prefetch_related_objects
 
 from archimista_python.archive.aef_exporter.xml_common import FondTree, ancestors, coded
 from archimista_python.archive.report_content import CREATOR_TYPES, creators_of, display_name, show
+from archimista_python.archive.unit_order import natural
 
 PREVIEW = 100  # righe nell'anteprima; i file sono sempre completi
 ORDERS = {
@@ -77,12 +78,6 @@ def creators(fond):
     }
 
 
-def natural(text):
-    """Chiave per ordinare le segnature: b. 2 prima di b. 10; quelle vuote in fondo."""
-    parts = re.split(r'([0-9]+)', text.casefold())
-    return not text, [(1, int(p), '') if p.isdigit() else (0, 0, p) for p in parts if p]
-
-
 class UnitList:
     """Unità di un livello, da sole o con quelle dei livelli discendenti."""
 
@@ -107,7 +102,8 @@ class UnitList:
                 self.depth[unit.pk] = depth
                 stack.extend((child, depth + 1) for child in reversed(tree.sub_units[unit.pk]))
         if self.order != 'sequence_number':
-            self.units.sort(key=lambda u: natural(show(getattr(u, self.order))))
+            texts = {u.pk: show(getattr(u, self.order)) for u in self.units}
+            self.units.sort(key=lambda u: (not texts[u.pk], natural(texts[u.pk])))  # senza segnatura in fondo
 
     def shown(self, preview):
         units = self.units[:PREVIEW] if preview else self.units

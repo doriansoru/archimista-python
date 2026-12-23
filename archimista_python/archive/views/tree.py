@@ -41,7 +41,7 @@ def tree_children(request, node_id):
                     'data': {'is_root': f.parent is None}
                 })
             # Unità radice collegate a questo fondo/serie
-            for u in Unit.objects.filter(fond=fond, parent__isnull=True).order_by('position'):
+            for u in Unit.objects.filter(fond=fond, parent__isnull=True).order_by('position', 'sequence_number', 'pk'):
                 data.append({
                     'id': f'unit_{u.id}',
                     'text': u.title or 'Senza titolo',
@@ -51,7 +51,7 @@ def tree_children(request, node_id):
 
         elif prefix == 'unit':
             unit = get_object_or_404(Unit, pk=pk)
-            for u in unit.children.all().order_by('position'):
+            for u in unit.children.all().order_by('position', 'sequence_number', 'pk'):
                 data.append({
                     'id': f'unit_{u.id}',
                     'text': u.title or 'Senza titolo',

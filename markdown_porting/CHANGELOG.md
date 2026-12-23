@@ -8,6 +8,13 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## Non ancora rilasciato
 
+### Riordino delle unità (2026-12-23)
+- Pagina del complesso, pulsante "Riordina": per segnatura provvisoria (numero o testo), segnatura definitiva, titolo, data iniziale o finale, ordine di inserimento; fino a tre campi, crescente o decrescente, anche per i livelli inferiori. Le unità senza valore vanno in fondo. A differenza di Ruby, "b. 2" viene prima di "b. 10".
+- L'elenco delle unità mostra la segnatura provvisoria.
+- Un'unità nuova va in fondo al suo complesso.
+- Report ed export seguono l'ordine che si vede nella pagina: prima usavano il numero di sequenza lasciato dall'import, anche dopo uno spostamento nell'albero.
+- I test non lasciano più file in `media/`.
+
 ### Documenti e albero (2026-12-23)
 - Albero: un livello trascinato fra due fratelli resta dove lo si lascia (prima l'ordine poteva tornare diverso). Il server rifiuta di mettere un livello sotto se stesso.
 - `generate_reference_aef.py` cancellava tutte le schede di `db.sqlite3`: ora usa un database temporaneo.
