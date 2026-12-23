@@ -31,6 +31,9 @@
             display: none !important;
         }
         .textile > :last-child { margin-bottom: 0; }
+        /* Annulla e Salva restano visibili in fondo alla finestra nelle maschere lunghe */
+        .form-actions { position: sticky; bottom: 0; z-index: 10; padding: .75rem 0; background: #fff; border-top: 1px solid #dee2e6; }
+        html:has(.form-actions) { scroll-padding-bottom: 5rem; }
     </style>
     {% block extra_media %}{% endblock %}
 </head>

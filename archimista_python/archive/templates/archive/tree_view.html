@@ -14,6 +14,13 @@
         <div class="card shadow-sm border-0 mb-3">
             <div class="card-body py-2">
                 <div class="d-flex align-items-center gap-2">
+                    <a id="tree-open-node" class="btn btn-sm btn-outline-primary disabled" title="Apri la scheda (doppio clic)">
+                        <i class="bi bi-box-arrow-up-right"></i> Apri
+                    </a>
+                    <button type="button" id="tree-rename-node" class="requires-edit btn btn-sm btn-outline-secondary" title="Rinomina il livello (F2)" disabled>
+                        <i class="bi bi-pencil"></i> Rinomina
+                    </button>
+                    <div class="vr mx-1"></div>
                     <span id="tree-create-node" class="requires-edit btn btn-sm btn-outline-success" title="Aggiungi livello">
                         <i class="bi bi-plus-lg"></i> Aggiungi livello
                     </span>
@@ -30,7 +37,7 @@
                         <i class="bi bi-trash"></i> Cestino
                     </span>
                     {% endif %}
-                    <div class="ms-auto text-muted small" id="tree-status">Seleziona un livello, oppure aggiungine uno nuovo</div>
+                    <div class="ms-auto text-muted small" id="tree-status">Doppio clic per aprire una scheda</div>
                 </div>
             </div>
         </div>
@@ -87,6 +94,7 @@ $(function () {
             },
             'check_callback': function (operation, node, node_parent, node_position, more) {
                 if (!canEdit) return false;
+                if (operation === 'edit') return node.type === 'fond';
                 if (operation === 'move_node') {
                     // Non permettere di spostare un nodo dentro un'unità
                     // (in Ruby solo i fondi possono essere genitori)
@@ -129,6 +137,8 @@ $(function () {
         var isRoot = data.node.data && data.node.data.is_root;
         var type = data.node.type;
 
+        $('#tree-open-node').removeClass('disabled').attr('href', data.node.a_attr.href);
+        $('#tree-rename-node').prop('disabled', type !== 'fond');
         $('#tree-status').text('Selezionato: ' + data.node.text + (isRoot ? ' (root)' : ''));
 
         // Il pulsante rimuovi funziona SOLO per i fondi (come Ruby)
@@ -142,14 +152,19 @@ $(function () {
         }
     });
 
-    // Doppio click per rinominare (solo fondi, non unità)
-    $tree.on("dblclick.jstree", function (e) {
-        var instance = $tree.jstree(true);
-        var node = instance.get_node(e.target);
-        if (canEdit && node && node.id !== '#' && node.type === 'fond') {
-            instance.edit(node);
-        }
+    // Doppio clic: apre la scheda
+    $tree.on('dblclick', '.jstree-anchor', function (e) {
+        e.preventDefault();
+        window.location.href = this.href;
     });
+
+    // Rinomina (solo i fondi, non le unità): pulsante, oppure F2 che jsTree gestisce da sé
+    function renameSelected() {
+        if (canEdit && selectedNode && selectedNode.type === 'fond') {
+            $tree.jstree(true).edit(selectedNode);
+        }
+    }
+    $('#tree-rename-node').on('click', renameSelected);
 
     // Quando un fondo viene rinominato
     $tree.on("rename_node.jstree", function (e, data) {
@@ -274,6 +289,9 @@ $(function () {
             success: function (response) {
                 if (response.status === 'success') {
                     instance.delete_node(node);
+                    selectedNode = null;
+                    $('#tree-open-node').addClass('disabled').removeAttr('href');
+                    $('#tree-rename-node').prop('disabled', true);
                     $('#tree-status').text('Livello spostato nel cestino');
                     // Mostra il link al cestino se non era visibile
                     $('#tree-trash-link').removeClass('disabled').prop('disabled', false);
@@ -315,43 +333,6 @@ $(function () {
                 $tree.jstree('refresh');
             }
         });
-    });
-
-    // Gestione clic sui nodi per navigare al dettaglio
-    $tree.on("select_node.jstree", function (e, data) {
-        var id_raw = data.node.id;
-        var parts = id_raw.split('_');
-        var type = parts[0];
-        var pk = parts[1];
-
-        // Salva il link per eventuale navigazione con doppio click + ctrl
-        data.node.a_attr = data.node.a_attr || {};
-        if (type === 'fond') {
-            data.node.a_attr.href = "{% url 'archive:fond_detail' 0 %}".replace('0', pk);
-        } else if (type === 'unit') {
-            data.node.a_attr.href = "{% url 'archive:unit_detail' 0 %}".replace('0', pk);
-        }
-    });
-
-    // Click sul testo del nodo (non sull'icona) per navigare
-    $tree.on("changed.jstree", function (e, data) {
-        // Il doppio click gestisce la navigazione
-    });
-
-    // Click singolo sul link per navigare
-    $tree.on("click", ".jstree-anchor", function (e) {
-        if (e.target.tagName === 'A' && e.target.href) {
-            // Navigazione normale
-        }
-    });
-
-    // Doppio click su nodo fond/unit per navigare al dettaglio
-    $tree.on("dblclick", ".jstree-anchor", function (e) {
-        e.preventDefault();
-        var href = $(this).attr('href');
-        if (href) {
-            window.location.href = href;
-        }
     });
 });
 </script>

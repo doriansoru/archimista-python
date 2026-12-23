@@ -11,7 +11,7 @@ Verifica:
   7. Selezione nodo → status aggiornato
   8. Espandi/collassa nodi
   9. Crea fond root
-  10. Double-click naviga al dettaglio
+  10. Doppio clic e "Apri" aprono la scheda; rinomina con pulsante e F2
 """
 
 
@@ -200,25 +200,43 @@ class TestTreeOperations:
 
         assert 'ok' in result or 'success' in result, f'Creazione root fallita: {result}'
 
-    def test_double_click_navigates_to_detail(self, logged_in_page, base_url, fond_pk):
-        """Navigazione dal tree alla pagina detail del fond."""
-        _go_to_tree(logged_in_page, base_url)
-        logged_in_page.wait_for_timeout(1000)
-        _wait_for_tree(logged_in_page)
+    def test_double_click_opens_record(self, logged_in_page, base_url, fond_pk, unit_pk):
+        """Doppio clic e pulsante "Apri": la scheda del complesso e quella dell'unità."""
+        page = logged_in_page
+        for node, url in ((f'fond_{fond_pk}', f'/fonds/{fond_pk}/'), (f'unit_{unit_pk}', f'/units/{unit_pk}/')):
+            for action in ('doppio clic', 'pulsante'):
+                _go_to_tree(page, base_url)
+                page.wait_for_selector(f'#fond_{fond_pk}_anchor')
+                page.evaluate(f"$('#archive-tree').jstree('open_node', 'fond_{fond_pk}')")
+                anchor = page.locator(f'#{node}_anchor')
+                if action == 'pulsante':
+                    anchor.click()
+                    page.click('#tree-open-node')
+                else:
+                    anchor.dblclick()
+                page.wait_for_url(f'{base_url}{url}')
 
-        nodes = _get_tree_nodes(logged_in_page)
-        first_fond = next((n for n in nodes if n.get('type') == 'fond'), None)
-        assert first_fond is not None
+    def test_rename_with_button_and_f2(self, logged_in_page, base_url, fond_pk, unit_pk):
+        """Si rinomina un complesso con il pulsante o con F2; un'unità no."""
+        page = logged_in_page
+        _go_to_tree(page, base_url)
+        page.wait_for_selector(f'#fond_{fond_pk}_anchor')
+        page.evaluate(f"$('#archive-tree').jstree('open_node', 'fond_{fond_pk}')")
+        old_name = page.locator(f'#fond_{fond_pk}_anchor').inner_text().strip()
+        for start, name in ((lambda: page.click('#tree-rename-node'), 'Con il pulsante'),
+                            (lambda: page.keyboard.press('F2'), old_name)):
+            page.click(f'#fond_{fond_pk}_anchor')
+            start()
+            page.fill('.jstree-rename-input', name)
+            with page.expect_response('**/rename/'):
+                page.keyboard.press('Enter')
+            saved = page.request.get(f'{base_url}/api/tree/').json()
+            assert name in [n['text'] for n in saved if n['id'] == f'fond_{fond_pk}']
 
-        fond_id = first_fond['id'].replace('fond_', '')
-
-        # Naviga direttamente alla pagina detail
-        logged_in_page.goto(f'{base_url}/fonds/{fond_id}/', wait_until='networkidle')
-        logged_in_page.wait_for_timeout(500)
-
-        # Verifica che siamo sulla pagina detail (contiene il nome del fond)
-        body_text = logged_in_page.locator('body').inner_text()
-        assert first_fond['text'] in body_text, f'Nome fond non trovato nella pagina detail: {logged_in_page.url}'
+        page.click(f'#unit_{unit_pk}_anchor')
+        assert page.is_disabled('#tree-rename-node')
+        page.keyboard.press('F2')
+        assert page.locator('.jstree-rename-input').count() == 0
 
     def test_trash_view_loads(self, logged_in_page, base_url, fond_pk):
         """La vista cestino si carica."""

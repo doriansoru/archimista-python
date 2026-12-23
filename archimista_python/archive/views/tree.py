@@ -1,6 +1,7 @@
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from django.http import JsonResponse
+from django.urls import reverse
 from django.shortcuts import render
 from django.db import transaction
 from django.views.decorators.http import require_http_methods
@@ -8,19 +9,31 @@ from archimista_python.archive.views.errors import json_error
 from archimista_python.archive.models import Fond, Unit
 
 
+def _fond_node(fond, children=True):
+    return {
+        'id': f'fond_{fond.id}',
+        'text': fond.name or 'Senza nome',
+        'children': children,
+        'type': 'fond',
+        'data': {'is_root': fond.parent_id is None},
+        'a_attr': {'href': reverse('archive:fond_detail', args=[fond.pk])},
+    }
+
+
+def _unit_node(unit):
+    return {
+        'id': f'unit_{unit.id}',
+        'text': unit.title or 'Senza titolo',
+        'children': unit.children.exists(),
+        'type': 'unit',
+        'a_attr': {'href': reverse('archive:unit_detail', args=[unit.pk])},
+    }
+
+
 def tree_data(request):
     """Restituisce i nodi radice: i Fondi che non hanno un genitore."""
     fonds = Fond.objects.filter(parent__isnull=True, trashed=False).order_by('position')
-    data = [
-        {
-            'id': f'fond_{f.id}',
-            'text': f.name or 'Senza nome',
-            'children': True,
-            'type': 'fond',
-            'data': {'is_root': True}
-        } for f in fonds
-    ]
-    return JsonResponse(data, safe=False)
+    return JsonResponse([_fond_node(f) for f in fonds], safe=False)
 
 
 def tree_children(request, node_id):
@@ -33,31 +46,15 @@ def tree_children(request, node_id):
             fond = get_object_or_404(Fond, pk=pk)
             # Sottofondi/Serie (non trashed)
             for f in fond.children.filter(trashed=False).order_by('position'):
-                data.append({
-                    'id': f'fond_{f.id}',
-                    'text': f.name or 'Senza nome',
-                    'children': True,
-                    'type': 'fond',
-                    'data': {'is_root': f.parent is None}
-                })
+                data.append(_fond_node(f))
             # Unità radice collegate a questo fondo/serie
             for u in Unit.objects.filter(fond=fond, parent__isnull=True).order_by('position', 'sequence_number', 'pk'):
-                data.append({
-                    'id': f'unit_{u.id}',
-                    'text': u.title or 'Senza titolo',
-                    'children': u.children.exists(),
-                    'type': 'unit'
-                })
+                data.append(_unit_node(u))
 
         elif prefix == 'unit':
             unit = get_object_or_404(Unit, pk=pk)
             for u in unit.children.all().order_by('position', 'sequence_number', 'pk'):
-                data.append({
-                    'id': f'unit_{u.id}',
-                    'text': u.title or 'Senza titolo',
-                    'children': u.children.exists(),
-                    'type': 'unit'
-                })
+                data.append(_unit_node(u))
 
         return JsonResponse(data, safe=False)
     except Exception as e:
@@ -139,13 +136,7 @@ def tree_create_node(request):
                 'status': 'success',
                 'id': fond.id,
                 'value': fond.name,
-                'node': {
-                    'id': f'fond_{fond.id}',
-                    'text': fond.name,
-                    'children': False,
-                    'type': 'fond',
-                    'data': {'is_root': fond.parent is None}
-                }
+                'node': _fond_node(fond, children=False)
             })
     except Exception as e:
         return json_error(e)

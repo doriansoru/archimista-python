@@ -130,7 +130,7 @@ METS; per i backup usare l'AEF), refactoring modulare dell'AEF exporter e **inst
 
 ### Navigazione
 
-- **Albero archivistico interattivo** (jsTree): espandi/collassa, rinomina, drag & drop, cestino, ripristino
+- **Albero archivistico interattivo** (jsTree): espandi/collassa, apri la scheda (doppio clic), rinomina (pulsante o F2), drag & drop, cestino, ripristino
 - **Classificazione di massa**: seleziona più unità e spostale sotto un fondo o una classificazione
 
 ### Import/Export
@@ -155,6 +155,7 @@ METS; per i backup usare l'AEF), refactoring modulare dell'AEF exporter e **inst
 Funzioni che non ci sono né in Archimista 3.1.1 né nella 4.0 di Lucca. Quelle riprese dalla 4.0 sono nei [Crediti](#archimista-40-provincia-di-lucca).
 
 - **Tabella delle unità**: "Aumenta di 1" o "Diminuisci di 1" la segnatura provvisoria, da un numero all'altro, per far posto a un'unità; "Salva e passa alla successiva" per datare molte unità di seguito
+- **Precedente e successiva** nella scheda dell'unità, nell'ordine del complesso
 - **Riordino ed elenchi**: le segnature seguono i numeri ("b. 2" prima di "b. 10") e quelle vuote vanno in fondo
 - **Titolario di classificazione**, con le unità assegnate a ogni voce
 - **Import**: elenco dei dati del file XML che non hanno un campo; avviso sui possibili doppioni; prima di annullare un import si vede che cosa si perderebbe in più

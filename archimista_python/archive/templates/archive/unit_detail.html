@@ -21,6 +21,14 @@
             </ol>
         </nav>
 
+        {% if unit_total > 1 %}
+        <nav class="d-flex align-items-center gap-2 mb-2" aria-label="Unità del complesso">
+            <a {% if previous_unit %}href="{% url 'archive:unit_detail' previous_unit.pk %}" title="{{ previous_unit.title|default:'Senza titolo' }}"{% else %}aria-disabled="true"{% endif %} class="btn btn-sm btn-outline-secondary{% if not previous_unit %} disabled{% endif %}" id="previous-unit"><i class="bi bi-chevron-left"></i> Precedente</a>
+            <span class="small text-muted">{{ unit_number }} di {{ unit_total }}</span>
+            <a {% if next_unit %}href="{% url 'archive:unit_detail' next_unit.pk %}" title="{{ next_unit.title|default:'Senza titolo' }}"{% else %}aria-disabled="true"{% endif %} class="btn btn-sm btn-outline-secondary{% if not next_unit %} disabled{% endif %}" id="next-unit">Successiva <i class="bi bi-chevron-right"></i></a>
+        </nav>
+        {% endif %}
+
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h1 class="display-6">{{ unit.title|default:"Senza titolo" }}</h1>
             <div>

@@ -6,6 +6,17 @@ Le fasi iniziali (v0.1 - v0.19) sono nella cronologia di git.
 
 ---
 
+## Non ancora rilasciato
+
+### Interfaccia (2026-12-23)
+- Albero: il doppio clic apre la scheda del complesso o dell'unità, e c'è il pulsante "Apri". Prima da lì non si apriva nulla. Per rinominare un livello: pulsante "Rinomina" o F2 (in Ruby era il doppio clic).
+- Albero: F2 su un'unità apriva un campo che non salvava; ora non fa nulla.
+- Maschere lunghe: "Annulla" e "Salva" restano sempre visibili in fondo alla finestra.
+- Scheda dell'unità: "Precedente" e "Successiva", nell'ordine dell'elenco del complesso, con la posizione ("3 di 60").
+- Elenco delle unità: i comandi stanno su una riga, con le stesse icone della pagina del complesso; si vede più del doppio delle unità.
+
+---
+
 ## Rilascio v0.58.0 - Tabella e riordino delle unità, maschere come in Ruby (2026-12-23)
 
 **Dopo l'aggiornamento** eseguire `python manage.py migrate` (l'eseguibile Windows lo fa da solo).

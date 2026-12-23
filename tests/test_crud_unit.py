@@ -200,3 +200,26 @@ def run():
         assert [(u['title'], u['sequence_number']) for k, u in found if k == 'unit'] == [('uno', 1), ('due', 2), ('due bis', 3), ('tre', 4)]
 
     test("Unit: l'AEF segue l'ordine delle unità", _aef_follows_order)
+
+    def _previous_next():
+        """Precedente e successiva seguono l'ordine dell'elenco del complesso, sottounità comprese."""
+        import re
+        from archimista_python.archive.models import Fond, Unit
+        fond = Fond.objects.create(name='In fila')
+        last = Unit.objects.create(title='ultima', fond=fond, position=3)
+        first = Unit.objects.create(title='prima', fond=fond, position=1)
+        child = Unit.objects.create(title='figlia', fond=fond, parent=first, position=1)
+
+        def around(unit):
+            page = client.get(reverse('archive:unit_detail', args=[unit.pk])).content.decode()
+            links = re.findall(r'<a ([^>]*) id="(?:previous|next)-unit"', page)
+            return [int(m[1]) if (m := re.search(r'/units/(\d+)/', link)) else None for link in links]
+        assert around(first) == [None, child.pk]
+        assert around(child) == [first.pk, last.pk]
+        assert around(last) == [child.pk, None]
+        # da sola nel complesso, o senza complesso: niente pulsanti
+        alone = Unit.objects.create(title='sola', fond=Fond.objects.create(name='Una sola'))
+        orphan = Unit.objects.create(title='orfana')
+        assert around(alone) == around(orphan) == []
+
+    test("Unit: precedente e successiva", _previous_next)

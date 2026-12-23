@@ -9,6 +9,7 @@ from archimista_python.archive.forms import events_valid
 from archimista_python.archive.forms.rows import rows_valid
 from archimista_python.archive.models import Unit, Event
 from archimista_python.archive.forms import UnitForm
+from archimista_python.archive.views.fond import unit_rows
 from archimista_python.archive.views.unit_formsets import (
     UnitExtensionsHandler,
     EventHandler,
@@ -200,6 +201,15 @@ class UnitDetailView(DetailView):
             object_id=self.object.pk
         ).order_by('order_date')
         context.update(SpecialCardsHandler.describe(self.object))
+        if self.object.fond_id:
+            # stesso ordine dell'elenco nella pagina del complesso
+            units = [row['unit'] for row in unit_rows(self.object.fond)]
+            i = units.index(self.object)
+            context.update(
+                previous_unit=units[i - 1] if i else None,
+                next_unit=units[i + 1] if i + 1 < len(units) else None,
+                unit_number=i + 1, unit_total=len(units),
+            )
         return context
 
 class UnitDeleteView(DeleteView):

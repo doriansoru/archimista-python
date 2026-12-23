@@ -92,9 +92,11 @@
                 {% endif %}
             </td>
             <td class="text-end">
-                <a href="{% url 'archive:unit_detail' unit.pk %}" class="btn btn-sm btn-outline-secondary">Dettagli</a>
-                <a href="{% url 'archive:unit_update' unit.pk %}" class="btn btn-sm btn-outline-primary">Modifica</a>
-                <a href="{% url 'archive:unit_delete' unit.pk %}" class="btn btn-sm btn-outline-danger">Elimina</a>
+                <div class="btn-group btn-group-sm">
+                    <a href="{% url 'archive:unit_detail' unit.pk %}" class="btn btn-outline-secondary" title="Dettaglio" aria-label="Dettaglio"><i class="fas fa-eye"></i></a>
+                    <a href="{% url 'archive:unit_update' unit.pk %}" class="btn btn-outline-primary" title="Modifica" aria-label="Modifica"><i class="fas fa-edit"></i></a>
+                    <a href="{% url 'archive:unit_delete' unit.pk %}" class="btn btn-outline-danger" title="Elimina" aria-label="Elimina"><i class="fas fa-trash"></i></a>
+                </div>
             </td>
         </tr>
         {% endfor %}

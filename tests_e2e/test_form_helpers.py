@@ -95,3 +95,13 @@ def test_calculate_buttons(logged_in_page, base_url, unit_pk):
     page.fill('[name="fe_identifications-0-file_year"]', '1950')
     page.click('[data-calculate="building"]')
     assert page.input_value('[name="fe_contexts-0-classification"]') == 'X-10.1950'
+
+
+def test_save_always_visible(logged_in_page, base_url, fond_pk, unit_pk):
+    """Nelle maschere lunghe "Salva" si vede senza scorrere."""
+    page = logged_in_page
+    for url in (f'/units/{unit_pk}/edit/', f'/fonds/{fond_pk}/edit/', '/creators/new/', '/custodians/new/',
+                '/projects/new/', '/sources/new/', '/anagraphics/new/', '/document-forms/new/', '/institutions/new/'):
+        _open(page, base_url + url)
+        box = page.locator('.form-actions button[type="submit"]').bounding_box()
+        assert box['y'] + box['height'] <= page.viewport_size['height'], (url, box)

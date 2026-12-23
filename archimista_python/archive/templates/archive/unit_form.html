@@ -78,7 +78,7 @@
             </div>
 
             <!-- Pulsanti -->
-            <div class="d-flex justify-content-between mt-4">
+            <div class="form-actions d-flex justify-content-between mt-4">
                 {% if form.instance.fond %}
                 <a href="{% url 'archive:fond_detail' form.instance.fond.pk %}" class="btn btn-secondary">Annulla</a>
                 {% else %}
