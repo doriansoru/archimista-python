@@ -8,6 +8,12 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## In sviluppo (dopo v0.56.0)
 
+### Import: registro, possibili doppioni e annullamento (2026-12-23)
+- Ogni import riuscito resta in elenco nella pagina Import, con le schede che ha creato.
+- **Annulla import** cancella tutto quello che ha creato, file degli oggetti digitali compresi. Prima mostra che cosa si perderebbe in più: schede aggiunte sotto quelle importate, schede e righe modificate dopo.
+- **Possibili doppioni**: a fine import, le schede con lo stesso nome di altre già presenti. Non si uniscono da sole.
+- Codice in `import_log.py`, valido per qualsiasi formato; migrazione 0032. Gli import precedenti non sono in elenco.
+
 ### Tolto l'export rapido PDF/DOCX (2026-12-23)
 - `export_utils.py`, `views/export.py` e gli indirizzi `/fonds/<id>/export/pdf|rtf/`: nessuna pagina li collegava e l'inventario PDF/RTF li comprende. Via anche le dipendenze reportlab e python-docx.
 

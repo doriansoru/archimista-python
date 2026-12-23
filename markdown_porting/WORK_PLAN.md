@@ -24,7 +24,11 @@ Confronto con https://github.com/francesco74/archimista (copia in `../v4/archimi
    - ✅ Suggerimenti di Ruby nei campi delle schede speciali e ICCD (2026-12-23, `static/units/suggestions.js`, elenchi da `db/seeds`).
    - ✅ `test_server.py`: ogni modulo parte dallo stesso database e con l'utente collegato (2026-12-23); prima alcuni test fallivano solo se lanciati tutti insieme.
 3. ✅ **Formattazione Textile** (2026-12-23, vedi CHANGELOG): schede, report, elenchi ed editor visuale.
-4. ⬜ **Import ICAR/EAD** (`app/models/import.rb`): dopo i punti 2 e 3, così si può provare andata e ritorno.
+4. 🔶 **Import ICAR/EAD** (`app/models/import.rb`). Decisioni del 2026-12-23:
+   - ✅ registro degli import con annullamento, per tutti i formati (`import_log.py`);
+   - ⬜ ICAR-IMPORT, l'inverso di `aef_exporter/icar_export.py`: esportare l'archivio completo, reimportarlo, confrontare ogni campo;
+   - ⬜ EAD3, EAC-CPF e SCONS2 singoli; EAD3 anche di altri programmi (titoli senza `localtype`, `unitdate` con `normal`, `unitid` con tipi propri, `odd` con elenchi, `dao` senza file);
+   - sempre schede nuove, tranne le voci d'indice; i dati senza un campo si elencano a fine import (`Import.unmapped`).
 
 ## ✅ Fase 10: Installer Windows Standalone (.exe) (COMPLETATA v0.55.0)
 

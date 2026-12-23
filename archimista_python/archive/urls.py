@@ -63,6 +63,8 @@ urlpatterns = [
     # Export/Import
     path('fonds/<int:pk>/export/aef/', views.ExportFondAEFView.as_view(), name='fond_export_aef'),
     path('import/aef/', views.ImportAEFView.as_view(), name='import_aef'),
+    path('import/<int:pk>/', views.ImportDetailView.as_view(), name='import_detail'),
+    path('import/<int:pk>/undo/', views.ImportUndoView.as_view(), name='import_undo'),
 
     # Export AEF batch
     path('export/aef/', views.ExportAEFView.as_view(), name='export_aef'),

@@ -33,7 +33,7 @@ from archimista_python.archive.views.tree import (
 from archimista_python.archive.views.search import GlobalSearchView
 
 
-from archimista_python.archive.views.import_view import ImportAEFView
+from archimista_python.archive.views.import_view import ImportAEFView, ImportDetailView, ImportUndoView
 
 from archimista_python.archive.views.projects import (
     ProjectListView, ProjectDetailView, ProjectCreateView,

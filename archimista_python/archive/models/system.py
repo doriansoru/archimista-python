@@ -437,12 +437,17 @@ class Export(models.Model):
 
 
 class Import(models.Model):
-    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
-    object_id = models.PositiveIntegerField()
+    """Un import riuscito, con le schede che ha creato: serve per rivederlo e annullarlo (import_log.py)."""
+    content_type = models.ForeignKey(ContentType, on_delete=models.SET_NULL, null=True, blank=True)
+    object_id = models.PositiveIntegerField(null=True, blank=True)
     importable = GenericForeignKey('content_type', 'object_id')
 
     file_name = models.CharField(max_length=255)
-    file_path = models.CharField(max_length=500)
+    file_path = models.CharField(max_length=500, blank=True, default='')
+    kind = models.CharField(max_length=20, default='AEF')
+    records = models.JSONField(default=dict, blank=True, help_text='{modello: [id delle schede create]}')
+    unmapped = models.JSONField(default=list, blank=True, help_text='Dati del file senza un campo corrispondente')
+    finished_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=20, default='pending')
     deletable = models.BooleanField(default=True)
     created_by = models.IntegerField(default=1)

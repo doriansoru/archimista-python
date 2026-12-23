@@ -30,15 +30,6 @@
                 </div>
                 {% endif %}
 
-                {% if success %}
-                <div class="alert alert-success shadow-sm">
-                    <strong>Successo:</strong> {{ success }}
-                    <div class="mt-2">
-                        <a href="{% url 'archive:fond_list' %}" class="btn btn-sm btn-success">Vai alla lista dei fondi</a>
-                    </div>
-                </div>
-                {% endif %}
-
                 <form method="post" enctype="multipart/form-data" class="mt-4">
                     {% csrf_token %}
                     <div class="mb-4">
@@ -62,13 +53,33 @@
             </div>
         </div>
 
+        {% if imports %}
+        <div class="mt-4 card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-bold">Import eseguiti</h6>
+                <ul class="list-group list-group-flush">
+                    {% for log, counts in imports %}
+                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                        <div>
+                            <a href="{% url 'archive:import_detail' log.pk %}">{{ log.file_name }}</a>
+                            <small class="text-muted">{{ log.kind }}, {{ log.finished_at|date:"d/m/Y H:i" }}</small><br>
+                            <small>{% for label, number in counts %}{{ label }}: {{ number }}{% if not forloop.last %} · {% endif %}{% endfor %}</small>
+                        </div>
+                        <a href="{% url 'archive:import_undo' log.pk %}" class="btn btn-sm btn-outline-danger">Annulla import</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
         <div class="mt-4 card border-0 bg-light shadow-sm">
             <div class="card-body">
                 <h6 class="fw-bold">Istruzioni</h6>
                 <ul class="small text-muted mb-0">
                     <li>Assicurati che il file caricato sia un formato AEF valido.</li>
                     <li>Gli oggetti digitali verranno salvati nella cartella <code>media/digital_objects/</code>.</li>
-                    <li>Soggetto Produttori e Voci di Indice verranno creati o collegati se già esistenti.</li>
+                    <li>Le schede importate sono sempre nuove: a fine import trovi l'elenco dei possibili doppioni.</li>
                 </ul>
             </div>
         </div>

@@ -1,0 +1,60 @@
+{% extends 'archive/base.html' %}
+
+{% block title %}Import di {{ log.file_name }} - Archimista{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'archive:import_aef' %}">Import</a></li>
+        <li class="breadcrumb-item active">{{ log.file_name }}</li>
+    </ol>
+</nav>
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h4>{{ log.file_name }}</h4>
+        <p class="text-muted">{{ log.kind }}, importato il {{ log.finished_at|date:"d/m/Y" }} alle {{ log.finished_at|date:"H:i" }}</p>
+        <ul>
+            {% for label, number in counts %}<li>{{ label }}: <strong>{{ number }}</strong></li>{% empty %}<li>Nessuna scheda creata.</li>{% endfor %}
+        </ul>
+        {% if root %}<a href="{% url 'archive:fond_detail' root.pk %}" class="btn btn-sm btn-primary">Vai a {{ root.name }}</a>{% endif %}
+        <a href="{% url 'archive:import_undo' log.pk %}" class="btn btn-sm btn-outline-danger">Annulla import</a>
+    </div>
+</div>
+
+{% if duplicates %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><h5 class="mb-0">Possibili doppioni ({{ duplicates|length }})</h5></div>
+    <div class="card-body">
+        <p>Queste schede hanno lo stesso nome di altre che c'erano già. Non sono state unite.</p>
+        <table class="table table-sm">
+            <tbody>
+                {% for label, name, url_name, new, old in duplicates %}
+                <tr>
+                    <td>{{ label }}</td><td>{{ name }}</td>
+                    <td><a href="{% url url_name new %}">importata</a></td>
+                    <td><a href="{% url url_name old %}">già presente</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if log.unmapped %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><h5 class="mb-0">Dati non importati</h5></div>
+    <div class="card-body">
+        <p>Il file contiene questi dati, che in Archimista non hanno un campo corrispondente.</p>
+        {% for group in log.unmapped %}
+        <details class="mb-2">
+            <summary>{{ group.label }} ({{ group.rows|length }})</summary>
+            <table class="table table-sm">
+                <tbody>{% for record, value in group.rows %}<tr><td class="w-50">{{ record }}</td><td>{{ value }}</td></tr>{% endfor %}</tbody>
+            </table>
+        </details>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

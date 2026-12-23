@@ -1,0 +1,40 @@
+{% extends 'archive/base.html' %}
+
+{% block title %}Annulla import di {{ log.file_name }} - Archimista{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'archive:import_aef' %}">Import</a></li>
+        <li class="breadcrumb-item active">{{ log.file_name }}</li>
+    </ol>
+</nav>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h4>Annullare l'import di {{ log.file_name }}?</h4>
+        <p>Si cancellano definitivamente, senza passare dal cestino, le schede che ha creato:</p>
+        <ul>{% for label, number in counts %}<li>{{ label }}: {{ number }}</li>{% endfor %}</ul>
+
+        {% if changed %}
+        <div class="alert alert-warning">
+            <strong>Attenzione:</strong> dopo l'import hai lavorato su queste schede. Annullando perdi anche:
+            {% if foreign %}
+            <p class="mb-1 mt-2">Schede non importate, che stanno sotto un complesso o un'unità importata ({{ foreign|length }}):</p>
+            <ul>{% for label, name, kind, pk in foreign|slice:":100" %}<li>{{ label }}: {{ name }}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if edited %}
+            <p class="mb-1 mt-2">Le modifiche a schede importate ({{ edited|length }}):</p>
+            <ul>{% for label, name, kind, pk in edited|slice:":100" %}<li>{{ label }}: {{ name }}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if rows %}<p class="mb-0 mt-2">Righe e collegamenti aggiunti o modificati: {{ rows }}</p>{% endif %}
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Annulla import e cancella le schede</button>
+            <a href="{% url 'archive:import_detail' log.pk %}" class="btn btn-secondary">Torna indietro</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

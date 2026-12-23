@@ -45,10 +45,10 @@ def run():
 
     def post(content):
         resp = client.post(reverse('archive:import_aef'),
-                           {'aef_file': SimpleUploadedFile('t.aef', content)})
+                           {'aef_file': SimpleUploadedFile('t.aef', content)}, follow=True)
         assert resp.status_code == 200, resp.status_code
         page = html.unescape(resp.content.decode())
-        success = re.search(r'<strong>Successo:</strong>\s*(.+)', page)
+        success = re.search(r'(Importazione completata.+)', page)
         error = re.search(r'<strong>Errore:</strong>\s*(.+)', page)
         return success and success.group(1), error and error.group(1)
 
