@@ -104,7 +104,7 @@ def run():
         assert 'creator' not in models(export('fond')[2])
         name, files, z = export('fond', 'include_entities', 'include_digital_objects')
         assert name.endswith('.aef"') and {'fond', 'unit', 'creator', 'custodian'} <= models(z)
-        assert any(f.endswith('formati.jpg') for f in files), files
+        assert any(f.endswith(f'{dobj.access_token}/original.jpg') for f in files), files
         for option in ('inc_san', 'inc_ead'):
             name, files, z = export('fond', option)
             assert name.endswith('.zip"') and 'data.json' not in files, (option, name, files)

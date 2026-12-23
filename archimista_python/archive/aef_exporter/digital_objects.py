@@ -29,8 +29,9 @@ def export_digital_objects(data_file, fond_ids, unit_ids, creator_ids, custodian
             continue
         ct = ContentType.objects.get_for_model(model_class)
         for dobj in DigitalObject.objects.filter(content_type_id=ct.id, object_id__in=ids):
-            fields = model_to_dict(dobj, ENTITY_EXCLUDE)
-            fields['legacy_id'] = dobj.object_id
+            fields = model_to_dict(dobj, ENTITY_EXCLUDE + ['content_type', 'object_id', 'attachable', 'asset'])
+            fields['attachable_type'] = model_class.__name__
+            fields['attachable_id'] = fields['legacy_id'] = dobj.object_id
             write_record(data_file, DigitalObject, fields)
 
 
@@ -55,6 +56,13 @@ def add_digital_objects_to_zip(zf, fond_ids, unit_ids, creator_ids, custodian_id
     for dobj in dobjects:
         if dobj.asset and dobj.asset.name:
             asset_path = os.path.join(media_root, dobj.asset.name)
-            if os.path.exists(asset_path):
-                zip_path = f"public/digital_objects/{dobj.access_token}/{dobj.asset_file_name or os.path.basename(dobj.asset.name)}"
-                zf.write(asset_path, zip_path)
+            if not os.path.exists(asset_path):
+                continue
+            # nomi usati da Ruby: <token>/original.<est> e miniature <token>/<formato>.<est>
+            extension = os.path.splitext(dobj.asset_file_name or dobj.asset.name)[1]
+            folder = f'public/digital_objects/{dobj.access_token}'
+            zf.write(asset_path, f'{folder}/original{extension}')
+            for style in ('large', 'medium', 'thumb'):
+                thumbnail = os.path.join(media_root, 'thumbnails', f'{dobj.access_token}_{style}.jpg')
+                if dobj.is_image() and os.path.exists(thumbnail):
+                    zf.write(thumbnail, f'{folder}/{style}{extension}')

@@ -5,10 +5,10 @@ Handles fond subtree collection, fond export with unit trees,
 and unit extension export.
 """
 
-from django.contrib.contenttypes.models import ContentType
+from .attached import export_events
 from .constants import FOND_EXCLUDE, UNIT_EXCLUDE, EXTENSION_EXCLUDE, FOND_TABLES
 from .serializers import model_to_dict, write_record
-from archimista_python.archive.models import Fond, Unit, Event
+from archimista_python.archive.models import Fond, Unit
 
 
 def get_fond_subtree_ids(fond_id):
@@ -82,13 +82,4 @@ def _export_fond_extensions(data_file, fond_ids):
             fields['legacy_id'] = obj.fond_id
             write_record(data_file, model_class, fields)
 
-    # Export fond events
-    fond_ct = ContentType.objects.get_for_model(Fond)
-    event_exclude = EXTENSION_EXCLUDE + [
-        'content_type', 'object_id', 'content_object', 'event_type',
-    ]
-    for event in Event.objects.filter(content_type_id=fond_ct.id, object_id__in=fond_ids):
-        fields = model_to_dict(event, event_exclude)
-        fields['fond_id'] = event.object_id
-        fields['legacy_id'] = event.object_id
-        write_record(data_file, Event, fields, override_name='fond_event')
+    export_events(data_file, Fond, fond_ids)

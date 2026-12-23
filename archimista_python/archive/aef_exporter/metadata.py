@@ -7,6 +7,7 @@ import os
 import hashlib
 import zipfile
 from datetime import datetime
+from .compat import EXTRA_FILE
 from .constants import APP_VERSION
 
 
@@ -30,11 +31,13 @@ def create_metadata(metadata_file_path, data_file_path, attached_entity, mode):
         json.dump(metadata, f, ensure_ascii=False, separators=(',', ':'))
 
 
-def create_zip(zip_file_path, data_file_path, metadata_file_path):
-    """Create the .aef ZIP package with data.json and metadata.json."""
+def create_zip(zip_file_path, data_file_path, metadata_file_path, extra_file_path=None):
+    """Create the .aef ZIP package with data.json, metadata.json and the Python-only records."""
     with zipfile.ZipFile(zip_file_path, 'w', zipfile.ZIP_DEFLATED) as zf:
         zf.write(data_file_path, 'data.json')
         zf.write(metadata_file_path, 'metadata.json')
+        if extra_file_path:
+            zf.write(extra_file_path, EXTRA_FILE)
 
 
 def add_files_to_zip(zf, data_file_path, metadata_file_path, extra_files=None):

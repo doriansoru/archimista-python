@@ -6,6 +6,8 @@ headings, document forms, sources, and editors.
 """
 
 from django.db.models import Q
+from .attached import export_events
+from .compat import ASSOCIATION_TYPES, CORPORATE_TYPES, CUSTODIAN_TYPES, ruby_id
 from .constants import (
     ENTITY_EXCLUDE, EXTENSION_EXCLUDE, RELATION_EXCLUDE,
     CREATOR_TABLES, CUSTODIAN_TABLES, PROJECT_TABLES,
@@ -21,10 +23,26 @@ from archimista_python.archive.models import (
 )
 
 
-def export_major_entities(data_file, fond_ids, entity_ids_callback):
+def entity_fields(entity):
+    """Record di una scheda, con le voci di riferimento scritte per nome (gli id cambiano da un archivio all'altro)."""
+    fields = model_to_dict(entity, ENTITY_EXCLUDE)
+    fields['legacy_id'] = entity.id
+    if isinstance(entity, Custodian):
+        name = entity.custodian_type.custodian_type if entity.custodian_type else None
+        fields['custodian_type'] = name
+        fields['custodian_type_id'] = ruby_id(CUSTODIAN_TYPES, name)
+    elif isinstance(entity, Creator):
+        name = entity.creator_corporate_type.corporate_type if entity.creator_corporate_type else None
+        fields['creator_corporate_type'] = name
+        fields['creator_corporate_type_id'] = ruby_id(CORPORATE_TYPES, name)
+    return fields
+
+
+def export_major_entities(data_file, fond_ids, entity_ids_callback, required=None):
     """
     Export Creator, Custodian, Project entities and their relations to fonds.
 
+    required: {'creator': id, ...} schede da esportare anche se non collegate a complessi.
     entity_ids_callback(dict): called with {'creator': [...], 'custodian': [...], 'project': [...]}
     """
     for entity_name, rel_model, entity_model, tables in [
@@ -32,7 +50,7 @@ def export_major_entities(data_file, fond_ids, entity_ids_callback):
         ('custodian', RelCustodianFond, Custodian, CUSTODIAN_TABLES),
         ('project', RelProjectFond, Project, PROJECT_TABLES),
     ]:
-        container = set()
+        container = {pk for pk in [(required or {}).get(entity_name)] if pk}
         rels = rel_model.objects.filter(fond_id__in=fond_ids)
 
         for rel in rels:
@@ -57,6 +75,7 @@ def export_major_entities(data_file, fond_ids, entity_ids_callback):
                 rel_fields = model_to_dict(rel, RELATION_EXCLUDE)
                 rel_fields['legacy_creator_id'] = rel.creator_id
                 rel_fields['legacy_related_creator_id'] = rel.related_creator_id
+                rel_fields['creator_association_type_id'] = ruby_id(ASSOCIATION_TYPES, rel.association_type) or 1
                 rel_fields.pop('creator_id', None)
                 rel_fields.pop('related_creator_id', None)
                 write_record(data_file, RelCreatorCreator, rel_fields)
@@ -69,9 +88,7 @@ def export_major_entities(data_file, fond_ids, entity_ids_callback):
         if entity_ids:
             # Export entity records
             for entity in entity_model.objects.filter(pk__in=entity_ids):
-                fields = model_to_dict(entity, ENTITY_EXCLUDE)
-                fields['legacy_id'] = entity.id
-                write_record(data_file, entity_model, fields)
+                write_record(data_file, entity_model, entity_fields(entity))
 
             # Export entity extensions
             for model_class, fk_field in tables:
@@ -79,6 +96,8 @@ def export_major_entities(data_file, fond_ids, entity_ids_callback):
                     fields = model_to_dict(obj, EXTENSION_EXCLUDE)
                     fields['legacy_id'] = getattr(obj, fk_field)
                     write_record(data_file, model_class, fields)
+            if entity_name == 'creator':
+                export_events(data_file, Creator, entity_ids)
 
 
 def export_institutions(data_file, creator_ids):
@@ -160,9 +179,9 @@ def export_document_forms(data_file, fond_ids):
                 write_record(data_file, model_class, fields)
 
 
-def export_sources(data_file, creator_ids, custodian_ids, fond_ids, unit_ids):
-    """Export sources linked to creators, custodians, fonds, units."""
-    source_ids = set()
+def export_sources(data_file, creator_ids, custodian_ids, fond_ids, unit_ids, required=None):
+    """Export sources linked to creators, custodians, fonds, units (and the required one). Returns their ids."""
+    source_ids = {required} if required else set()
 
     for rel_model, fk_name in [
         (RelCreatorSource, 'creator_id'),
@@ -196,6 +215,7 @@ def export_sources(data_file, creator_ids, custodian_ids, fond_ids, unit_ids):
             fields = model_to_dict(obj, EXTENSION_EXCLUDE)
             fields['legacy_id'] = obj.source_id
             write_record(data_file, SourceUrl, fields)
+    return list(source_ids)
 
 
 def export_editors(data_file, group_id=None):

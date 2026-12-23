@@ -964,8 +964,14 @@ class Exporter:
         name, others = split_names(rows('creator_names'))
         parallel = [o for o in others if (o.qualifier or '').strip().upper() == 'PA']
         holder = sub(identity, 'nameEntryParallel') if parallel else identity
-        sub(sub(holder, 'nameEntry'), 'part', name,
-            localType='denominazione' if entity == 'person' else None)
+        entry = sub(holder, 'nameEntry')
+        sub(entry, 'part', name, localType='denominazione' if entity == 'person' else None)
+        if entity == 'person':
+            # Archimista 4 rifiuta tutto il file se non trova nome e cognome di una persona
+            main = next((r for r in rows('creator_names') if person_or_name(r) == name), None)
+            for kind, value in (('cognome', main and main.last_name), ('nome', main and main.first_name)):
+                if not blank(value):
+                    sub(entry, 'part', value.strip(), localType=kind)
         for other in parallel:
             sub(sub(holder, 'nameEntry'), 'part', person_or_name(other))
         for other in others:

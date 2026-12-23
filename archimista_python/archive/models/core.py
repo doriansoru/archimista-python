@@ -1,3 +1,5 @@
+import mimetypes
+
 from django.db import models
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
@@ -682,7 +684,8 @@ class DigitalObject(models.Model):
         """Popola i metadati del file e genera access_token se necessario."""
         if self.asset and not self.asset_file_name:
             self.asset_file_name = self.asset.name.split('/')[-1]
-            self.asset_content_type = self.asset.file.content_type if hasattr(self.asset.file, 'content_type') else ''
+            self.asset_content_type = (getattr(self.asset.file, 'content_type', None) or self.asset_content_type
+                                       or mimetypes.guess_type(self.asset_file_name)[0] or '')
             self.asset_file_size = self.asset.size
             self.asset_updated_at = self.updated_at or self.created_at
 

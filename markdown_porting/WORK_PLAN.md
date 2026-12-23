@@ -6,11 +6,13 @@ Confronto con https://github.com/francesco74/archimista (copia in `../v4/archimi
 
 1. ✅ **Ricerca** (2026-12-22): vedi CHANGELOG.
 2. ✅ **Export ICAR-IMPORT e SAN** (2026-12-22): vedi CHANGELOG.
-   - ⬜ **Prove con un archivio completo** (prima del punto 3), su database di prova:
+   - 🔶 **Prove con un archivio completo** (prima del punto 3), su database di prova:
      - ogni campo di ogni scheda compilato, partendo da `Filler` e `full_archive` in `tests/test_xml_export.py`;
-     - AEF andata e ritorno in un database vuoto, confronto campo per campo (è il formato dei backup);
-     - schede e maschere: tutto visibile, salvare senza modifiche non cambia nulla; report PDF e RTF; ricerca;
-     - Archimista 4 in container con Podman (Docker non è installato): immagine dal `Dockerfile` di `../v4/archimista` e MySQL 8.4 vuoto. Non usare `docker/docker-compose.yml`, che avvia le immagini del 2021 con MySQL 5.7. Importare lì AEF e ICAR, confrontare, poi AEF dalla v4 a Python.
+     - ✅ AEF andata e ritorno in un database vuoto, confronto campo per campo (2026-12-23, vedi CHANGELOG);
+     - ⬜ schede e maschere: tutto visibile, salvare senza modifiche non cambia nulla; report PDF e RTF; ricerca;
+     - ✅ (2026-12-23: AEF e ICAR verso la v4, AEF dalla v4) Archimista 4 in container con Podman (Docker non è installato): immagine dal `Dockerfile` di `../v4/archimista` e MySQL 8.4 vuoto. Non usare `docker/docker-compose.yml`, che avvia le immagini del 2021 con MySQL 5.7. Importare lì AEF e ICAR, confrontare, poi AEF dalla v4 a Python.
+   - ⬜ Da decidere: campi che la v4 ha e Python no, persi importando da lì: ICCD (`sgtd utf uto esc pvc ldcn ldcu ldcm`, `autm autk`, `mtc mtx miss`), pagine nei legami con le fonti, `identifier`, `x_issue` e `x_periodical` delle fonti.
+   - ⬜ Da controllare: maschera dei produttori, tipo di legame fra produttori (elenco senza voci, salva l'id invece del nome).
 3. ⬜ **Formattazione Textile**: mostrarla in schede e report, editor visuale (`public/javascripts/textile-editor.js`). Il riconoscimento c'è già (`archive/textile.py`, usato dall'export).
 4. ⬜ **Import ICAR/EAD** (`app/models/import.rb`): dopo i punti 2 e 3, così si può provare andata e ritorno.
 

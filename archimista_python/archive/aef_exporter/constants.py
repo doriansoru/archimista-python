@@ -7,7 +7,7 @@ Separated from the main exporter to keep it focused on orchestration.
 
 from archimista_python.archive.models import (
     Fond, Unit, Creator, Custodian, Heading, DigitalObject,
-    Project, Institution, InstitutionEditor, Source, SourceUrl, Editor, DocumentForm, DocumentFormEditor, Anagraphic,
+    Project, ProjectUrl, ProjectManager, ProjectStakeholder, Institution, InstitutionEditor, Source, SourceUrl, Editor, DocumentForm, DocumentFormEditor, Anagraphic,
     # Fond extensions
     FondName, FondIdentifier, FondLang, FondOwner, FondUrl, FondEditor,
     # Unit extensions
@@ -49,7 +49,7 @@ UNIT_EXCLUDE = [
 ]
 ENTITY_EXCLUDE = [
     'id', 'group_id', 'db_source', 'created_by', 'updated_by', 'created_at',
-    'updated_at', 'creator_type_term', 'custodian_type', 'legal_status_term',
+    'updated_at', 'creator_type_term', 'legal_status_term',
 ]
 EXTENSION_EXCLUDE = ['id', 'db_source', 'created_at', 'updated_at']
 RELATION_EXCLUDE = ['id', 'db_source', 'created_at', 'updated_at']
@@ -73,7 +73,9 @@ CUSTODIAN_TABLES = [
     (CustodianEditor, 'custodian_id'),
 ]
 
-PROJECT_TABLES = []  # No direct extension tables
+PROJECT_TABLES = [
+    (ProjectUrl, 'project_id'), (ProjectManager, 'project_id'), (ProjectStakeholder, 'project_id'),
+]
 INSTITUTION_TABLES = [(InstitutionEditor, 'institution_id')]
 SOURCE_TABLES = [(SourceUrl, 'source_id')]
 DOCUMENT_FORM_TABLES = [(DocumentFormEditor, 'document_form_id')]

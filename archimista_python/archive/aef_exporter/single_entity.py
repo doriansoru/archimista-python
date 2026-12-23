@@ -5,7 +5,6 @@ Handles export of a single fond/custodian/project/creator/source/unit
 without traversing cross-entity relationships.
 """
 
-from django.contrib.contenttypes.models import ContentType
 from .constants import (
     ENTITY_EXCLUDE, UNIT_EXCLUDE, EXTENSION_EXCLUDE, RELATION_EXCLUDE,
     CUSTODIAN_TABLES, PROJECT_TABLES, CREATOR_TABLES,
@@ -13,8 +12,10 @@ from .constants import (
 from .serializers import model_to_dict, write_record
 from .fond_units import export_fonds_and_units
 from .extensions import export_unit_extensions
+from .attached import export_events
+from .relations import entity_fields
 from archimista_python.archive.models import (
-    Fond, Unit, Custodian, Project, Creator, Source, SourceUrl, Event,
+    Fond, Unit, Custodian, Project, Creator, Source, SourceUrl,
     RelCreatorFond, RelCreatorCreator, RelCreatorInstitution, RelCreatorSource,
 )
 
@@ -26,9 +27,8 @@ def export_single_entity(data_file, exporter):
         exporter.unit_ids_collected = unit_ids
     elif exporter.custodian_id:
         custodian = Custodian.objects.get(pk=exporter.custodian_id)
-        fields = model_to_dict(custodian, ENTITY_EXCLUDE)
-        fields['legacy_id'] = custodian.id
-        write_record(data_file, Custodian, fields)
+        exporter.custodian_ids = [custodian.id]
+        write_record(data_file, Custodian, entity_fields(custodian))
         for model_class, fk_field in CUSTODIAN_TABLES:
             for obj in model_class.objects.filter(custodian_id=exporter.custodian_id):
                 fields = model_to_dict(obj, EXTENSION_EXCLUDE)
@@ -39,9 +39,16 @@ def export_single_entity(data_file, exporter):
         fields = model_to_dict(project, ENTITY_EXCLUDE)
         fields['legacy_id'] = project.id
         write_record(data_file, Project, fields)
+        for model_class, _ in PROJECT_TABLES:
+            for obj in model_class.objects.filter(project_id=project.id):
+                fields = model_to_dict(obj, EXTENSION_EXCLUDE)
+                fields['legacy_id'] = obj.project_id
+                write_record(data_file, model_class, fields)
     elif exporter.creator_id:
+        exporter.creator_ids = [exporter.creator_id]
         _export_single_creator(data_file, exporter.creator_id)
     elif exporter.source_id:
+        exporter.source_ids = [exporter.source_id]
         _export_single_source(data_file, exporter.source_id)
     elif exporter.unit_ids:
         for unit in Unit.objects.filter(pk__in=exporter.unit_ids):
@@ -56,9 +63,7 @@ def export_single_entity(data_file, exporter):
 def _export_single_creator(data_file, creator_id):
     """Export a single creator with extensions and relations."""
     creator = Creator.objects.get(pk=creator_id)
-    fields = model_to_dict(creator, ENTITY_EXCLUDE)
-    fields['legacy_id'] = creator.id
-    write_record(data_file, Creator, fields)
+    write_record(data_file, Creator, entity_fields(creator))
 
     for model_class, fk_field in CREATOR_TABLES:
         for obj in model_class.objects.filter(creator_id=creator_id):
@@ -66,16 +71,7 @@ def _export_single_creator(data_file, creator_id):
             ofields['legacy_id'] = obj.creator_id
             write_record(data_file, model_class, ofields)
 
-    # Creator events
-    creator_ct = ContentType.objects.get_for_model(Creator)
-    event_exclude = EXTENSION_EXCLUDE + [
-        'content_type', 'object_id', 'content_object', 'event_type',
-    ]
-    for event in Event.objects.filter(content_type_id=creator_ct.id, object_id=creator_id):
-        efields = model_to_dict(event, event_exclude)
-        efields['creator_id'] = event.object_id
-        efields['legacy_id'] = event.object_id
-        write_record(data_file, Event, efields, override_name='creator_event')
+    export_events(data_file, Creator, [creator_id])
 
     # Relations
     for rel in RelCreatorFond.objects.filter(creator_id=creator_id):

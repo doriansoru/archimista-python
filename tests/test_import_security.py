@@ -86,10 +86,10 @@ def run():
     def _no_leak():
         logging.disable(logging.CRITICAL)
         try:
-            # published nullo: errore interno del database
-            fails(_aef([fond, {"fond": {"legacy_id": 2, "name": "G", "published": None}}]),
+            # published non valido: errore interno
+            fails(_aef([fond, {"fond": {"legacy_id": 2, "name": "G", "published": "forse"}}]),
                   'nessun dato è stato salvato')
-            _, error = post(_aef([{"fond": {"legacy_id": 2, "name": "G", "published": None}}]))
+            _, error = post(_aef([{"fond": {"legacy_id": 2, "name": "G", "published": "forse"}}]))
             assert 'archive_' not in error and 'NOT NULL' not in error and 'constraint' not in error, error
             resp = client.get('/api/tree/pippo/')
             assert resp.status_code == 400 and 'unpack' not in resp.json()['message'], resp.content
@@ -121,7 +121,8 @@ def run():
 
     def _lookup_kept():
         from archimista_python.archive.models import CreatorCorporateType, Creator
-        ct = CreatorCorporateType.objects.first() or CreatorCorporateType.objects.create()
+        # fuori dall'elenco di Ruby: voce aggiunta dall'utente, vale l'id
+        ct = CreatorCorporateType.objects.create(pk=900, corporate_type='voce aggiunta')
         ok(_aef([{"creator": {"legacy_id": 1, "legacy_marker": 1, "creator_type": "C",
                               "creator_corporate_type_id": ct.pk}}]))
         assert Creator.objects.latest('pk').creator_corporate_type_id == ct.pk

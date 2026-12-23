@@ -8,6 +8,9 @@ from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import models, transaction
 from django.contrib.contenttypes.models import ContentType
+from .aef_exporter.compat import (
+    ASSOCIATION_TYPES, CORPORATE_TYPES, CUSTODIAN_TYPES, EXTRA_FILE, add_python_fields, ruby_name,
+)
 from .models import (
     Group, Fond, Unit, Creator, Custodian, Heading, DigitalObject,
     Classification, BiogHist, Event, Sc2, IccdAuthor, IccdDescription,
@@ -89,16 +92,21 @@ class AEFImporter:
         self.id_map = {} # Maps (model_class, legacy_id) -> new_object_id
         self.pending_rels = [] # List of relations to process in second pass
         self.pending_hierarchy = [] # (model_class, new_obj_id, legacy_parent_id)
+        self.pending_iccd_authors = []
         self.pending_unit_fond_links = [] # (unit_id, legacy_fond_id, legacy_root_fond_id)
 
     def run(self):
         try:
             with zipfile.ZipFile(self.zip_path, 'r') as z:
                 self.check_archive(z)
-                with z.open('data.json') as f, transaction.atomic():
-                    # 1. First pass: create the records
-                    for data in self.read_records(f):
-                        self.process_record(data, z)
+                with transaction.atomic():
+                    # 1. First pass: create the records (data.json, then the Python-only ones)
+                    for name in ('data.json', EXTRA_FILE):
+                        if name in self.zip_names:
+                            with z.open(name) as f:
+                                for data in self.read_records(f, name):
+                                    self.process_record(data, z)
+                    self.process_pending_iccd_authors()
 
                     # 2. Second pass: Restore hierarchy first
                     self.process_pending_hierarchy()
@@ -128,28 +136,29 @@ class AEFImporter:
             raise AEFError('Il file non è un pacchetto AEF valido: manca data.json.')
         if len(entries) > settings.AEF_MAX_ENTRIES:
             raise AEFError(f'Il pacchetto AEF contiene troppi file (massimo {settings.AEF_MAX_ENTRIES}).')
-        if z.getinfo('data.json').file_size > settings.AEF_MAX_DATA_JSON_SIZE:
-            raise AEFError('data.json supera la dimensione massima di '
-                           f'{format_size(settings.AEF_MAX_DATA_JSON_SIZE)}.')
+        for name in ('data.json', EXTRA_FILE):
+            if name in self.zip_names and z.getinfo(name).file_size > settings.AEF_MAX_DATA_JSON_SIZE:
+                raise AEFError(f'{name} supera la dimensione massima di '
+                               f'{format_size(settings.AEF_MAX_DATA_JSON_SIZE)}.')
         if sum(i.file_size for i in entries) > settings.AEF_MAX_UNCOMPRESSED_SIZE:
             raise AEFError('Il contenuto del pacchetto AEF supera la dimensione massima di '
                            f'{format_size(settings.AEF_MAX_UNCOMPRESSED_SIZE)}.')
 
-    def read_records(self, f):
-        """Legge data.json un record per riga, verificandone la struttura."""
+    def read_records(self, f, name='data.json'):
+        """Legge data.json (o EXTRA_FILE) un record per riga, verificandone la struttura."""
         number = 0
         while line := f.readline(_MAX_RECORD_SIZE + 1):
             number += 1
             if len(line) > _MAX_RECORD_SIZE:
-                raise AEFError(f'data.json: la riga {number} è troppo lunga.')
+                raise AEFError(f'{name}: la riga {number} è troppo lunga.')
             if not line.strip():
                 continue
             try:
                 data = json.loads(line)
             except (ValueError, RecursionError) as exc:
-                raise AEFError(f'data.json: la riga {number} non è leggibile.') from exc
+                raise AEFError(f'{name}: la riga {number} non è leggibile.') from exc
             if not isinstance(data, dict) or not data or not isinstance(next(iter(data.values())), dict):
-                raise AEFError(f'data.json: la riga {number} non contiene un record valido.')
+                raise AEFError(f'{name}: la riga {number} non contiene un record valido.')
             yield data
 
     def remove_created_files(self):
@@ -163,7 +172,7 @@ class AEFImporter:
     def process_record(self, data, z):
         # Data is usually like {"fond": {...}} or {"unit": {...}}
         model_name = list(data.keys())[0]
-        fields = data[model_name]
+        fields = add_python_fields(model_name, data[model_name])
         legacy_id = fields.get('legacy_id')
 
         if model_name == 'fond':
@@ -324,9 +333,15 @@ class AEFImporter:
         elif model_name == 'fe_fract_edil_parcel':
             self.import_fe_fract_edil_parcel(fields)
         elif model_name == 'unit_event':
-            self.import_unit_event(fields)
-        elif model_name == 'fond_event':
-            self.import_fond_event(fields)
+            self.import_event(model_name, fields)
+        elif model_name in ('fond_event', 'creator_event', 'custodian_event'):
+            self.import_event(model_name, fields)
+        elif model_name == 'biog_hist':
+            self.import_biog_hist(fields)
+        elif model_name == 'iccd_author':
+            self.pending_iccd_authors.append(fields)
+        elif model_name == 'anag_identifier':
+            self.import_anag_identifier(fields)
         elif model_name == 'rel_creator_creator':
             self.pending_rels.append((model_name, fields))
         elif model_name == 'rel_creator_institution':
@@ -359,10 +374,15 @@ class AEFImporter:
 
     def import_creator(self, fields):
         clean_fields = self.clean_fields(Creator, fields, ['group_id'])
+        name = fields.get('creator_corporate_type') or ruby_name(
+            CORPORATE_TYPES, fields.get('creator_corporate_type_id'))
+        self.set_lookup(clean_fields, 'creator_corporate_type_id', name, CreatorCorporateType, 'corporate_type')
         return Creator.objects.create(group=self.group_id, **clean_fields)
 
     def import_custodian(self, fields):
-        clean_fields = self.clean_fields(Custodian, fields, ['group_id'])
+        clean_fields = self.clean_fields(Custodian, fields, ['group_id', 'custodian_type_id'])
+        name = fields.get('custodian_type') or ruby_name(CUSTODIAN_TYPES, fields.get('custodian_type_id'))
+        self.set_lookup(clean_fields, 'custodian_type_id', name, CustodianType, 'custodian_type')
         return Custodian.objects.create(group=self.group_id, **clean_fields)
 
     def import_heading(self, fields):
@@ -370,14 +390,14 @@ class AEFImporter:
         return Heading.objects.create(group=self.group_id, **clean_fields)
 
     def import_digital_object(self, fields, z):
-        clean_fields = self.clean_fields(DigitalObject, fields, ['access_token', 'attachable_id'])
+        clean_fields = self.clean_fields(DigitalObject, fields, ['access_token', 'attachable_id', 'attachable_type'])
         access_token = fields.get('access_token')
         file_name = fields.get('asset_file_name')
 
-        legacy_unit_id = fields.get('legacy_id')
-        new_unit_id = self.id_map.get((Unit, str(legacy_unit_id)))
+        owner_class = self.digital_object_owner(fields)
+        owner_id = self.id_map.get((owner_class, str(fields.get('legacy_id'))))
 
-        if new_unit_id:
+        if owner_id:
             _check_safe_digital_object_path(access_token, file_name)
             # Se il token è già usato (stesso AEF importato due volte) ne serve uno
             # nuovo, altrimenti verrebbero sovrascritti i file dell'oggetto esistente.
@@ -388,7 +408,11 @@ class AEFImporter:
                 token = uuid.uuid4().hex[:16]
 
             # Archimista AEF stores them in public/digital_objects/<token>/<filename>
-            zip_internal_path = f"public/digital_objects/{access_token}/{file_name}"
+            # (gli AEF Python fino alla 0.56), Ruby come original.<est>
+            folder = f"public/digital_objects/{access_token}"
+            zip_internal_path = f"{folder}/{file_name}"
+            if zip_internal_path not in self.zip_names and file_name:
+                zip_internal_path = f"{folder}/original{os.path.splitext(str(file_name))[1]}"
             asset = ''
             if zip_internal_path in self.zip_names:
                 target_dir = os.path.join(base_dir, token)
@@ -407,8 +431,10 @@ class AEFImporter:
             # scelto da altri farebbe leggere (ed esportare) file qualsiasi del server.
             dobj = DigitalObject.objects.create(
                 group=self.group_id,
-                content_type=ContentType.objects.get_for_model(Unit),
-                object_id=new_unit_id,
+                content_type=ContentType.objects.get_for_model(owner_class),
+                object_id=owner_id,
+                attachable_type=owner_class.__name__,
+                attachable_id=owner_id,
                 access_token=token,
                 asset=asset,
                 **clean_fields
@@ -419,6 +445,16 @@ class AEFImporter:
                     for style in ('thumb', 'medium', 'large')
                 ]
                 dobj.generate_thumbnails()
+
+    @staticmethod
+    def digital_object_owner(fields):
+        """Tipo di scheda a cui è allegato l'oggetto digitale."""
+        owners = {c.__name__: c for c in (Fond, Unit, Creator, Custodian, Source)}
+        if fields.get('attachable_type') in owners:
+            return owners[fields['attachable_type']]
+        # AEF Python fino alla 0.56: solo l'id interno del tipo
+        content_type = ContentType.objects.filter(pk=fields.get('content_type_id')).first()
+        return owners.get(content_type.model_class().__name__ if content_type else None, Unit)
 
     def import_sc2(self, fields):
         legacy_unit_id = fields.get('legacy_id')
@@ -710,15 +746,12 @@ class AEFImporter:
             Sc2Scale.objects.create(unit_id=new_unit_id, **clean_fields)
 
     def import_iccd_subject(self, fields):
-        # Export stores iccd_description_id which points to unit_id
-        legacy_unit_id = fields.get('iccd_description_id') or fields.get('unit_id')
+        legacy_unit_id = fields.get('unit_id') or fields.get('legacy_id')
         new_unit_id = self.id_map.get((Unit, str(legacy_unit_id)))
         if new_unit_id:
-            # Find the most recently created IccdDescription for this unit
-            last_desc = IccdDescription.objects.filter(unit_id=new_unit_id).last()
-            if last_desc:
-                clean_fields = self.clean_fields(IccdSubject, fields, ['iccd_description_id', 'id', 'unit_id'])
-                IccdSubject.objects.create(iccd_description_id=last_desc.id, **clean_fields)
+            description, _ = IccdDescription.objects.get_or_create(unit_id=new_unit_id)
+            clean_fields = self.clean_fields(IccdSubject, fields, ['iccd_description_id', 'id', 'unit_id'])
+            IccdSubject.objects.create(iccd_description=description, **clean_fields)
 
     def import_iccd_damage(self, fields):
         legacy_unit_id = fields.get('unit_id')
@@ -825,29 +858,47 @@ class AEFImporter:
             clean_fields = self.clean_fields(FeFractEdilParcel, fields, ['unit_id', 'id'])
             FeFractEdilParcel.objects.create(unit_id=new_unit_id, **clean_fields)
 
-    def import_unit_event(self, fields):
-        """Importa estremi cronologici per un'unità."""
-        legacy_unit_id = fields.get('unit_id')
-        new_unit_id = self.id_map.get((Unit, str(legacy_unit_id)))
-        if new_unit_id:
-            clean_fields = self.clean_fields(Event, fields, ['unit_id', 'id', 'legacy_id'])
+    def import_event(self, model_name, fields):
+        """Estremi cronologici di complessi, unità, produttori e conservatori."""
+        owner_class = {'fond_event': Fond, 'unit_event': Unit,
+                       'creator_event': Creator, 'custodian_event': Custodian}[model_name]
+        key = f'{owner_class._meta.model_name}_id'
+        owner_id = self.id_map.get((owner_class, str(fields.get('legacy_id') or fields.get(key))))
+        if owner_id:
             Event.objects.create(
-                content_type=ContentType.objects.get_for_model(Unit),
-                object_id=new_unit_id,
-                **clean_fields
-            )
+                content_type=ContentType.objects.get_for_model(owner_class), object_id=owner_id,
+                **self.clean_fields(Event, fields, ['legacy_id']))
 
-    def import_fond_event(self, fields):
-        """Importa estremi cronologici per un fondo."""
-        legacy_fond_id = fields.get('fond_id')
-        new_fond_id = self.id_map.get((Fond, str(legacy_fond_id)))
-        if new_fond_id:
-            clean_fields = self.clean_fields(Event, fields, ['fond_id', 'id', 'legacy_id'])
-            Event.objects.create(
-                content_type=ContentType.objects.get_for_model(Fond),
-                object_id=new_fond_id,
-                **clean_fields
-            )
+    def import_biog_hist(self, fields):
+        owner_class = {c.__name__: c for c in (Fond, Unit, Creator, Custodian)}.get(fields.get('attachable_type'))
+        owner_id = self.id_map.get((owner_class, str(fields.get('legacy_id'))))
+        if owner_id:
+            BiogHist.objects.create(
+                content_type=ContentType.objects.get_for_model(owner_class), object_id=owner_id,
+                **self.clean_fields(BiogHist, fields, ['legacy_id']))
+
+    def import_anag_identifier(self, fields):
+        person_id = self.id_map.get((Anagraphic, str(fields.get('legacy_id'))))
+        if person_id:
+            AnagIdentifier.objects.create(
+                anagraphic_id=person_id, **self.clean_fields(AnagIdentifier, fields, ['anagraphic_id']))
+
+    def process_pending_iccd_authors(self):
+        """Dopo le schede ICCD: nei file Ruby gli autori vengono prima."""
+        for fields in self.pending_iccd_authors:
+            unit_id = self.id_map.get((Unit, str(fields.get('legacy_id') or fields.get('unit_id'))))
+            if unit_id and fields.get('name'):
+                values = {k: fields.get(k) for k in ('name', 'role', 'biography')}
+                author = IccdAuthor.objects.filter(**values).first() or IccdAuthor.objects.create(**values)
+                description, _ = IccdDescription.objects.get_or_create(unit_id=unit_id)
+                description.authors.add(author)
+
+    @staticmethod
+    def set_lookup(clean_fields, key, name, model, column):
+        """Collega una voce di riferimento per nome, creandola se manca."""
+        if name:
+            found = model.objects.filter(**{f'{column}__iexact': name}).first()
+            clean_fields[key] = (found or model.objects.create(**{column: name})).pk
 
     # =========================================================================
     # Additional entity import handlers (for round-trip compatibility)
@@ -973,6 +1024,9 @@ class AEFImporter:
             value = fields[key]
             if field.is_relation and not self.is_valid_lookup(field, value):
                 continue
+            # Ruby lascia vuoti campi che qui sono obbligatori: vale il valore predefinito
+            if value is None and not field.null:
+                continue
             cleaned[key] = value
 
         if self.user_id is not None:
@@ -1017,7 +1071,9 @@ class AEFImporter:
             elif model_name == 'rel_fond_heading':
                 self.restore_rel(RelFondHeading, fields, (Fond, 'legacy_fond_id', 'fond'), (Heading, 'legacy_heading_id', 'heading'))
             elif model_name == 'rel_creator_creator':
-                self.restore_rel(RelCreatorCreator, fields, (Creator, 'legacy_creator_id', 'creator'), (Creator, 'legacy_related_creator_id', 'related_creator'))
+                self.restore_rel(RelCreatorCreator, fields, (Creator, 'legacy_creator_id', 'creator'), (Creator, 'legacy_related_creator_id', 'related_creator'),
+                                 association_type=fields.get('association_type')
+                                 or ruby_name(ASSOCIATION_TYPES, fields.get('creator_association_type_id')))
             elif model_name == 'rel_creator_institution':
                 self.restore_rel(RelCreatorInstitution, fields, (Creator, 'legacy_creator_id', 'creator'), (Institution, 'legacy_institution_id', 'institution'))
             elif model_name == 'rel_creator_source':
@@ -1035,7 +1091,7 @@ class AEFImporter:
             elif model_name == 'rel_unit_anagraphic':
                 self.restore_rel(RelUnitAnagraphic, fields, (Unit, 'legacy_unit_id', 'unit'), (Anagraphic, 'legacy_anagraphic_id', 'anagraphic'))
 
-    def restore_rel(self, rel_model, fields, left_spec, right_spec):
+    def restore_rel(self, rel_model, fields, left_spec, right_spec, **values):
         left_class, left_legacy_key, left_attr = left_spec
         right_class, right_legacy_key, right_attr = right_spec
         
@@ -1045,5 +1101,6 @@ class AEFImporter:
         if left_id and right_id:
             rel_model.objects.get_or_create(**{
                 f"{left_attr}_id": left_id,
-                f"{right_attr}_id": right_id
+                f"{right_attr}_id": right_id,
+                **values,
             })

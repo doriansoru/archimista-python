@@ -8,6 +8,22 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## In sviluppo (dopo v0.56.0)
 
+### AEF: archivio completo e scambio con Archimista 4 (2026-12-23)
+Prove con ogni campo compilato, in un database vuoto e nella 4.0 Ruby in container. **I backup AEF fatti con la 0.56 o precedenti sono incompleti: conviene rifarli.**
+- L'AEF non conteneva: note biografiche, estremi cronologici di unità, produttori e conservatori, tipo di conservatore, tipo di legame fra produttori, autori ICCD, schede anagrafiche delle unità, indirizzi, responsabili e committenti dei progetti, allegati delle fonti. Ora andata e ritorno non perde nessun campo.
+- Allegati di complessi, produttori, conservatori e fonti: l'import li perdeva, o li attaccava a un'unità con lo stesso id. Soggetti ICCD: stesso problema.
+- Export di un conservatore o progetto senza complessi: il file era vuoto. Export di sole unità: mancavano gli allegati.
+- Verso Archimista 4: qualifiche dei nomi, tipi di ente, nomi dei file (`original.<est>`) e JSON senza spazi, come li cerca Ruby. I dati che Ruby non prevede stanno in `public/archimista_python.json` nel pacchetto: Ruby lo ignora, l'import Python lo legge.
+- Da Archimista 4: letti file allegati, eventi, ICCD, tipi di ente; un campo vuoto che qui è obbligatorio non blocca più l'import.
+- ICAR-IMPORT: nome e cognome delle persone, senza i quali Archimista 4 rifiuta tutto il file.
+- Il tipo di un allegato si ricava dal nome quando manca.
+- Codice: `aef_exporter/compat.py` (corrispondenze con Ruby), `aef_exporter/attached.py`. Test: `tests/test_aef_full.py`.
+
+Limiti di Archimista 4, non correggibili da qui:
+- non importa un ICAR con profili documentari (errore nel suo codice) o con persone senza nome e cognome: così rifiuta anche i propri;
+- nel suo AEF mancano parte degli allegati, e aggiunge un byte in fondo a quelli che scrive;
+- non ha posto per i dati solo Python: note biografiche, eventi dei conservatori, alcuni campi ICCD.
+
 ### Pagina "Esporta AEF" (2026-12-22)
 - Produceva sempre un file CAT-SAN, qualunque opzione si scegliesse: ora AEF, SAN e ICAR-IMPORT escono come richiesto. L'export dalla scheda del fondo era corretto.
 - Rispettate le caselle non spuntate (oggetti digitali, entità correlate); gli export XML hanno estensione `.zip`.
@@ -21,7 +37,7 @@ Secondo dei quattro punti della 4.0 Ruby (vedi [WORK_PLAN.md](WORK_PLAN.md)).
 - **CAT-SAN e METS-SAN**: struttura corretta (prima l'elemento radice era sbagliato). Un file per tipo di scheda. Tra le fonti vanno solo gli strumenti di corredo. I testi si accorciano solo dove il tracciato ha un limite.
 - SAN richiede un conservatore sul complesso principale: senza, il file si genera ma non è valido.
 - I complessi nel cestino non si esportano.
-- Test con gli schemi ufficiali in `tests/schemas`. Non provato: il reimport in Archimista 4.
+- Test con gli schemi ufficiali in `tests/schemas`.
 - Codice in `aef_exporter/`: `icar_export.py`, `san_export.py`, `xml_common.py`; `xml_export.py` è il punto d'ingresso.
 
 ### Ricerca (2026-12-22)

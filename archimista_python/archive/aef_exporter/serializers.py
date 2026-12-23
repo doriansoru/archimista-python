@@ -6,7 +6,7 @@ JSON encoding, model-to-dict conversion, and NDJSON record writing.
 
 import json
 import re
-from .constants import MODEL_NAME_MAP
+from .compat import add_ruby_fields
 
 
 class AEFEncoder(json.JSONEncoder):
@@ -135,6 +135,7 @@ def write_record(data_file, model_class, fields_dict, override_name=None):
     else:
         model_name = model_class._meta.model_name
         snake_name = name_map.get(model_name, _to_snake_case(model_name))
-    record = {snake_name: fields_dict}
-    line = json.dumps(record, ensure_ascii=False, cls=AEFEncoder).replace('\\r', '')
+    record = {snake_name: add_ruby_fields(snake_name, fields_dict)}
+    # senza spazi, come Ruby: il suo import cerca nel testo '"qualifier":"AU"'
+    line = json.dumps(record, ensure_ascii=False, cls=AEFEncoder, separators=(',', ':')).replace('\\r', '')
     data_file.write(line + '\r\n')

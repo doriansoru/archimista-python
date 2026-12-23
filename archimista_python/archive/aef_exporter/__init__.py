@@ -6,7 +6,9 @@ Refactored into sub-modules for maintainability:
   - constants: exclusion lists, table mappings, model name map
   - serializers: JSON encoding, model_to_dict, NDJSON writing
   - fond_units: fond subtree, fond+unit export
-  - extensions: unit extensions, creator/source single entity
+  - extensions: unit extensions
+  - attached: events, biographical notes, records unknown to Ruby
+  - compat: field and lookup names shared with Ruby
   - relations: major entities, institutions, headings, sources, editors
   - digital_objects: digital object metadata + file inclusion
   - single_entity: mode='not-full' exports
@@ -18,13 +20,14 @@ Refactored into sub-modules for maintainability:
 import os
 import tempfile
 import shutil
+import zipfile
 from .constants import APP_VERSION
 from .fond_units import get_fond_subtree_ids, export_fonds_and_units
 from .relations import (
     export_major_entities, export_institutions,
     export_headings, export_document_forms, export_sources, export_editors,
 )
-from .extensions import export_creator_entity, export_source_entity
+from .attached import export_extra
 from .digital_objects import export_digital_objects, add_digital_objects_to_zip
 from .single_entity import export_single_entity
 from .metadata import create_metadata, create_zip
@@ -70,6 +73,7 @@ class AEFExporter:
         self.tmp_dir = tempfile.mkdtemp(prefix='aef_export_')
         data_file_path = os.path.join(self.tmp_dir, 'data.json')
         metadata_file_path = os.path.join(self.tmp_dir, 'metadata.json')
+        extra_file_path = os.path.join(self.tmp_dir, 'extra.json')
         zip_file_path = os.path.join(self.tmp_dir, 'export.aef')
 
         try:
@@ -79,48 +83,40 @@ class AEFExporter:
                 if self.mode == 'full':
                     self.unit_ids_collected = export_fonds_and_units(data_file, self.fond_ids)
                     entity_ids = {}
-                    export_major_entities(data_file, self.fond_ids, entity_ids)
-                    self.creator_ids = entity_ids.get('creator', [])
-                    self.custodian_ids = entity_ids.get('custodian', [])
-                    self.project_ids_collected = entity_ids.get('project', [])
-
-                    # Ensure target creator is exported
-                    if self.creator_id and self.creator_id not in self.creator_ids:
-                        self.creator_ids.append(self.creator_id)
-                        export_creator_entity(data_file, self.creator_id)
-                    # Ensure target source is exported
-                    if self.source_id and self.source_id not in self.source_ids:
-                        self.source_ids.append(self.source_id)
-                        export_source_entity(data_file, self.source_id)
+                    export_major_entities(data_file, self.fond_ids, entity_ids, required={
+                        'creator': self.creator_id, 'custodian': self.custodian_id, 'project': self.project_id})
+                    self.creator_ids = list({*self.creator_ids, *entity_ids['creator']})
+                    self.custodian_ids = list({*self.custodian_ids, *entity_ids['custodian']})
+                    self.project_ids_collected = entity_ids['project']
 
                     export_institutions(data_file, self.creator_ids)
                     export_headings(data_file, self.fond_ids, self.unit_ids_collected)
                     export_document_forms(data_file, self.fond_ids)
-                    export_sources(data_file, self.creator_ids, self.custodian_ids,
-                                   self.fond_ids, self.unit_ids_collected)
+                    self.source_ids = export_sources(
+                        data_file, self.creator_ids, self.custodian_ids,
+                        self.fond_ids, self.unit_ids_collected, required=self.source_id)
                     export_editors(data_file)
+                else:
+                    export_single_entity(data_file, self)
+                if self.mode == 'full' or self.include_digital_objects:
                     export_digital_objects(
                         data_file, self.fond_ids, self.unit_ids_collected,
                         self.creator_ids, self.custodian_ids, self.source_ids,
                     )
-                else:
-                    export_single_entity(data_file, self)
+            with open(extra_file_path, 'w', encoding='utf-8') as extra_file:
+                export_extra(extra_file, self)
 
             attached = self._attached_entity_label()
             create_metadata(metadata_file_path, data_file_path, attached, self.mode)
-            create_zip(zip_file_path, data_file_path, metadata_file_path)
+            create_zip(zip_file_path, data_file_path, metadata_file_path,
+                       extra_file_path if os.path.getsize(extra_file_path) else None)
 
             if self.include_digital_objects:
-                with open(zip_file_path, 'r+b') as zf:
-                    pass  # need to reopen for appending
-                with open(zip_file_path, 'r+b') as f:
-                    # Reopen as ZIP and add files
-                    import zipfile
-                    with zipfile.ZipFile(zip_file_path, 'a', zipfile.ZIP_DEFLATED) as z:
-                        add_digital_objects_to_zip(
-                            z, self.fond_ids, self.unit_ids_collected,
-                            self.creator_ids, self.custodian_ids, self.source_ids,
-                        )
+                with zipfile.ZipFile(zip_file_path, 'a', zipfile.ZIP_DEFLATED) as z:
+                    add_digital_objects_to_zip(
+                        z, self.fond_ids, self.unit_ids_collected,
+                        self.creator_ids, self.custodian_ids, self.source_ids,
+                    )
 
             with open(zip_file_path, 'rb') as f:
                 return f.read()
