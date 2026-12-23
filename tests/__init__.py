@@ -48,6 +48,14 @@ profile, _ = UserProfile.objects.get_or_create(user=admin_user)
 profile.must_change_password = False
 profile.save()
 
+# Una scheda per tipo: diversi test controllano "la prima che c'è" e senza non proverebbero nulla
+from archimista_python.archive.models import Custodian, CustodianName, Fond, Unit
+base_fond = Fond.objects.create(name='Fondo di partenza', created_by=admin_user.pk, updated_by=admin_user.pk)
+Unit.objects.create(title='Unità di partenza', fond=base_fond, created_by=admin_user.pk, updated_by=admin_user.pk)
+CustodianName.objects.create(
+    custodian=Custodian.objects.create(created_by=admin_user.pk, updated_by=admin_user.pk),
+    name='Conservatore di partenza', qualifier='AU', preferred=True)
+
 from django.test import Client
 client = Client()
 client.force_login(admin_user)
@@ -103,10 +111,25 @@ def run_all():
         if f.stem != '__init__' and f.stem != 'test_regression_ruby'
     )
 
-    for mod_name in test_modules:
-        mod = importlib.import_module(f'tests.{mod_name}')
-        if hasattr(mod, 'run'):
-            mod.run()
+    # Ogni modulo parte dallo stesso database e con l'utente collegato, come se fosse
+    # lanciato da solo. Si importano tutti prima della copia: alcuni si collegano all'import.
+    import shutil
+    from django.core.cache import cache
+    from django.db import connection
+    modules = [importlib.import_module(f'tests.{name}') for name in test_modules]
+    connection.close()
+    clean_db = TEST_DB_FILE + '.clean'
+    shutil.copyfile(TEST_DB_FILE, clean_db)
+    try:
+        for mod in modules:
+            if hasattr(mod, 'run'):
+                connection.close()
+                shutil.copyfile(clean_db, TEST_DB_FILE)
+                cache.clear()
+                client.force_login(admin_user)
+                mod.run()
+    finally:
+        os.remove(clean_db)
 
     # Riepilogo
     total = PASSED + FAILED + SKIPPED

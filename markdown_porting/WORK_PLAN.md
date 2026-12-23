@@ -18,7 +18,7 @@ Confronto con https://github.com/francesco74/archimista (copia in `../v4/archimi
      - ✅ righe SC2, fascicolo personale, edilizia (2026-12-23, vedi CHANGELOG).
    - ⬜ Report PDF e RTF con l'archivio completo: prossimo passo.
    - ⬜ Elenchi di suggerimenti SC2 di Ruby (`sc2_terms.json`: ruoli, motivi, tecniche, esecuzione, scale, rappresentazione): nella maschera c'è solo quello dei supporti.
-   - ⬜ `test_server.py` con tutti i moduli insieme: 3 test falliscono per i dati lasciati dai moduli precedenti (elenco unità, produttori, esportazione ICAR); un modulo alla volta passano tutti.
+   - ✅ `test_server.py`: ogni modulo parte dallo stesso database e con l'utente collegato (2026-12-23); prima alcuni test fallivano solo se lanciati tutti insieme.
 3. ⬜ **Formattazione Textile**: mostrarla in schede e report, editor visuale (`public/javascripts/textile-editor.js`). Il riconoscimento c'è già (`archive/textile.py`, usato dall'export).
 4. ⬜ **Import ICAR/EAD** (`app/models/import.rb`): dopo i punti 2 e 3, così si può provare andata e ritorno.
 
