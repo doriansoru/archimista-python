@@ -16,11 +16,15 @@
                 <div class="card mb-2 formset-item">
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-10 mb-2">
-                                <label class="form-label">{{ form.source.label }}</label>
+                            <div class="col-md-7 mb-2">
+                                <label class="form-label">{{ form_item.source.label }}</label>
                                 {{ form_item.source }}
                             </div>
-                            <div class="col-md-2 mb-2 d-flex align-items-end">{{ form_item.DELETE }}</div>
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label">{{ form_item.pages.label }}</label>
+                                {{ form_item.pages }}
+                            </div>
+                            <div class="col-md-2 mb-2 d-flex align-items-end">{{ form_item.id }}{{ form_item.DELETE }}</div>
                         </div>
                     </div>
                 </div>
@@ -36,10 +40,10 @@
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-10 mb-2">
-                                <label class="form-label">{{ form.heading.label }}</label>
+                                <label class="form-label">{{ form_item.heading.label }}</label>
                                 {{ form_item.heading }}
                             </div>
-                            <div class="col-md-2 mb-2 d-flex align-items-end">{{ form_item.DELETE }}</div>
+                            <div class="col-md-2 mb-2 d-flex align-items-end">{{ form_item.id }}{{ form_item.DELETE }}</div>
                         </div>
                     </div>
                 </div>
@@ -55,10 +59,10 @@
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-10 mb-2">
-                                <label class="form-label">{{ form.anagraphic.label }}</label>
+                                <label class="form-label">{{ form_item.anagraphic.label }}</label>
                                 {{ form_item.anagraphic }}
                             </div>
-                            <div class="col-md-2 mb-2 d-flex align-items-end">{{ form_item.DELETE }}</div>
+                            <div class="col-md-2 mb-2 d-flex align-items-end">{{ form_item.id }}{{ form_item.DELETE }}</div>
                         </div>
                     </div>
                 </div>

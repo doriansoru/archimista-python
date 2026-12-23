@@ -1,5 +1,6 @@
 from django import forms
 from django.forms import inlineformset_factory
+from archimista_python.archive.aef_exporter.compat import ASSOCIATION_TYPES
 from archimista_python.archive.models import (
     Creator,
     CreatorName, CreatorLegalStatus, CreatorUrl, CreatorIdentifier, CreatorActivity, CreatorEditor,
@@ -24,7 +25,7 @@ class CreatorForm(forms.ModelForm):
         ]
         widgets = {
             'creator_type': forms.Select(attrs={'class': 'form-select'}, choices=[
-                ('', '---'), ('P', 'Persona'), ('F', 'Famiglia'), ('E', 'Ente'),
+                ('', '---'), ('P', 'Persona'), ('F', 'Famiglia'), ('C', 'Ente'),
             ]),
             'creator_corporate_type': forms.Select(attrs={'class': 'form-select'}),
             'residence': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
@@ -54,6 +55,21 @@ class CreatorPreferredNameForm(forms.ModelForm):
             'last_name': forms.TextInput(attrs={'class': 'form-control'}),
             'note': forms.TextInput(attrs={'class': 'form-control'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['name'].required = False
+
+    def clean(self):
+        """Per le persone la maschera chiede nome e cognome, e la denominazione si ricava da lì."""
+        data = super().clean()
+        first, last = data.get('first_name'), data.get('last_name')
+        if not data.get('name'):
+            if first or last:
+                data['name'] = ', '.join(part for part in (last, first) if part)
+            else:
+                self.add_error('name', 'La denominazione è obbligatoria.')
+        return data
 
 # Form per altri nomi (senza preferred, name, creator_type)
 class CreatorOtherNameForm(forms.ModelForm):
@@ -147,6 +163,12 @@ class CreatorEditorForm(forms.ModelForm):
         choices = [('', '-- Seleziona --')] + [(t.term_value, t.term_value) for t in terms]
         self.fields['editing_type'].choices = choices
 
+def association_type_names(current=None):
+    """Tipi di legame fra produttori: quelli di Ruby, quelli aggiunti e il valore già presente."""
+    names = ASSOCIATION_TYPES + list(CreatorAssociationType.objects.values_list('association_type', flat=True))
+    return list(dict.fromkeys(names + ([current] if current else [])))
+
+
 class RelCreatorCreatorForm(forms.ModelForm):
     class Meta:
         model = RelCreatorCreator
@@ -159,6 +181,8 @@ class RelCreatorCreatorForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         auto_select_threshold(self, 'related_creator', threshold=20)
+        self.fields['association_type'].widget.choices = [('', '---------')] + [
+            (name, name) for name in association_type_names(self.instance.association_type)]
 
 class RelCreatorInstitutionForm(forms.ModelForm):
     class Meta:
@@ -175,9 +199,10 @@ class RelCreatorInstitutionForm(forms.ModelForm):
 class RelCreatorSourceForm(forms.ModelForm):
     class Meta:
         model = RelCreatorSource
-        fields = ['source']
+        fields = ['source', 'pages']
         widgets = {
             'source': SourceSelect2Widget(),
+            'pages': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Pagine'}),
         }
 
     def __init__(self, *args, **kwargs):

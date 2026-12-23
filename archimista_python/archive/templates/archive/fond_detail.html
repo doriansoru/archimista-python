@@ -265,17 +265,17 @@
             <div class="card-body">
                 <!-- Voci di indice -->
                 <h6 class="fw-bold mb-3 border-bottom pb-2">Voci di indice</h6>
-                {% if fond.relfondheading_set.exists %}
+                {% if fond.rel_fond_headings.exists %}
                 <ul class="list-unstyled">
-                    {% for rel in fond.relfondheading_set.all %}<li>{{ rel.heading }}</li>{% endfor %}
+                    {% for rel in fond.rel_fond_headings.all %}<li>{{ rel.heading }}</li>{% endfor %}
                 </ul>
                 {% else %}<p class="text-muted">Nessuna voce di indice collegata</p>{% endif %}
 
                 <!-- Forme documentarie -->
                 <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Forme documentarie</h6>
-                {% if fond.relfonddocumentform_set.exists %}
+                {% if fond.rel_fond_document_forms.exists %}
                 <ul class="list-unstyled">
-                    {% for rel in fond.relfonddocumentform_set.all %}<li>{{ rel.document_form }}</li>{% endfor %}
+                    {% for rel in fond.rel_fond_document_forms.all %}<li>{{ rel.document_form }}</li>{% endfor %}
                 </ul>
                 {% else %}<p class="text-muted">Nessuna forma documentaria collegata</p>{% endif %}
             </div>
@@ -287,9 +287,9 @@
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-primary text-white"><h5 class="mb-0">Fonti</h5></div>
             <div class="card-body">
-                {% if fond.relfondsource_set.exists %}
+                {% if fond.rel_fond_sources.exists %}
                 <ul class="list-unstyled">
-                    {% for rel in fond.relfondsource_set.all %}<li>{{ rel.source }}</li>{% endfor %}
+                    {% for rel in fond.rel_fond_sources.all %}<li>{{ rel.source }}{% if rel.pages %}, pp. {{ rel.pages }}{% endif %}</li>{% endfor %}
                 </ul>
                 {% else %}<p class="text-muted">Nessuna fonte collegata</p>{% endif %}
             </div>

@@ -28,9 +28,9 @@ FIELD_ALIASES = {
     'iccd_description': {'denomination': 'ogtd', 'object_type': 'ogts'},
     'iccd_subject': {'subject': 'sgti'},
     'iccd_damage': {'description': 'stcs'},
-    'iccd_author': {'name': 'autn'},
+    'iccd_author': {'name': 'autn', 'role': 'autk'},
     'source': {'book_title': 'x_book_title', 'institution': 'x_institution',
-               'volume': 'x_volume', 'pages': 'x_pages'},
+               'volume': 'x_volume', 'pages': 'x_pages', 'periodical': 'x_periodical', 'issue': 'x_issue'},
 }
 
 # Ruby riconosce la denominazione principale (e le altre dei complessi) solo con questa

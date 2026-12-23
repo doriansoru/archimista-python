@@ -148,7 +148,7 @@ def full_archive(f):
     m.RelCreatorInstitution.objects.create(creator=corporate, institution=institution)
     for rel, obj in ((m.RelCreatorSource, {'creator': corporate}), (m.RelFondSource, {'fond': top}),
                      (m.RelCustodianSource, {'custodian': custodian})):
-        rel.objects.create(source=source, **obj)
+        f.make(rel, source=source, **obj)
     m.RelFondSource.objects.create(fond=child, source=aid)
     m.RelFondHeading.objects.create(fond=top, heading=heading)
     m.RelFondDocumentForm.objects.create(fond=top, document_form=form)
@@ -166,7 +166,7 @@ def full_archive(f):
                   medium='carta', published=True)
     event(unit)
     m.RelUnitHeading.objects.create(unit=unit, heading=heading)
-    m.RelUnitSource.objects.create(unit=unit, source=source)
+    f.make(m.RelUnitSource, unit=unit, source=source)
     m.RelUnitAnagraphic.objects.create(unit=unit, anagraphic=person)
     f.make(m.Sc2, unit=unit, ignore=('card_type',))
 

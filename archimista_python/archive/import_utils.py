@@ -887,8 +887,9 @@ class AEFImporter:
         """Dopo le schede ICCD: nei file Ruby gli autori vengono prima."""
         for fields in self.pending_iccd_authors:
             unit_id = self.id_map.get((Unit, str(fields.get('legacy_id') or fields.get('unit_id'))))
-            if unit_id and fields.get('name'):
-                values = {k: fields.get(k) for k in ('name', 'role', 'biography')}
+            values = {k: fields.get(k) for k in ('name', 'role', 'biography', 'autm')}
+            if unit_id and any(values.values()):
+                values['name'] = values['name'] or ''
                 author = IccdAuthor.objects.filter(**values).first() or IccdAuthor.objects.create(**values)
                 description, _ = IccdDescription.objects.get_or_create(unit_id=unit_id)
                 description.authors.add(author)
@@ -1098,6 +1099,8 @@ class AEFImporter:
         left_id = self.id_map.get((left_class, str(fields.get(left_legacy_key))))
         right_id = self.id_map.get((right_class, str(fields.get(right_legacy_key))))
         
+        if hasattr(rel_model, 'pages'):
+            values['pages'] = fields.get('pages')
         if left_id and right_id:
             rel_model.objects.get_or_create(**{
                 f"{left_attr}_id": left_id,

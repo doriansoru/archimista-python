@@ -83,6 +83,9 @@
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="editors-tab" data-bs-toggle="tab" data-bs-target="#editors" type="button" role="tab">5. Compilatori</button>
                 </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="iccd-tab" data-bs-toggle="tab" data-bs-target="#iccd" type="button" role="tab">6. Scheda ICCD</button>
+                </li>
             </ul>
 
             <!-- Tab Content -->
@@ -92,6 +95,7 @@
                 {% include "archive/units/partials/_tab_access.html" %}
                 {% include "archive/units/partials/_tab_sources.html" %}
                 {% include "archive/units/partials/_tab_editors.html" %}
+                {% include "archive/units/partials/_tab_iccd.html" %}
             </div>
 
             <!-- Pulsanti -->
@@ -346,7 +350,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const formset = document.getElementById(prefix + '_formset')
                      || document.getElementById(prefix + '-formset');
         if (!formset) return;
-        const totalForms = document.querySelector(`#id_${prefix}-TOTAL_FORMS`);
+        // il contenitore è al singolare (unit_url), i campi al plurale (unit_urls-0-url)
+        if (!document.getElementById(`id_${prefix}-TOTAL_FORMS`)) prefix += 's';
+        const totalForms = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
         if (!totalForms) return;
         let formCount = parseInt(totalForms.value);
 
@@ -472,6 +478,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     ['unit_identifier','unit_other_reference_number','unit_lang','unit_damage',
      'unit_url',
+     'iccd_authors','iccd_subjects','iccd_damages',
      'rel_unit_source','rel_unit_heading','rel_unit_anagraphic',
      'sc2_author','sc2_textual','sc2_visual','sc2_commission','sc2_technique','sc2_scale',
      'fsc_code','fsc_org','fsc_nationality','fsc_open','fsc_close',

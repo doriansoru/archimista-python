@@ -180,7 +180,7 @@ def create_reference_data():
     # ─── Creator (Soggetto produttore) ───
     corp_type, _ = CreatorCorporateType.objects.get_or_create(corporate_type="Ente pubblico territoriale")
     creator = Creator.objects.create(
-        creator_type="E",
+        creator_type="C",
         creator_corporate_type=corp_type,
         abstract="Comune storico fondato nel XII secolo.",
         history="Attivita amministrativa dal 1850.",

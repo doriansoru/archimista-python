@@ -12,7 +12,7 @@ from django.db import models
 from django.contrib.contenttypes.models import ContentType
 from datetime import date
 
-from archimista_python.archive.models import Unit, Event, Term
+from archimista_python.archive.models import Unit, Event, IccdAuthor, IccdDescription, Term
 from archimista_python.archive.forms import (
     UnitForm,
     UnitIdentifierFormSet, UnitOtherReferenceNumberFormSet, UnitLangFormSet,
@@ -22,7 +22,7 @@ from archimista_python.archive.forms import (
     Sc2Form, Sc2CommissionForm, Sc2AuthorFormSet, Sc2TextualElementFormSet,
     Sc2VisualElementFormSet, Sc2TechniqueFormSet, Sc2ScaleFormSet, Sc2CommissionFormSet,
     Sc2AttributionReasonForm, Sc2CommissionNameForm,
-    IccdDescriptionForm, IccdTechSpecForm, IccdSubjectFormSet, IccdDamageFormSet,
+    IccdDescriptionForm, IccdTechSpecForm, IccdSubjectFormSet, IccdDamageFormSet, IccdAuthorFormSet,
     FscCodeFormSet, FscOrganizationFormSet, FscNationalityFormSet, FscOpenFormSet, FscCloseFormSet,
     FeIdentificationFormSet, FeContextFormSet, FeOperaFormSet, FeDesignerFormSet,
     FeCadastralFormSet, FeLandParcelFormSet,
@@ -108,13 +108,13 @@ class UnitExtensionsHandler:
             'unit_url_formset': UnitUrlFormSet(**kwargs),
             'unit_editor_formset': UnitEditorFormSet(**kwargs),
             'rel_unit_heading_formset': RelUnitHeadingFormSet(
-                prefix='rel_unit_heading', **({'data': post_data} if post_data else {})
+                prefix='rel_unit_heading', **kwargs
             ),
             'rel_unit_source_formset': RelUnitSourceFormSet(
-                prefix='rel_unit_source', **({'data': post_data} if post_data else {})
+                prefix='rel_unit_source', **kwargs
             ),
             'rel_unit_anagraphic_formset': RelUnitAnagraphicFormSet(
-                prefix='rel_unit_anagraphic', **({'data': post_data} if post_data else {})
+                prefix='rel_unit_anagraphic', **kwargs
             ),
             'fe_fract_land_formset': FeFractLandParcelFormSet(**kwargs),
             'fe_fract_edil_formset': FeFractEdilParcelFormSet(**kwargs),
@@ -287,83 +287,88 @@ class SC2Handler:
 
 
 # =============================================================================
-# Handler: Scheda ICCD (2 form + 2 formset)
+# Handler: Scheda ICCD (2 form + 3 formset)
 # =============================================================================
 
 class ICCDHandler:
     """Gestisce la scheda ICCD (beni culturali).
 
-    Form/Formset gestiti (4):
-    - IccdDescriptionForm, IccdTechSpecForm
-    - IccdSubjectFormSet, IccdDamageFormSet
+    Ogni parte ha un prefisso suo (misa, mtct... esistono anche nella scheda SC2) e si
+    salva solo se è nella richiesta: una maschera senza la scheda ICCD non la svuota.
     """
+    AUTHOR_FIELDS = ('name', 'autm', 'role', 'biography')
 
     @staticmethod
     def build_forms(post_data=None, iccd_instance=None, iccd_tech_instance=None):
-        kwargs = {'instance': iccd_instance} if iccd_instance else {}
-        if post_data:
-            kwargs['data'] = post_data
-        iccd_form = IccdDescriptionForm(**kwargs)
-
-        kwargs_tech = {'instance': iccd_tech_instance} if iccd_tech_instance else {}
-        if post_data:
-            kwargs_tech['data'] = post_data
-        iccd_tech_form = IccdTechSpecForm(**kwargs_tech)
-
-        return iccd_form, iccd_tech_form
+        return (IccdDescriptionForm(ICCDHandler._sent(post_data, 'iccd-denomination'),
+                                    instance=iccd_instance, prefix='iccd'),
+                IccdTechSpecForm(ICCDHandler._sent(post_data, 'iccd_tech-mtcm'),
+                                 instance=iccd_tech_instance, prefix='iccd_tech'))
 
     @staticmethod
     def build_formsets(post_data=None, iccd_instance=None, unit_instance=None):
-        kwargs_subj = {'instance': iccd_instance} if iccd_instance else {}
-        if post_data:
-            kwargs_subj['data'] = post_data
+        def data(prefix):
+            return ICCDHandler._sent(post_data, f'{prefix}-TOTAL_FORMS')
 
-        kwargs_dmg = {'instance': unit_instance} if unit_instance else {}
-        if post_data:
-            kwargs_dmg['data'] = post_data
-
+        authors = iccd_instance.authors.all() if iccd_instance else []
         return {
-            'iccd_subject_formset': IccdSubjectFormSet(**kwargs_subj),
-            'iccd_damage_formset': IccdDamageFormSet(**kwargs_dmg),
+            'iccd_subject_formset': IccdSubjectFormSet(
+                data('iccd_subjects'), instance=iccd_instance, prefix='iccd_subjects'),
+            'iccd_damage_formset': IccdDamageFormSet(
+                data('iccd_damages'), instance=unit_instance, prefix='iccd_damages'),
+            'iccd_author_formset': IccdAuthorFormSet(
+                data('iccd_authors'), prefix='iccd_authors',
+                initial=[{f: getattr(a, f) for f in ICCDHandler.AUTHOR_FIELDS} for a in authors]),
         }
 
     @staticmethod
-    def save_main(iccd_form, iccd_tech_form, unit):
-        """Salva i form ICCD principali."""
-        iccd_instance = None
-        if iccd_form.is_valid():
-            iccd = iccd_form.save(commit=False)
-            iccd.unit = unit
-            iccd.save()
-            iccd_instance = iccd
-
-        if iccd_tech_form.is_valid():
-            iccd_tech = iccd_tech_form.save(commit=False)
-            iccd_tech.unit = unit
-            iccd_tech.save()
-
-        return iccd_instance
+    def _sent(post_data, key):
+        return post_data if post_data and key in post_data else None
 
     @staticmethod
-    def save_subjects(iccd_instance, formset_data=None):
-        """Salva il formset dei soggetti ICCD."""
-        if iccd_instance:
-            kwargs = {'instance': iccd_instance}
-            if formset_data:
-                kwargs['data'] = formset_data
-            subject_formset = IccdSubjectFormSet(**kwargs)
-            if subject_formset.is_valid():
-                subject_formset.save()
+    def is_valid(iccd_form, iccd_tech_form, iccd_formsets):
+        parts = [iccd_form, iccd_tech_form, *iccd_formsets.values()]
+        return all([part.is_valid() for part in parts if part.is_bound])
 
     @staticmethod
-    def save_damages(unit, formset_data=None):
-        """Salva il formset dei danni ICCD."""
-        kwargs = {'instance': unit}
-        if formset_data:
-            kwargs['data'] = formset_data
-        damage_formset = IccdDamageFormSet(**kwargs)
-        damage_formset.is_valid()
-        damage_formset.save()
+    def save_all(unit, iccd_form, iccd_tech_form, iccd_formsets):
+        """Salva le parti inviate; una scheda nuova nasce solo se c'è qualcosa di scritto."""
+        subjects, authors = iccd_formsets['iccd_subject_formset'], iccd_formsets['iccd_author_formset']
+        description = getattr(unit, 'iccd_card', None)
+        if description or any(p.is_bound and p.has_changed() for p in (iccd_form, subjects, authors)):
+            if iccd_form.is_bound:
+                description = iccd_form.save(commit=False)
+            elif description is None:
+                description = IccdDescription()
+            description.unit = unit
+            description.save()
+            if subjects.is_bound:
+                subjects.instance = description
+                subjects.save()
+            if authors.is_bound and authors.has_changed():
+                ICCDHandler._save_authors(description, authors)
+
+        if iccd_tech_form.is_bound and (iccd_tech_form.instance.pk or iccd_tech_form.has_changed()):
+            tech = iccd_tech_form.save(commit=False)
+            tech.unit = unit
+            tech.save()
+
+        damages = iccd_formsets['iccd_damage_formset']
+        if damages.is_bound:
+            damages.instance = unit
+            damages.save()
+
+    @staticmethod
+    def _save_authors(description, formset):
+        chosen = []
+        for row in formset.cleaned_data:
+            values = {f: row.get(f) or None for f in ICCDHandler.AUTHOR_FIELDS}
+            if row.get('DELETE') or not any(values.values()):
+                continue
+            values['name'] = values['name'] or ''
+            # non si modifica l'autore esistente: potrebbe essere di altre schede
+            chosen.append(IccdAuthor.objects.filter(**values).first() or IccdAuthor.objects.create(**values))
+        description.authors.set(chosen)
 
 
 # =============================================================================

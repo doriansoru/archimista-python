@@ -170,8 +170,8 @@ def run():
             {'fond': {'name': 'Da Ruby', 'legacy_id': '5', 'legacy_parent_id': None}},
             {'unit': {'title': 'Unità Ruby', 'legacy_id': '5', 'legacy_parent_fond_id': '5',
                       'legacy_root_fond_id': '5', 'legacy_parent_unit_id': None}},
-            {'iccd_author': {'unit_id': 5, 'autn': 'Autore Ruby', 'legacy_id': '5'}},
-            {'iccd_description': {'unit_id': 5, 'ogtd': 'dipinto', 'legacy_id': '5'}},
+            {'iccd_author': {'unit_id': 5, 'autn': 'Autore Ruby', 'autk': 'pittore', 'autm': 'firma', 'legacy_id': '5'}},
+            {'iccd_description': {'unit_id': 5, 'ogtd': 'dipinto', 'ldcm': 'Raccolta', 'legacy_id': '5'}},
             {'iccd_subject': {'unit_id': 5, 'sgti': 'paesaggio', 'legacy_id': '5'}},
             {'fsc_open': {'unit_id': 5, 'open': None, 'legacy_id': '5'}},
             {'custodian': {'custodian_type_id': 8, 'legacy_id': '5'}},
@@ -183,7 +183,8 @@ def run():
         ], {'public/digital_objects/tokenruby1/original.jpg': image}))
         unit = m.Unit.objects.get(title='Unità Ruby')
         assert unit.iccd_card.denomination == 'dipinto'
-        assert [a.name for a in unit.iccd_card.authors.all()] == ['Autore Ruby']
+        assert unit.iccd_card.ldcm == 'Raccolta'
+        assert [(a.name, a.role, a.autm) for a in unit.iccd_card.authors.all()] == [('Autore Ruby', 'pittore', 'firma')]
         assert [s.subject for s in unit.iccd_card.iccd_subjects.all()] == ['paesaggio']
         assert unit.fsc_opens.count() == 1
         assert m.Custodian.objects.last().custodian_type.custodian_type.lower() == 'ente sanitario'

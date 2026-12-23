@@ -6,7 +6,8 @@
             <div id="rel_custodian_source_formset">
                 {% for form in rel_custodian_source_formset %}
                 <div class="row mb-2 formset-item">
-                    <div class="col-md-10">{{ form.source }}</div>
+                    <div class="col-md-7">{{ form.source }}</div>
+                    <div class="col-md-3">{{ form.pages }}</div>
                     <div class="col-md-2">
                         {{ form.DELETE }} <label class="form-label small">Elimina</label>
                         {% if form.instance.pk %}{{ form.id }}{% endif %}
@@ -16,7 +17,8 @@
             </div>
             <div id="rel_custodian_source-empty-template" style="display:none">
                 <div class="row mb-2 formset-item" data-index="__prefix__">
-                    <div class="col-md-10"><select name="rel_custodian_sources-__prefix__-source" id="id_rel_custodian_sources-__prefix__-source" class="form-select"><option value="">---------</option>{% for s in sources_list %}<option value="{{ s.pk }}">{{ s }}</option>{% endfor %}</select></div>
+                    <div class="col-md-7"><select name="rel_custodian_sources-__prefix__-source" id="id_rel_custodian_sources-__prefix__-source" class="form-select"><option value="">---------</option>{% for s in sources_list %}<option value="{{ s.pk }}">{{ s }}</option>{% endfor %}</select></div>
+                    <div class="col-md-3"><input type="text" name="rel_custodian_sources-__prefix__-pages" id="id_rel_custodian_sources-__prefix__-pages" class="form-control" placeholder="Pagine"></div>
                     <div class="col-md-2"><input type="checkbox" name="rel_custodian_sources-__prefix__-DELETE" id="id_rel_custodian_sources-__prefix__-DELETE"> <label for="id_rel_custodian_sources-__prefix__-DELETE" class="form-label small">Elimina</label></div>
                 </div>
             </div>

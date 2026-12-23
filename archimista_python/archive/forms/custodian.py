@@ -27,7 +27,7 @@ class CustodianForm(forms.ModelForm):
         widgets = {
             'custodian_type': forms.Select(attrs={'class': 'form-select'}),
             'legal_status': forms.Select(attrs={'class': 'form-select'}, choices=[
-                ('', '---'), ('P', 'Pubblico'), ('R', 'Privato'),
+                ('', '---'), ('PU', 'Pubblico'), ('PR', 'Privato'),
             ]),
             'contact_person': forms.TextInput(attrs={'class': 'form-control'}),
             'history': forms.Textarea(attrs={'rows': 4, 'class': 'form-control'}),
@@ -50,6 +50,13 @@ class CustodianForm(forms.ModelForm):
             'services': 'Servizi',
             'published': 'Pubblicato',
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # un valore importato fuori elenco resta selezionabile, altrimenti salvando si perderebbe
+        current, widget = self.instance.legal_status, self.fields['legal_status'].widget
+        if current and current not in dict(widget.choices):
+            widget.choices = [*widget.choices, (current, current)]
 
 
 class CustodianPreferredNameForm(forms.ModelForm):
@@ -154,11 +161,10 @@ class CustodianOwnerForm(forms.ModelForm):
 class CustodianUrlForm(forms.ModelForm):
     class Meta:
         model = CustodianUrl
-        fields = ['url', 'note', 'position']
+        fields = ['url', 'note']
         widgets = {
             'url': forms.URLInput(attrs={'class': 'form-control'}),
             'note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'position': forms.NumberInput(attrs={'class': 'form-control'}),
         }
 
 
@@ -189,9 +195,10 @@ class CustodianEditorForm(forms.ModelForm):
 class RelCustodianSourceForm(forms.ModelForm):
     class Meta:
         model = RelCustodianSource
-        fields = ['source']
+        fields = ['source', 'pages']
         widgets = {
             'source': SourceSelect2Widget(),
+            'pages': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Pagine'}),
         }
 
     def __init__(self, *args, **kwargs):

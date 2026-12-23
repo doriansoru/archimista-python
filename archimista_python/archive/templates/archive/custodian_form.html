@@ -69,7 +69,9 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     function setupFormset(prefix) {
-        const formset = document.getElementById(prefix + '_formset');
+        // il contenitore è al singolare (custodian_url), i campi al plurale (custodian_urls-0-url)
+        const formset = document.getElementById(prefix + '_formset')
+                     || document.getElementById(prefix.replace(/s$/, '') + '_formset');
         if (!formset) return;
 
         const totalForms = formset.querySelector(`#id_${prefix}-TOTAL_FORMS`)

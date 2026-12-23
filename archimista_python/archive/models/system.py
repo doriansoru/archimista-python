@@ -93,6 +93,10 @@ class Source(models.Model):
     pages = models.TextField(null=True, blank=True)
     book_title = models.TextField(null=True, blank=True)
     legacy_description = models.TextField(null=True, blank=True)
+    legacy_authors = models.TextField(null=True, blank=True, verbose_name="Autori (dati di vecchie versioni)")
+    identifier = models.CharField(max_length=255, null=True, blank=True, verbose_name="Identificativo")
+    periodical = models.CharField(max_length=255, null=True, blank=True, verbose_name="Periodico")
+    issue = models.CharField(max_length=255, null=True, blank=True, verbose_name="Fascicolo")
 
     created_by = models.IntegerField(default=1)
     updated_by = models.IntegerField(default=1)

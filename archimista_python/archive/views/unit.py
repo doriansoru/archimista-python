@@ -79,7 +79,8 @@ class UnitCreateView(View):
         fsc_formsets = FSCHandler.build_formsets(post_data=request.POST)
         fe_formsets = FEHandler.build_formsets(post_data=request.POST)
 
-        if unit_form.is_valid():
+        iccd_valid = ICCDHandler.is_valid(iccd_form, iccd_tech_form, iccd_formsets)
+        if unit_form.is_valid() and iccd_valid:
             unit = unit_form.save()
 
             # Delegate saving to handlers
@@ -87,9 +88,7 @@ class UnitCreateView(View):
             EventHandler.save_all(unit, event_formset)
             SC2Handler.save_main(sc2_form, unit, unit_form.data)
             SC2Handler.save_formsets(unit, sc2_formsets)
-            iccd_instance = ICCDHandler.save_main(iccd_form, iccd_tech_form, unit)
-            ICCDHandler.save_subjects(iccd_instance, formset_data=request.POST)
-            ICCDHandler.save_damages(unit, formset_data=request.POST)
+            ICCDHandler.save_all(unit, iccd_form, iccd_tech_form, iccd_formsets)
             FSCHandler.save_all(unit, fsc_formsets)
             FEHandler.save_main(unit, fe_formsets)
 
@@ -196,7 +195,8 @@ class UnitUpdateView(View):
         fsc_formsets = FSCHandler.build_formsets(post_data=request.POST, instance=unit)
         fe_formsets = FEHandler.build_formsets(post_data=request.POST, instance=unit)
 
-        if unit_form.is_valid():
+        iccd_valid = ICCDHandler.is_valid(iccd_form, iccd_tech_form, iccd_formsets)
+        if unit_form.is_valid() and iccd_valid:
             unit = unit_form.save()
 
             # Delegate saving to handlers
@@ -204,9 +204,7 @@ class UnitUpdateView(View):
             EventHandler.save_all(unit, event_formset)
             SC2Handler.save_main(sc2_form, unit, unit_form.data)
             SC2Handler.save_formsets(unit, sc2_formsets)
-            iccd_instance = ICCDHandler.save_main(iccd_form, iccd_tech_form, unit)
-            ICCDHandler.save_subjects(iccd_instance, formset_data=request.POST)
-            ICCDHandler.save_damages(unit, formset_data=request.POST)
+            ICCDHandler.save_all(unit, iccd_form, iccd_tech_form, iccd_formsets)
             FSCHandler.save_all(unit, fsc_formsets)
             FEHandler.save_main(unit, fe_formsets)
 

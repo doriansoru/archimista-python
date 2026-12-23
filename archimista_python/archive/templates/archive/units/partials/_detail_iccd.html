@@ -2,49 +2,159 @@
   Partial: Scheda ICCD del dettaglio unità
   Variabili richieste: unit
 {% endcomment %}
-{% if unit.iccd_card %}
+{% if unit.iccd_card or unit.iccd_tech_spec or unit.iccd_damages.exists %}
 <div class="tab-pane fade" id="detail-iccd" role="tabpanel">
     <div class="card shadow-sm mb-4 border-primary">
         <div class="card-header bg-primary text-white">
             <h5 class="mb-0">Scheda beni culturali (ICCD)</h5>
         </div>
         <div class="card-body">
+            {% if unit.iccd_card.denomination %}
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Denominazione:</div>
-                <div class="col-sm-9">{{ unit.iccd_card.denomination|default:"-" }}</div>
-            </div>
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Tipo oggetto:</div>
-                <div class="col-sm-9">{{ unit.iccd_card.object_type|default:"-" }}</div>
-            </div>
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Categoria:</div>
-                <div class="col-sm-9">{{ unit.iccd_card.category|default:"-" }}</div>
-            </div>
-
-            {% if unit.iccd_tech_spec %}
-            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Specifiche tecniche</h6>
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Materiali:</div>
-                <div class="col-sm-9">{{ unit.iccd_tech_spec.materials|default:"-" }}</div>
-            </div>
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Tecniche:</div>
-                <div class="col-sm-9">{{ unit.iccd_tech_spec.techniques|default:"-" }}</div>
+                <div class="col-sm-9">{{ unit.iccd_card.denomination|linebreaksbr }}</div>
             </div>
             {% endif %}
-
-            {% if unit.iccd_card.subjects.exists %}
+            {% if unit.iccd_card.object_type %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Tipo o forma:</div>
+                <div class="col-sm-9">{{ unit.iccd_card.object_type|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_card.category %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Categoria:</div>
+                <div class="col-sm-9">{{ unit.iccd_card.category|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_card.age_century %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Secolo:</div>
+                <div class="col-sm-9">{{ unit.iccd_card.age_century|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_card.esc %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Ente schedatore:</div>
+                <div class="col-sm-9">{{ unit.iccd_card.esc|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_card.sgtd %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Indicazioni sul soggetto:</div>
+                <div class="col-sm-9">{{ unit.iccd_card.sgtd|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_card.utf %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Funzione:</div>
+                <div class="col-sm-9">{{ unit.iccd_card.utf|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_card.uto %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Occasione:</div>
+                <div class="col-sm-9">{{ unit.iccd_card.uto|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_card.pvc %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Comune e provincia:</div>
+                <div class="col-sm-9">{{ unit.iccd_card.pvc|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_card.ldcn %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Collocazione:</div>
+                <div class="col-sm-9">{{ unit.iccd_card.ldcn|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_card.ldcu %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Spazio viabilistico:</div>
+                <div class="col-sm-9">{{ unit.iccd_card.ldcu|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_card.ldcm %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Raccolta:</div>
+                <div class="col-sm-9">{{ unit.iccd_card.ldcm|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_card.authors.exists %}
+            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Autori</h6>
+            <ul class="list-unstyled">
+                {% for row in unit.iccd_card.authors.all %}<li>{{ row.name }}{% if row.autm %} ({{ row.autm }}){% endif %}{% if row.role %}, {{ row.role }}{% endif %}{% if row.biography %} - {{ row.biography }}{% endif %}</li>{% endfor %}
+            </ul>
+            {% endif %}
+            {% if unit.iccd_card.iccd_subjects.exists %}
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Soggetti</h6>
             <ul class="list-unstyled">
-                {% for subj in unit.iccd_card.subjects.all %}<li>{{ subj.subject }}</li>{% endfor %}
+                {% for row in unit.iccd_card.iccd_subjects.all %}<li>{{ row.subject }}{% if row.subject_type %} ({{ row.subject_type }}){% endif %}</li>{% endfor %}
             </ul>
             {% endif %}
 
+            {% if unit.iccd_tech_spec %}
+            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Dati tecnici</h6>
+            {% if unit.iccd_tech_spec.mtcm %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Materiale:</div>
+                <div class="col-sm-9">{{ unit.iccd_tech_spec.mtcm|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_tech_spec.mtct %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Tecnica:</div>
+                <div class="col-sm-9">{{ unit.iccd_tech_spec.mtct|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_tech_spec.mtc %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Materia e tecnica:</div>
+                <div class="col-sm-9">{{ unit.iccd_tech_spec.mtc|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_tech_spec.mtx %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Indicazione colore:</div>
+                <div class="col-sm-9">{{ unit.iccd_tech_spec.mtx|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_tech_spec.misa %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Altezza:</div>
+                <div class="col-sm-9">{{ unit.iccd_tech_spec.misa|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_tech_spec.misl %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Larghezza:</div>
+                <div class="col-sm-9">{{ unit.iccd_tech_spec.misl|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_tech_spec.misp %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Profondità:</div>
+                <div class="col-sm-9">{{ unit.iccd_tech_spec.misp|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_tech_spec.miss %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Spessore:</div>
+                <div class="col-sm-9">{{ unit.iccd_tech_spec.miss|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.iccd_tech_spec.misu %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Unità di misura:</div>
+                <div class="col-sm-9">{{ unit.iccd_tech_spec.misu|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% endif %}
             {% if unit.iccd_damages.exists %}
-            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Danni</h6>
+            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Stato di conservazione</h6>
             <ul class="list-unstyled">
-                {% for dmg in unit.iccd_damages.all %}<li>{{ dmg.code }} {% if dmg.note %}- {{ dmg.note }}{% endif %}</li>{% endfor %}
+                {% for row in unit.iccd_damages.all %}<li>{{ row.code }}{% if row.code and row.description %} - {% endif %}{{ row.description|default:"" }}</li>{% endfor %}
             </ul>
             {% endif %}
         </div>

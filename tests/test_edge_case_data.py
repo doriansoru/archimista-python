@@ -227,7 +227,7 @@ def run():
         """Creatore con solo tipo."""
         from archimista_python.archive.models import Creator
         creator = Creator.objects.create(creator_type='E', created_by=1, updated_by=1)
-        assert creator.creator_type == 'E'
+        assert creator.creator_type == 'C'  # il codice di Ruby per gli enti
 
         resp = _test_client.get(reverse('archive:creator_list'))
         assert resp.status_code == 200

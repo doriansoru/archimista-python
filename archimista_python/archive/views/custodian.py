@@ -176,7 +176,7 @@ class CustodianUpdateView(View):
 
         custodian_form = CustodianForm(instance=custodian)
         preferred_name_form = CustodianPreferredNameForm(instance=preferred_name)
-        custodian_name_formset = CustodianNameFormSet(instance=custodian)
+        custodian_name_formset = CustodianNameFormSet(instance=custodian, queryset=custodian.custodian_names.filter(preferred=False))
         custodian_identifier_formset = CustodianIdentifierFormSet(instance=custodian)
         custodian_contact_formset = CustodianContactFormSet(instance=custodian)
         custodian_building_formset = CustodianBuildingFormSet(instance=custodian)
@@ -222,7 +222,8 @@ class CustodianUpdateView(View):
 
         custodian_form = CustodianForm(request.POST, instance=custodian)
         preferred_name_form = CustodianPreferredNameForm(request.POST, instance=preferred_name)
-        custodian_name_formset = CustodianNameFormSet(request.POST, instance=custodian)
+        custodian_name_formset = CustodianNameFormSet(
+            request.POST, instance=custodian, queryset=custodian.custodian_names.filter(preferred=False))
         custodian_identifier_formset = CustodianIdentifierFormSet(request.POST, instance=custodian)
         custodian_contact_formset = CustodianContactFormSet(request.POST, instance=custodian)
         custodian_building_formset = CustodianBuildingFormSet(request.POST, instance=custodian)

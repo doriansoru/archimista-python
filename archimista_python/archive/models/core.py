@@ -302,6 +302,12 @@ class Creator(models.Model):
     events = GenericRelation('Event', related_query_name='creator')
     biog_hists = GenericRelation('BiogHist', related_query_name='creator')
 
+    def save(self, *args, **kwargs):
+        # 'E' è il codice degli enti nelle versioni fino alla 0.56 (anche nei loro AEF); Ruby usa 'C'
+        if self.creator_type == 'E':
+            self.creator_type = 'C'
+        super().save(*args, **kwargs)
+
     @property
     def preferred_event(self):
         """Restituisce l'evento preferito (datazione principale) del creatore."""
@@ -388,6 +394,11 @@ class Custodian(models.Model):
     events = GenericRelation('Event', related_query_name='custodian')
     biog_hists = GenericRelation('BiogHist', related_query_name='custodian')
     digital_objects = GenericRelation('DigitalObject', related_query_name='custodian')
+
+    def save(self, *args, **kwargs):
+        # 'P' e 'R' sono i codici fino alla 0.56 (anche nei loro AEF); Ruby usa 'PU' e 'PR'
+        self.legal_status = {'P': 'PU', 'R': 'PR'}.get(self.legal_status, self.legal_status)
+        super().save(*args, **kwargs)
 
     @property
     def preferred_event(self):

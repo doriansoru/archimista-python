@@ -688,14 +688,15 @@ class Exporter:
 
         for card in rows('iccd_card'):
             table(element, 'odd', 'iccd_scheda',
-                  fields(card, ('denomination', 'object_type', 'category', 'age_century')))
+                  fields(card, ('denomination', 'object_type', 'category', 'age_century', 'esc', 'sgtd',
+                                'utf', 'uto', 'pvc', 'ldcn', 'ldcu', 'ldcm')))
             table(element, 'odd', 'iccd_soggetti',
                   ((r.subject_type, r.subject) for r in card.iccd_subjects.all()))
             for author in card.authors.all():
-                table(element, 'odd', 'iccd_autore', fields(author, ('name', 'role', 'biography')))
+                table(element, 'odd', 'iccd_autore', fields(author, ('name', 'role', 'autm', 'biography')))
         for spec in rows('iccd_tech_spec'):
             table(element, 'odd', 'iccd_dati_tecnici',
-                  fields(spec, ('mtcm', 'mtct', 'misa', 'misl', 'misp', 'misu')))
+                  fields(spec, ('mtcm', 'mtct', 'mtc', 'mtx', 'misa', 'misl', 'misp', 'miss', 'misu')))
         table(element, 'odd', 'iccd_danni', ((r.code, r.description) for r in rows('iccd_damages')))
 
     @staticmethod
@@ -1177,9 +1178,14 @@ class Exporter:
             filedesc.remove(publication)
         notes = sub(filedesc, 'notestmt')
         ead_text(notes, 'controlnote', source.abstract, localtype='Notestoriche')
-        for field in ('book_title', 'volume', 'pages', 'related_item', 'related_item_specs',
-                      'institution', 'legacy_description'):
+        for field in ('identifier', 'book_title', 'periodical', 'volume', 'issue', 'pages', 'related_item',
+                      'related_item_specs', 'institution', 'legacy_authors', 'legacy_description'):
             simple(notes, 'controlnote', getattr(source, field), localtype=field)
+        for kind, code in (('fond', 'CA'), ('unit', 'UA'), ('creator', 'SP'), ('custodian', 'SC')):
+            for rel in self.data.source_rows.rows(f'rel_{kind}_sources', source.pk):
+                if not blank(rel.pages):
+                    simple(notes, 'controlnote', f"{ident(code, getattr(rel, f'{kind}_id'))}: {rel.pages}",
+                           localtype='pagineCitate')
         if not len(notes):
             filedesc.remove(notes)
 

@@ -9,23 +9,23 @@
         </div>
         <div class="card-body">
             <h6 class="fw-bold mb-3 border-bottom pb-2">Fonti</h6>
-            {% if unit.relunitsource_set.exists %}
+            {% if unit.rel_unit_sources.exists %}
             <ul class="list-unstyled">
-                {% for rel in unit.relunitsource_set.all %}<li>{{ rel.source }}</li>{% endfor %}
+                {% for rel in unit.rel_unit_sources.all %}<li>{{ rel.source }}{% if rel.pages %}, pp. {{ rel.pages }}{% endif %}</li>{% endfor %}
             </ul>
             {% else %}<p class="text-muted">Nessuna fonte collegata</p>{% endif %}
 
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Voci di indice</h6>
-            {% if unit.relunitheading_set.exists %}
+            {% if unit.rel_unit_headings.exists %}
             <ul class="list-unstyled">
-                {% for rel in unit.relunitheading_set.all %}<li>{{ rel.heading }}</li>{% endfor %}
+                {% for rel in unit.rel_unit_headings.all %}<li>{{ rel.heading }}</li>{% endfor %}
             </ul>
             {% else %}<p class="text-muted">Nessuna voce di indice collegata</p>{% endif %}
 
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Anagrafiche</h6>
-            {% if unit.relunitanagraphic_set.exists %}
+            {% if unit.rel_unit_anagraphics.exists %}
             <ul class="list-unstyled">
-                {% for rel in unit.relunitanagraphic_set.all %}<li>{{ rel.anagraphic }}</li>{% endfor %}
+                {% for rel in unit.rel_unit_anagraphics.all %}<li>{{ rel.anagraphic }}</li>{% endfor %}
             </ul>
             {% else %}<p class="text-muted">Nessuna anagrafica collegata</p>{% endif %}
         </div>

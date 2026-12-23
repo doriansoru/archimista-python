@@ -353,11 +353,10 @@ class UnitDamageForm(forms.ModelForm):
 class UnitUrlForm(forms.ModelForm):
     class Meta:
         model = UnitUrl
-        fields = ['url', 'note', 'position']
+        fields = ['url', 'note']
         widgets = {
             'url': forms.URLInput(attrs={'class': 'form-control'}),
             'note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'position': forms.NumberInput(attrs={'class': 'form-control'}),
         }
 
 class UnitEditorForm(forms.ModelForm):
@@ -398,9 +397,10 @@ class RelUnitHeadingForm(forms.ModelForm):
 class RelUnitSourceForm(forms.ModelForm):
     class Meta:
         model = RelUnitSource
-        fields = ['source']
+        fields = ['source', 'pages']
         widgets = {
             'source': SourceSelect2Widget(),
+            'pages': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Pagine'}),
         }
 
     def __init__(self, *args, **kwargs):

@@ -138,6 +138,39 @@
                         {{ form.abstract }}
                     </div>
 
+                    <!-- Altri dati bibliografici -->
+                    <h5 class="row-header">Altri dati bibliografici</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="{{ form.identifier.id_for_label }}">{{ form.identifier.label }}</label>
+                            {{ form.identifier }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="{{ form.book_title.id_for_label }}">{{ form.book_title.label }}</label>
+                            {{ form.book_title }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="{{ form.periodical.id_for_label }}">{{ form.periodical.label }}</label>
+                            {{ form.periodical }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="{{ form.volume.id_for_label }}">{{ form.volume.label }}</label>
+                            {{ form.volume }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="{{ form.issue.id_for_label }}">{{ form.issue.label }}</label>
+                            {{ form.issue }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="{{ form.pages.id_for_label }}">{{ form.pages.label }}</label>
+                            {{ form.pages }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="{{ form.institution.id_for_label }}">{{ form.institution.label }}</label>
+                            {{ form.institution }}
+                        </div>
+                    </div>
+
                     <!-- URL -->
                     <div id="url_formset" class="mt-4">
                         <h5 class="row-header">Collegamenti</h5>

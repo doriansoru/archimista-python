@@ -66,7 +66,7 @@ try:
     print("Created CustType")
  
     creator = Creator.objects.create(
-        creator_type="E", 
+        creator_type="C", 
         creator_corporate_type=corp_types[0], 
         abstract="Comune storico fondato nel XII secolo.",
         group=group

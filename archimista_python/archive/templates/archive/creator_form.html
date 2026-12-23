@@ -89,7 +89,17 @@ document.addEventListener('DOMContentLoaded', function() {
         addLink.addEventListener('click', function(e) {
             e.preventDefault();
             const forms = formset.querySelectorAll('.formset-item');
-            if (forms.length === 0) return;
+            if (forms.length === 0) {
+                // nessuna riga da copiare: si parte dal modello vuoto
+                const template = document.getElementById(prefix + '-empty-template');
+                if (!template) return;
+                const holder = document.createElement('div');
+                holder.innerHTML = template.innerHTML.replace(/__prefix__/g, formCount);
+                formset.appendChild(holder.firstElementChild);
+                formCount++;
+                totalForms.value = formCount;
+                return;
+            }
 
             const lastForm = forms[forms.length - 1];
 
@@ -161,9 +171,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function updateNameSection() {
         var val = creatorTypeSelect.value;
-        nameCfSection.style.display = (val === 'F' || val === 'E') ? 'block' : 'none';
+        nameCfSection.style.display = (val === 'F' || val === 'C') ? 'block' : 'none';
         namePSection.style.display = (val === 'P') ? 'block' : 'none';
-        corporateTypeWrapper.style.display = (val === 'E') ? 'block' : 'none';
+        corporateTypeWrapper.style.display = (val === 'C') ? 'block' : 'none';
+        // "Note" è in tutte e due le sezioni: si invia solo quella visibile
+        nameCfSection.querySelectorAll('input').forEach(function(f) { f.disabled = (val === 'P'); });
+        namePSection.querySelectorAll('input').forEach(function(f) { f.disabled = (val !== 'P'); });
     }
     creatorTypeSelect.addEventListener('change', updateNameSection);
     updateNameSection();

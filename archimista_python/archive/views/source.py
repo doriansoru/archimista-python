@@ -75,7 +75,7 @@ class SourceCreateView(View):
         })
 
     def post(self, request):
-        type_code = request.POST.get('source_type_code', 1)
+        type_code = request.POST.get('source_type_code') or 1
         form = SourceForm(
             request.POST,
             source_types=_get_source_types(),
@@ -124,7 +124,7 @@ class SourceUpdateView(View):
 
     def post(self, request, pk):
         source = Source.objects.get(pk=pk)
-        type_code = request.POST.get('source_type_code', source.source_type_code or 1)
+        type_code = request.POST.get('source_type_code') or 1
         form = SourceForm(
             request.POST, instance=source,
             source_types=_get_source_types(),

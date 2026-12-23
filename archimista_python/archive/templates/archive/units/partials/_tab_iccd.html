@@ -1,0 +1,81 @@
+{% comment %}
+  Partial: Tab Scheda ICCD del form unità
+  Variabili richieste: iccd_form, iccd_tech_form, iccd_author_formset, iccd_subject_formset, iccd_damage_formset
+{% endcomment %}
+<div class="tab-pane fade" id="iccd" role="tabpanel">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Scheda beni culturali (ICCD)</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for field in iccd_form %}
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}{{ field.errors }}
+                </div>
+                {% endfor %}
+            </div>
+
+            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Autori</h6>
+            {{ iccd_author_formset.management_form }}
+            <div id="{{ iccd_author_formset.prefix }}_formset">
+                {% for row in iccd_author_formset %}
+                <div class="card mb-2 formset-item">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 mb-2">{{ row.name }}{{ row.name.errors }}</div>
+                            <div class="col-md-2 mb-2">{{ row.autm }}{{ row.autm.errors }}</div>
+                            <div class="col-md-2 mb-2">{{ row.role }}{{ row.role.errors }}</div>
+                            <div class="col-md-3 mb-2">{{ row.biography }}{{ row.biography.errors }}</div>
+                            <div class="col-md-2 mb-2">{{ row.id }}{{ row.DELETE }} <label class="form-label small">Elimina</label></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Soggetti</h6>
+            {{ iccd_subject_formset.management_form }}
+            <div id="{{ iccd_subject_formset.prefix }}_formset">
+                {% for row in iccd_subject_formset %}
+                <div class="card mb-2 formset-item">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-7 mb-2">{{ row.subject }}{{ row.subject.errors }}</div>
+                            <div class="col-md-3 mb-2">{{ row.subject_type }}{{ row.subject_type.errors }}</div>
+                            <div class="col-md-2 mb-2">{{ row.id }}{{ row.DELETE }} <label class="form-label small">Elimina</label></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Dati tecnici</h6>
+            <div class="row">
+                {% for field in iccd_tech_form %}
+                <div class="col-md-4 mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}{{ field.errors }}
+                </div>
+                {% endfor %}
+            </div>
+
+            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Stato di conservazione</h6>
+            {{ iccd_damage_formset.management_form }}
+            <div id="{{ iccd_damage_formset.prefix }}_formset">
+                {% for row in iccd_damage_formset %}
+                <div class="card mb-2 formset-item">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 mb-2">{{ row.code }}{{ row.code.errors }}</div>
+                            <div class="col-md-7 mb-2">{{ row.description }}{{ row.description.errors }}</div>
+                            <div class="col-md-2 mb-2">{{ row.id }}{{ row.DELETE }} <label class="form-label small">Elimina</label></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>

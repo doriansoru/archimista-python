@@ -4,6 +4,7 @@ from django.db import models
 class IccdAuthor(models.Model):
     name = models.CharField(max_length=255)
     role = models.CharField(max_length=255, null=True, blank=True)
+    autm = models.CharField(max_length=255, null=True, blank=True, verbose_name="Attribuzione")
     biography = models.TextField(null=True, blank=True, verbose_name="Dati anagrafici/biografia")
 
     class Meta:
@@ -19,6 +20,15 @@ class IccdDescription(models.Model):
     object_type = models.CharField(max_length=255, null=True, blank=True)
     category = models.CharField(max_length=255, null=True, blank=True)
     age_century = models.CharField(max_length=255, null=True, blank=True)
+    # Campi di Archimista Ruby, con le sigle ICCD
+    esc = models.CharField(max_length=255, null=True, blank=True, verbose_name="Ente schedatore (ESC)")
+    sgtd = models.TextField(null=True, blank=True, verbose_name="Indicazioni sul soggetto (SGTD)")
+    utf = models.CharField(max_length=255, null=True, blank=True, verbose_name="Funzione (UTF)")
+    uto = models.CharField(max_length=255, null=True, blank=True, verbose_name="Occasione (UTO)")
+    pvc = models.CharField(max_length=255, null=True, blank=True, verbose_name="Comune e provincia (PVC)")
+    ldcn = models.CharField(max_length=255, null=True, blank=True, verbose_name="Collocazione (LDCN)")
+    ldcu = models.CharField(max_length=255, null=True, blank=True, verbose_name="Spazio viabilistico (LDCU)")
+    ldcm = models.CharField(max_length=255, null=True, blank=True, verbose_name="Raccolta (LDCM)")
     authors = models.ManyToManyField(IccdAuthor, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -52,7 +62,7 @@ class IccdSubject(models.Model):
 
 class IccdDamage(models.Model):
     unit = models.ForeignKey('Unit', on_delete=models.CASCADE, related_name='iccd_damages')
-    code = models.CharField(max_length=50)
+    code = models.CharField(max_length=50, blank=True, default='')
     description = models.TextField(blank=True, null=True)
 
     db_source = models.CharField(max_length=255, blank=True, null=True)
@@ -65,7 +75,7 @@ class IccdDamage(models.Model):
         indexes = [models.Index(fields=['db_source', 'legacy_id'])]
 
     def __str__(self):
-        return self.code
+        return self.code or self.description or ''
 
 
 class IccdTechSpec(models.Model):
@@ -76,6 +86,9 @@ class IccdTechSpec(models.Model):
     misl = models.CharField(max_length=50, blank=True, null=True)
     misp = models.CharField(max_length=50, blank=True, null=True)
     misu = models.CharField(max_length=20, blank=True, null=True)
+    miss = models.CharField(max_length=255, null=True, blank=True, verbose_name="Spessore (MISS)")
+    mtx = models.CharField(max_length=255, null=True, blank=True, verbose_name="Indicazione colore (MTX)")
+    mtc = models.CharField(max_length=255, null=True, blank=True, verbose_name="Materia e tecnica (MTC)")
 
     db_source = models.CharField(max_length=255, blank=True, null=True)
     legacy_id = models.CharField(max_length=255, blank=True, null=True)

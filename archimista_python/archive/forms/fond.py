@@ -251,6 +251,13 @@ class FondUrlForm(forms.ModelForm):
             'position': forms.NumberInput(attrs={'class': 'form-control'}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['position'].required = False
+
+    def clean_position(self):
+        return self.cleaned_data.get('position') or 0
+
 class FondEditorForm(forms.ModelForm):
     class Meta:
         model = FondEditor
@@ -277,9 +284,10 @@ class RelFondHeadingForm(forms.ModelForm):
 class RelFondSourceForm(forms.ModelForm):
     class Meta:
         model = RelFondSource
-        fields = ['source']
+        fields = ['source', 'pages']
         widgets = {
             'source': SourceSelect2Widget(),
+            'pages': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Pagine'}),
         }
 
     def __init__(self, *args, **kwargs):

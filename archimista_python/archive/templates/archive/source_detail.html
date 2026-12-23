@@ -99,6 +99,60 @@
                         <th>Abstract</th>
                         <td>{{ source.abstract|default:"—" }}</td>
                     </tr>
+                    {% if source.identifier %}
+                    <tr>
+                        <th>Identificativo</th>
+                        <td>{{ source.identifier }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if source.book_title %}
+                    <tr>
+                        <th>Titolo del volume</th>
+                        <td>{{ source.book_title }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if source.periodical %}
+                    <tr>
+                        <th>Periodico</th>
+                        <td>{{ source.periodical }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if source.volume %}
+                    <tr>
+                        <th>Volume</th>
+                        <td>{{ source.volume }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if source.issue %}
+                    <tr>
+                        <th>Fascicolo</th>
+                        <td>{{ source.issue }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if source.pages %}
+                    <tr>
+                        <th>Pagine</th>
+                        <td>{{ source.pages }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if source.institution %}
+                    <tr>
+                        <th>Istituzione</th>
+                        <td>{{ source.institution }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if source.legacy_authors %}
+                    <tr>
+                        <th>Autori (vecchie versioni)</th>
+                        <td>{{ source.legacy_authors }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if source.legacy_description %}
+                    <tr>
+                        <th>Descrizione (vecchie versioni)</th>
+                        <td>{{ source.legacy_description }}</td>
+                    </tr>
+                    {% endif %}
                     {% if source_urls %}
                     <tr>
                         <th>Collegamenti</th>

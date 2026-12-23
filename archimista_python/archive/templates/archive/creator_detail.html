@@ -70,11 +70,11 @@
                         <div class="col-sm-9">
                             {% if creator.creator_type == 'P' %}Persona
                             {% elif creator.creator_type == 'F' %}Famiglia
-                            {% elif creator.creator_type == 'E' %}Ente
+                            {% elif creator.creator_type == 'C' %}Ente
                             {% else %}-{% endif %}
                         </div>
                     </div>
-                    {% if creator.creator_type == 'E' and creator.creator_corporate_type %}
+                    {% if creator.creator_type == 'C' and creator.creator_corporate_type %}
                     <div class="row mb-3">
                         <div class="col-sm-3 fw-bold">Tipo di ente:</div>
                         <div class="col-sm-9">{{ creator.creator_corporate_type }}</div>
@@ -202,9 +202,9 @@
                 <div class="card-body">
                     <!-- Fondi -->
                     <h6 class="fw-bold mb-3 border-bottom pb-2">Fondi collegati</h6>
-                    {% if creator.relcreatorfond_set.exists %}
+                    {% if creator.rel_creator_fonds.exists %}
                     <ul class="list-unstyled">
-                        {% for rel in creator.relcreatorfond_set.all %}
+                        {% for rel in creator.rel_creator_fonds.all %}
                         <li><a href="{% url 'archive:fond_detail' rel.fond.pk %}">{{ rel.fond.name }}</a></li>
                         {% endfor %}
                     </ul>
@@ -212,9 +212,9 @@
 
                     <!-- Istituzioni -->
                     <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Relazioni con istituzioni</h6>
-                    {% if creator.relcreatorinstitution_set.exists %}
+                    {% if creator.rel_creator_institutions.exists %}
                     <ul class="list-unstyled">
-                        {% for rel in creator.relcreatorinstitution_set.all %}<li>{{ rel.institution }}</li>{% endfor %}
+                        {% for rel in creator.rel_creator_institutions.all %}<li>{{ rel.institution }}</li>{% endfor %}
                     </ul>
                     {% else %}<p class="text-muted">Nessuna istituzione collegata</p>{% endif %}
 
@@ -242,9 +242,9 @@
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-primary text-white"><h5 class="mb-0">Fonti</h5></div>
                 <div class="card-body">
-                    {% if creator.relcreatorsource_set.exists %}
+                    {% if creator.rel_creator_sources.exists %}
                     <ul class="list-unstyled">
-                        {% for rel in creator.relcreatorsource_set.all %}<li>{{ rel.source }}</li>{% endfor %}
+                        {% for rel in creator.rel_creator_sources.all %}<li>{{ rel.source }}{% if rel.pages %}, pp. {{ rel.pages }}{% endif %}</li>{% endfor %}
                     </ul>
                     {% else %}<p class="text-muted">Nessuna fonte collegata</p>{% endif %}
                 </div>

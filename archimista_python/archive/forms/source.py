@@ -29,6 +29,13 @@ class SourceForm(forms.ModelForm):
             'related_item',
             'related_item_specs',
             'abstract',
+            'identifier',
+            'book_title',
+            'periodical',
+            'volume',
+            'issue',
+            'pages',
+            'institution',
         ]
         widgets = {
             'source_type_code': forms.Select(attrs={'class': 'form-select'}),
@@ -45,6 +52,13 @@ class SourceForm(forms.ModelForm):
             'related_item': forms.TextInput(attrs={'class': 'form-control'}),
             'related_item_specs': forms.TextInput(attrs={'class': 'form-control'}),
             'abstract': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'identifier': forms.TextInput(attrs={'class': 'form-control'}),
+            'book_title': forms.TextInput(attrs={'class': 'form-control'}),
+            'periodical': forms.TextInput(attrs={'class': 'form-control'}),
+            'volume': forms.TextInput(attrs={'class': 'form-control'}),
+            'issue': forms.TextInput(attrs={'class': 'form-control'}),
+            'pages': forms.TextInput(attrs={'class': 'form-control'}),
+            'institution': forms.TextInput(attrs={'class': 'form-control'}),
         }
         labels = {
             'source_type_code': 'Tipologia',
@@ -61,6 +75,13 @@ class SourceForm(forms.ModelForm):
             'related_item': 'Titolo correlato',
             'related_item_specs': 'Note titolo correlato',
             'abstract': 'Abstract',
+            'identifier': 'Identificativo',
+            'book_title': 'Titolo del volume',
+            'periodical': 'Periodico',
+            'volume': 'Volume',
+            'issue': 'Fascicolo',
+            'pages': 'Pagine',
+            'institution': 'Istituzione',
         }
 
     def __init__(self, *args, **kwargs):

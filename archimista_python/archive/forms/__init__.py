@@ -36,7 +36,7 @@ from archimista_python.archive.forms.sc2 import (
 
 from archimista_python.archive.forms.iccd import (
     IccdDescriptionForm, IccdTechSpecForm, IccdSubjectForm, IccdDamageForm,
-    IccdSubjectFormSet, IccdDamageFormSet,
+    IccdSubjectFormSet, IccdDamageFormSet, IccdAuthorFormSet,
 )
 
 from archimista_python.archive.forms.fsc import (

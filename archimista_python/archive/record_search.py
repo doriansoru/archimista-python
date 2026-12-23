@@ -14,7 +14,8 @@ from django.dispatch import receiver
 
 from archimista_python.archive.models import (
     Creator, CreatorIdentifier, CreatorName, Custodian, CustodianIdentifier, CustodianName,
-    Fond, FondIdentifier, FondName, Heading, Project, Sc2, Sc2AttributionReason, Sc2Author,
+    Fond, FondIdentifier, FondName, Heading, IccdDamage, IccdDescription, IccdSubject, IccdTechSpec,
+    Project, Sc2, Sc2AttributionReason, Sc2Author,
     Sc2Commission, Sc2CommissionName, Sc2Technique, Sc2TextualElement, Sc2VisualElement,
     Source, Unit, UnitIdentifier, UnitOtherReferenceNumber,
 )
@@ -30,6 +31,7 @@ FIELD_LABELS = {
     'reference': 'Segnature e identificativi',
     'notes': 'Altri campi e note',
     'sc2': 'Schede speciali SC2',
+    'iccd': 'Scheda ICCD',
 }
 
 # Per ogni tipo e gruppo di campi: (modello, percorso verso la scheda, colonne).
@@ -71,6 +73,13 @@ FIELDS = {
             (Sc2Commission, 'unit', ['cmmc']),
             (Sc2CommissionName, 'sc2_commission__unit', ['cmmn']),
         ],
+        'iccd': [
+            (IccdDescription, 'unit', ['denomination', 'object_type', 'category', 'age_century', 'esc', 'sgtd',
+                                       'utf', 'uto', 'pvc', 'ldcn', 'ldcu', 'ldcm']),
+            (IccdTechSpec, 'unit', ['mtcm', 'mtct', 'mtc', 'mtx']),
+            (IccdSubject, 'iccd_description__unit', ['subject']),
+            (IccdDamage, 'unit', ['code', 'description']),
+        ],
     },
     'creator': {
         'name': [(CreatorName, 'creator', ['name', 'first_name', 'last_name', 'patronymic', 'nickname'])],
@@ -98,7 +107,9 @@ FIELDS = {
         'content': [(Source, 'pk', ['abstract'])],
         'notes': [(Source, 'pk', ['editor', 'publisher', 'place', 'date_string', 'related_item',
                                   'related_item_specs', 'institution', 'volume', 'book_title',
-                                  'legacy_description'])],
+                                  'legacy_description', 'legacy_authors', 'periodical']),
+                  ],
+        'reference': [(Source, 'pk', ['identifier'])],
     },
     'project': {
         'name': [(Project, 'pk', ['name'])],
@@ -120,8 +131,7 @@ FOND_PATHS = {
     'source': ['rel_fond_sources__fond_id', 'rel_unit_sources__unit__fond_id'],
     'project': ['rel_project_fonds__fond_id'],
 }
-# Gli enti sono 'E' se creati qui, 'C' se importati da Archimista Ruby
-CREATOR_TYPES = {'P': ['P'], 'F': ['F'], 'E': ['E', 'C']}
+CREATOR_TYPES = ('P', 'F', 'C')
 
 
 # ─── Confronto dei testi ────────────────────────────────────────────────
@@ -301,7 +311,7 @@ class RecordSearch:
         if kind == 'unit' and self.unit_type:
             qs = qs.filter(Q(unit_type=self.unit_type) | Q(unit_type_term__term_value=self.unit_type))
         if kind == 'creator' and self.creator_type:
-            qs = qs.filter(creator_type__in=CREATOR_TYPES[self.creator_type])
+            qs = qs.filter(creator_type=self.creator_type)
         if self.published_only and any(f.name == 'published' for f in MODELS[kind]._meta.fields):
             qs = qs.filter(published=True)
         condition = self._text_condition(kind)

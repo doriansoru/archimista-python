@@ -24,6 +24,24 @@ Limiti di Archimista 4, non correggibili da qui:
 - nel suo AEF mancano parte degli allegati, e aggiunge un byte in fondo a quelli che scrive;
 - non ha posto per i dati solo Python: note biografiche, eventi dei conservatori, alcuni campi ICCD.
 
+### Scheda ICCD, fonti e correzioni alle maschere (2026-12-23)
+**Prima di usare questa versione: `python manage.py migrate`** (migrazioni `0028` e `0029`).
+- Campi che aveva solo Archimista 4, ora letti e scritti anche qui:
+  - ICCD: `esc sgtd utf uto pvc ldcn ldcu ldcm`, attribuzione dell'autore (`autm`), `mtc mtx miss`;
+  - fonti: identificativo, periodico, fascicolo; pagine citate nei legami con complessi, unità, produttori e conservatori.
+- Unità: nuova scheda "6. Scheda ICCD" nella maschera. **Prima, salvare un'unità svuotava la sua scheda ICCD.** La scheda di dettaglio mostra ora tutti i dati ICCD.
+- Unità: le fonti, voci di indice e anagrafiche già collegate compaiono in modifica (prima no, e non si potevano togliere). Tolto il secondo blocco "Identificativi", che annullava quanto scritto nel primo.
+- Produttori: la maschera veniva sempre rifiutata, perché il nome era inviato senza il prefisso atteso. Per le persone la denominazione è "Cognome, Nome", come in Ruby. Il tipo di legame fra produttori ha le sue voci e salva il nome.
+- Produttori e conservatori: si possono aggiungere righe nei gruppi (fonti, indirizzi, nomi...); prima il pulsante non faceva nulla.
+- Enti e condizione giuridica usano i codici di Ruby (`C`, `PU`, `PR`); prima `E`, `P`, `R`, che Ruby non riconosce. Gli enti importati da Ruby comparivano senza tipo. I dati già presenti e i vecchi AEF si convertono da soli.
+- Conservatori: salvando, il nome principale non perde più il segno di preferito, né la condizione giuridica se importata con un codice fuori elenco.
+- Indirizzi web di unità e conservatori: si salvano; prima erano scartati senza avviso, o bloccavano la maschera.
+- Fonti: errore del server salvando senza tipologia. Titolo del volume, periodico, volume, fascicolo, pagine e istituzione nella maschera.
+- Schede di complessi, unità, produttori e progetti: comparivano "nessun collegamento" anche quando c'erano.
+- Ricerca avanzata: campi ICCD.
+- README: riferimenti ad Archimista 4.0 della Provincia di Lucca.
+- Test: `tests/test_iccd_sources.py`, `tests_e2e/test_iccd_sources.py`.
+
 ### Pagina "Esporta AEF" (2026-12-22)
 - Produceva sempre un file CAT-SAN, qualunque opzione si scegliesse: ora AEF, SAN e ICAR-IMPORT escono come richiesto. L'export dalla scheda del fondo era corretto.
 - Rispettate le caselle non spuntate (oggetti digitali, entità correlate); gli export XML hanno estensione `.zip`.

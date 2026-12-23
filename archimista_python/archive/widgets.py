@@ -74,8 +74,8 @@ class CreatorSelect2Widget(ModelSelect2Widget):
     # Search fields on the Creator model itself
     search_fields = ['residence__icontains']
 
-    def get_queryset(self, request):
-        qs = super().get_queryset(request)
+    def get_queryset(self):
+        qs = super().get_queryset()
         # Prefetch preferred name for display
         return qs.prefetch_related('creator_names')
 
@@ -90,7 +90,7 @@ class CreatorSelect2Widget(ModelSelect2Widget):
 
     def filter_queryset(self, request, term, queryset=None):
         """Override to search through preferred_name as well."""
-        qs = queryset or self.get_queryset(request)
+        qs = queryset or self.get_queryset()
         if not term:
             return qs
 
@@ -112,15 +112,15 @@ class CustodianSelect2Widget(ModelSelect2Widget):
     model = Custodian
     search_fields = ['contact_person__icontains']
 
-    def get_queryset(self, request):
-        return super().get_queryset(request).prefetch_related('custodian_names')
+    def get_queryset(self):
+        return super().get_queryset().prefetch_related('custodian_names')
 
     def label_from_instance(self, obj):
         pn = obj.custodian_names.filter(preferred=True).first()
         return pn.name if pn else f'Conservatore #{obj.pk}'
 
     def filter_queryset(self, request, term, queryset=None):
-        qs = queryset or self.get_queryset(request)
+        qs = queryset or self.get_queryset()
         if not term:
             return qs
 

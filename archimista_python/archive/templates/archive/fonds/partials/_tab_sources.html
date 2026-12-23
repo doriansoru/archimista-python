@@ -14,9 +14,13 @@ Required context variables: rel_fond_source_formset
                 <div class="card mb-2 formset-item">
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-10 mb-2">
+                            <div class="col-md-7 mb-2">
                                 <label class="form-label">{{ form.source.label }}</label>
                                 {{ form.source }}
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label">{{ form.pages.label }}</label>
+                                {{ form.pages }}
                             </div>
                             <div class="col-md-2 mb-2 d-flex align-items-end">
                                 {{ form.DELETE }}

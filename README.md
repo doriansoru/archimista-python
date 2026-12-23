@@ -1,6 +1,6 @@
 # Archimista — Porting Python/Django
 
-Riscrittura in Python/Django di [Archimista](https://github.com/ProgettoArchimista/archimista/), software per la descrizione di archivi storici, originariamente sviluppato in Ruby on Rails.
+Riscrittura in Python/Django di [Archimista](https://github.com/ProgettoArchimista/archimista/), software per la descrizione di archivi storici, originariamente sviluppato in Ruby on Rails. Riprende anche alcune novità di [Archimista 4.0](https://github.com/francesco74/archimista), la versione mantenuta dalla Provincia di Lucca (vedi [Crediti](#crediti)).
 
 ![Schermata della versione Python di Archimista](snapshot.webp)
 
@@ -38,7 +38,9 @@ Il progetto originale Archimista è Copyright © 2011–2019:
 - Politecnico di Milano
 - Regione Piemonte
 
-Questo porting è un'**opera derivata** del progetto originale e deve pertanto
+Questo porting è un'**opera derivata** del progetto originale e, per le parti
+indicate nei [Crediti](#crediti), di Archimista 4.0 della Provincia di Lucca,
+anch'esso sotto GNU GPL v2 o successive. Deve pertanto
 essere distribuito sotto la medesima licenza GPL, ai sensi dell'articolo 2
 della GNU GPL v2.
 
@@ -50,7 +52,7 @@ della GNU GPL v2.
 
 **Promozione e finanziamento** (2018–in corso)
 
-- [Direzione Generale per gli Archivi](http://www.regione.lombardia.it)
+- [Direzione Generale per gli Archivi](http://www.archivi.beniculturali.it/)
 - [ICAR – Istituto Centrale per gli Archivi](http://www.icar.beniculturali.it/)
 - [Regione Lombardia, Direzione Generale Istruzione, Formazione e Cultura](http://www.regione.lombardia.it/wps/portal/istituzionale/HP/istituzione/direzioni-generali/direzione-generale-autonomia-e-cultura)
 - [Università degli Studi di Pavia](http://www.unipv.eu/site/home.html)
@@ -68,7 +70,24 @@ della GNU GPL v2.
 - Soprintendenza archivistica della Lombardia
 
 Per la cronologia completa dei contributi (2010–2018), vedere il file
-[CREDITS.md](../CREDITS.md) nella repository originale.
+[CREDITS.md](https://github.com/ProgettoArchimista/archimista/blob/master/CREDITS.md) nella repository originale.
+
+### Archimista 4.0 (Provincia di Lucca)
+
+[github.com/francesco74/archimista](https://github.com/francesco74/archimista) è la versione adottata
+dalla Rete Documentaria Lucchese, derivata da Archimista 3.1.1 di ICAR e mantenuta dalla
+**Provincia di Lucca, Rete Documentaria Lucchese – sezione Archivi**
+([sito](http://bibliolucca.it/SebinaOpacLUA/article/rete-archivistica-lucchese-sezione-archivi/archivi)).
+Licenza: GNU GPL v2 o successive.
+
+Da lì questo porting ha preso spunto per:
+
+- la ricerca nelle schede, per campo e con filtri;
+- gli export ICAR-IMPORT e SAN;
+- i campi aggiuntivi delle schede ICCD e delle fonti;
+- lo scambio di file AEF, provato nei due sensi con la 4.0.
+
+Il codice è riscritto in Python. Questo progetto non è collegato alla Provincia di Lucca.
 
 ### Porting Python/Django
 
@@ -642,5 +661,6 @@ python clean_vocabularies.py
 ## Riferimenti
 
 - [Sito ufficiale Archimista](https://github.com/ProgettoArchimista/archimista/)
+- [Archimista 4.0, Provincia di Lucca](https://github.com/francesco74/archimista)
 - [Documentazione Django](https://docs.djangoproject.com/)
 - [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)

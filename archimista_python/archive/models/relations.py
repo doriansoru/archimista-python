@@ -113,6 +113,7 @@ class RelCreatorInstitution(models.Model):
 class RelCreatorSource(models.Model):
     creator = models.ForeignKey('Creator', on_delete=models.CASCADE, related_name='rel_creator_sources')
     source = models.ForeignKey('Source', on_delete=models.CASCADE, related_name='rel_creator_sources')
+    pages = models.CharField(max_length=255, null=True, blank=True, verbose_name="Pagine")
 
     db_source = models.CharField(max_length=255, blank=True, null=True)
     legacy_creator_id = models.CharField(max_length=255, blank=True, null=True)
@@ -131,6 +132,7 @@ class RelCreatorSource(models.Model):
 class RelCustodianSource(models.Model):
     custodian = models.ForeignKey('Custodian', on_delete=models.CASCADE, related_name='rel_custodian_sources')
     source = models.ForeignKey('Source', on_delete=models.CASCADE, related_name='rel_custodian_sources')
+    pages = models.CharField(max_length=255, null=True, blank=True, verbose_name="Pagine")
 
     db_source = models.CharField(max_length=255, blank=True, null=True)
     legacy_custodian_id = models.CharField(max_length=255, blank=True, null=True)
@@ -149,6 +151,7 @@ class RelCustodianSource(models.Model):
 class RelFondSource(models.Model):
     fond = models.ForeignKey('Fond', on_delete=models.CASCADE, related_name='rel_fond_sources')
     source = models.ForeignKey('Source', on_delete=models.CASCADE, related_name='rel_fond_sources')
+    pages = models.CharField(max_length=255, null=True, blank=True, verbose_name="Pagine")
 
     db_source = models.CharField(max_length=255, blank=True, null=True)
     legacy_fond_id = models.CharField(max_length=255, blank=True, null=True)
@@ -167,6 +170,7 @@ class RelFondSource(models.Model):
 class RelUnitSource(models.Model):
     unit = models.ForeignKey('Unit', on_delete=models.CASCADE, related_name='rel_unit_sources')
     source = models.ForeignKey('Source', on_delete=models.CASCADE, related_name='rel_unit_sources')
+    pages = models.CharField(max_length=255, null=True, blank=True, verbose_name="Pagine")
 
     db_source = models.CharField(max_length=255, blank=True, null=True)
     legacy_unit_id = models.CharField(max_length=255, blank=True, null=True)

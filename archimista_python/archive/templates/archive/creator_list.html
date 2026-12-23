@@ -36,7 +36,7 @@
                         <td>
                             {% if creator.creator_type == 'P' %}Persona
                             {% elif creator.creator_type == 'F' %}Famiglia
-                            {% elif creator.creator_type == 'E' %}Ente
+                            {% elif creator.creator_type == 'C' %}Ente
                             {% else %}-{% endif %}
                         </td>
                         <td>{{ creator.legal_status|default:"-" }}</td>

@@ -17,12 +17,13 @@ from archimista_python.archive.forms import (
 def _get_dropdown_lists():
     """Restituisce le liste per i dropdown dei formset."""
     from archimista_python.archive.models import Term
+    from archimista_python.archive.forms.creator import association_type_names
     return {
         'fonds_list': Fond.objects.all().order_by('name'),
         'institutions_list': Institution.objects.all().order_by('name'),
         'creators_list': Creator.objects.all().order_by('history'),
         'sources_list': Source.objects.all().order_by('title'),
-        'association_types_list': CreatorAssociationType.objects.all(),
+        'association_types_list': association_type_names(),
         'editing_type_terms': Term.objects.filter(
             vocabulary__name='editors.editing_type'
         ).order_by('position'),
@@ -61,8 +62,8 @@ def _get_preferred_name(creator):
     """Ottiene o crea il nome preferito per un creator."""
     if creator and creator.pk:
         pn = CreatorName.objects.filter(
-            creator=creator, qualifier='A', preferred=True
-        ).first()
+            creator=creator, preferred=True
+        ).order_by('pk').first()
         if pn:
             return pn
     return CreatorName(qualifier='A', preferred=True)
@@ -73,7 +74,7 @@ class CreatorCreateView(View):
 
     def get(self, request, *args, **kwargs):
         creator_form = CreatorForm()
-        preferred_name_form = CreatorPreferredNameForm()
+        preferred_name_form = CreatorPreferredNameForm(prefix='preferred_name')
         creator_names_formset = CreatorOtherNameFormSet()
         creator_urls_formset = CreatorUrlFormSet()
         creator_identifiers_formset = CreatorIdentifierFormSet()
@@ -257,8 +258,8 @@ class CreatorUpdateView(View):
         creator = get_object_or_404(Creator, pk=pk)
         creator_form = CreatorForm(instance=creator)
         preferred_name = _get_preferred_name(creator)
-        preferred_name_form = CreatorPreferredNameForm(instance=preferred_name)
-        creator_names_formset = CreatorOtherNameFormSet(instance=creator)
+        preferred_name_form = CreatorPreferredNameForm(instance=preferred_name, prefix='preferred_name')
+        creator_names_formset = CreatorOtherNameFormSet(instance=creator, queryset=creator.creator_names.filter(preferred=False))
         creator_urls_formset = CreatorUrlFormSet(instance=creator)
         creator_identifiers_formset = CreatorIdentifierFormSet(instance=creator)
         creator_activities_formset = CreatorActivityFormSet(instance=creator)
@@ -297,7 +298,8 @@ class CreatorUpdateView(View):
         creator_form = CreatorForm(request.POST, instance=creator)
         preferred_name = _get_preferred_name(creator)
         preferred_name_form = CreatorPreferredNameForm(request.POST, instance=preferred_name, prefix='preferred_name')
-        creator_names_formset = CreatorOtherNameFormSet(request.POST, instance=creator)
+        creator_names_formset = CreatorOtherNameFormSet(
+            request.POST, instance=creator, queryset=creator.creator_names.filter(preferred=False))
         creator_urls_formset = CreatorUrlFormSet(request.POST, instance=creator)
         creator_identifiers_formset = CreatorIdentifierFormSet(request.POST, instance=creator)
         creator_activities_formset = CreatorActivityFormSet(request.POST, instance=creator)

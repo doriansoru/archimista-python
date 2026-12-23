@@ -60,7 +60,7 @@
                 <button class="nav-link" id="detail-sc2-tab" data-bs-toggle="tab" data-bs-target="#detail-sc2" type="button" role="tab">Scheda SC2/SC3</button>
             </li>
             {% endif %}
-            {% if unit.iccd_card %}
+            {% if unit.iccd_card or unit.iccd_tech_spec or unit.iccd_damages.exists %}
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="detail-iccd-tab" data-bs-toggle="tab" data-bs-target="#detail-iccd" type="button" role="tab">Scheda ICCD</button>
             </li>

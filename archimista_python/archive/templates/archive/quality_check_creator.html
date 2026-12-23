@@ -28,7 +28,7 @@
                     <td>
                         {% if creator.creator_type %}
                             {% if creator.creator_type == 'P' %}Persona
-                            {% elif creator.creator_type == 'E' %}Ente
+                            {% elif creator.creator_type == 'C' %}Ente
                             {% elif creator.creator_type == 'F' %}Famiglia
                             {% else %}{{ creator.creator_type }}{% endif %}
                         {% else %}
@@ -36,7 +36,7 @@
                         {% endif %}
                     </td>
                 </tr>
-                {% if creator.creator_type == 'E' %}
+                {% if creator.creator_type == 'C' %}
                 <tr>
                     <th>Tipologia ente</th>
                     <td>

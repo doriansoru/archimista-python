@@ -20,7 +20,7 @@ class Command(BaseCommand):
 
         # 3. Creator & Custodian
         creator = Creator.objects.create(
-            creator_type="E", 
+            creator_type="C", 
             creator_corporate_type=corp_type, 
             abstract="Comune storico fondato nel XII secolo.",
             group=group

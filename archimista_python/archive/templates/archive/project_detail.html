@@ -160,9 +160,9 @@
                     <h5 class="mb-0">Fondi collegati</h5>
                 </div>
                 <div class="card-body">
-                    {% if project.relprojectfond_set.all %}
+                    {% if project.rel_project_fonds.all %}
                         <div class="list-group list-group-flush">
-                        {% for rel in project.relprojectfond_set.all %}
+                        {% for rel in project.rel_project_fonds.all %}
                             <a href="{% url 'archive:fond_detail' rel.fond.pk %}" class="list-group-item list-group-item-action">
                                 <i class="bi bi-folder2-open me-2 text-primary"></i>
                                 {{ rel.fond.name }}

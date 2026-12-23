@@ -31,8 +31,8 @@
             <tr>
                 <th>Condizione giuridica</th>
                 <td>
-                    {% if custodian.legal_status == 'P' %}Pubblico
-                    {% elif custodian.legal_status == 'R' %}Privato
+                    {% if custodian.legal_status == 'PU' %}Pubblico
+                    {% elif custodian.legal_status == 'PR' %}Privato
                     {% else %}-{% endif %}
                 </td>
             </tr>
@@ -249,11 +249,11 @@
         {% if custodian.sources.exists %}
             <h3 class="section">Fonti</h3>
             <table class="table table-show">
-                {% for source in custodian.sources.all %}
+                {% for rel in custodian.rel_custodian_sources.all %}
                     <tr>
                         <th>Fonte</th>
                         <td>
-                            <a href="{% url 'archive:source_detail' source.pk %}">{{ source }}</a>
+                            <a href="{% url 'archive:source_detail' rel.source.pk %}">{{ rel.source }}</a>{% if rel.pages %}, pp. {{ rel.pages }}{% endif %}
                         </td>
                     </tr>
                 {% endfor %}
