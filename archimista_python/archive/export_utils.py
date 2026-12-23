@@ -1,4 +1,5 @@
 import io
+from xml.sax.saxutils import escape
 from django.http import HttpResponse
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
@@ -6,6 +7,8 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from docx import Document
 from docx.shared import Pt
+
+from archimista_python.archive.textile import plain
 
 def generate_fond_pdf(fond):
     """Genera un PDF con l'inventario del fondo e delle sue unità."""
@@ -28,18 +31,18 @@ def generate_fond_pdf(fond):
     elements = []
     
     # Titolo del Fondo
-    elements.append(Paragraph(f"Inventario: {fond.name}", title_style))
+    elements.append(Paragraph(f"Inventario: {escape(fond.name)}", title_style))
     elements.append(Spacer(1, 12))
     
     # Metadati del Fondo
     if fond.abstract:
         elements.append(Paragraph("Abstract", header_style))
-        elements.append(Paragraph(fond.abstract, body_style))
+        elements.append(Paragraph(escape(plain(fond.abstract)), body_style))
         elements.append(Spacer(1, 12))
         
     if fond.history:
         elements.append(Paragraph("Storia Archivistica", header_style))
-        elements.append(Paragraph(fond.history, body_style))
+        elements.append(Paragraph(escape(plain(fond.history)), body_style))
         elements.append(Spacer(1, 12))
         
     # Unità collegate
@@ -80,11 +83,11 @@ def generate_fond_docx(fond):
     # Metadati
     if fond.abstract:
         doc.add_heading('Abstract', level=1)
-        doc.add_paragraph(fond.abstract)
+        doc.add_paragraph(plain(fond.abstract))
         
     if fond.history:
         doc.add_heading('Storia Archivistica', level=1)
-        doc.add_paragraph(fond.history)
+        doc.add_paragraph(plain(fond.history))
         
     # Unità
     doc.add_heading("Unità d'Archivio", level=1)

@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load archive_textile %}
 {% load archive_links %}
 
 {% block title %}{{ fond.name }} - Archimista{% endblock %}
@@ -100,7 +101,7 @@
                 {% if fond.extent %}
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Entità:</div>
-                    <div class="col-sm-9">{{ fond.extent }}</div>
+                    <div class="col-sm-9">{{ fond.extent|textile }}</div>
                 </div>
                 {% endif %}
 
@@ -144,25 +145,25 @@
                 <!-- Abstract -->
                 {% if fond.abstract %}
                 <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Abstract</h6>
-                <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ fond.abstract }}</div>
+                <div class="p-3 bg-light rounded">{{ fond.abstract|textile }}</div>
                 {% endif %}
 
                 <!-- Descrizione -->
                 {% if fond.description %}
                 <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Descrizione</h6>
-                <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ fond.description }}</div>
+                <div class="p-3 bg-light rounded">{{ fond.description|textile }}</div>
                 {% endif %}
 
                 <!-- Storia archivistica -->
                 {% if fond.history %}
                 <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Storia archivistica</h6>
-                <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ fond.history }}</div>
+                <div class="p-3 bg-light rounded">{{ fond.history|textile }}</div>
                 {% endif %}
 
                 <!-- Nota dell'archivista -->
                 {% if fond.arrangement_note %}
                 <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Nota dell'archivista</h6>
-                <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ fond.arrangement_note }}</div>
+                <div class="p-3 bg-light rounded">{{ fond.arrangement_note|textile }}</div>
                 {% endif %}
             </div>
         </div>
@@ -176,7 +177,7 @@
                 {% if fond.related_materials %}
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Materiali correlati:</div>
-                    <div class="col-sm-9">{{ fond.related_materials }}</div>
+                    <div class="col-sm-9">{{ fond.related_materials|textile }}</div>
                 </div>
                 {% endif %}
                 {% if fond.type_materials %}
@@ -188,7 +189,7 @@
                 {% if fond.note %}
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Note:</div>
-                    <div class="col-sm-9">{{ fond.note }}</div>
+                    <div class="col-sm-9">{{ fond.note|textile }}</div>
                 </div>
                 {% endif %}
 
@@ -225,7 +226,7 @@
                 {% if fond.access_condition_note %}
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Nota accesso:</div>
-                    <div class="col-sm-9">{{ fond.access_condition_note }}</div>
+                    <div class="col-sm-9">{{ fond.access_condition_note|textile }}</div>
                 </div>
                 {% endif %}
                 <div class="row mb-3">
@@ -235,7 +236,7 @@
                 {% if fond.use_condition_note %}
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Nota uso:</div>
-                    <div class="col-sm-9">{{ fond.use_condition_note }}</div>
+                    <div class="col-sm-9">{{ fond.use_condition_note|textile }}</div>
                 </div>
                 {% endif %}
                 <div class="row mb-3">
@@ -245,7 +246,7 @@
                 {% if fond.preservation_note %}
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Nota conservazione:</div>
-                    <div class="col-sm-9">{{ fond.preservation_note }}</div>
+                    <div class="col-sm-9">{{ fond.preservation_note|textile }}</div>
                 </div>
                 {% endif %}
                 {% if fond.description_type_term %}

@@ -2,6 +2,8 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import ListView, DetailView, DeleteView, View
 from django.urls import reverse_lazy
 from django.db import transaction
+from django.db.models import OuterRef, Subquery
+from django.db.models.functions import Lower
 from django.contrib.contenttypes.models import ContentType
 from archimista_python.archive.models import Creator, CreatorName, Fond, Institution, Source, CreatorAssociationType, Event, Term
 from archimista_python.archive.forms import (
@@ -41,7 +43,8 @@ class CreatorListView(ListView):
     paginate_by = 20
 
     def get_queryset(self):
-        return Creator.objects.all().order_by('history')
+        name = CreatorName.objects.filter(creator=OuterRef('pk'), preferred=True).values('name')[:1]
+        return Creator.objects.annotate(sort_name=Lower(Subquery(name))).order_by('sort_name', 'pk')
 
 
 class CreatorDetailView(DetailView):

@@ -6,9 +6,10 @@ from archimista_python.archive.models import (
     RelUnitHeading, RelUnitSource, RelUnitAnagraphic,
     Heading, Source, Anagraphic, Term, Classification,
 )
-from archimista_python.archive.forms.rows import keep_value
+from archimista_python.archive.forms.rows import KeepingForm, keep_value
 from archimista_python.archive.forms.sc2 import SC2_TYPES, sc2_type
 from archimista_python.archive.widgets import (
+    TextileArea,
     HeadingSelect2Widget, SourceSelect2Widget, AnagraphicSelect2Widget,
     FondSelect2Widget, UnitSelect2Widget, ClassificationSelect2Widget, LangSelect2Widget,
     auto_select_threshold,
@@ -16,7 +17,7 @@ from archimista_python.archive.widgets import (
 
 # EventForm e EventFormSet sono definiti in event.py e importati da views
 
-class UnitForm(forms.ModelForm):
+class UnitForm(KeepingForm):
     # Campi a scelta con vocabolari controllati
     unit_type_term = forms.ModelChoiceField(
         queryset=None,
@@ -82,21 +83,23 @@ class UnitForm(forms.ModelForm):
             'physical_container_type', 'physical_container_title', 'physical_container_number',
             'related_materials', 'preservation_term', 'preservation', 'preservation_note',
             'restoration', 'note',
-            'access_condition_term', 'access_condition',
-            'use_condition_term', 'use_condition',
+            'access_condition_term', 'access_condition', 'access_condition_note',
+            'use_condition_term', 'use_condition', 'use_condition_note',
             'medium',
         ]
         widgets = {
             'title': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
             'given_title': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-            'content': forms.Textarea(attrs={'rows': 4, 'class': 'form-control'}),
-            'arrangement_note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'extent': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'physical_description': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
-            'related_materials': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
-            'preservation_note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'restoration': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
+            'content': TextileArea(4),
+            'arrangement_note': TextileArea(2),
+            'extent': TextileArea(2),
+            'physical_description': TextileArea(3),
+            'related_materials': TextileArea(3),
+            'preservation_note': TextileArea(2),
+            'restoration': TextileArea(2),
+            'note': TextileArea(2),
+            'access_condition_note': TextileArea(2),
+            'use_condition_note': TextileArea(2),
             'reference_number': forms.Textarea(attrs={'rows': 1, 'class': 'form-control'}),
             'tmp_reference_number': forms.NumberInput(attrs={'class': 'form-control'}),
             'tmp_reference_string': forms.TextInput(attrs={'class': 'form-control'}),
@@ -145,6 +148,8 @@ class UnitForm(forms.ModelForm):
             'note': 'Appunti di servizio',
             'access_condition': 'Condizione di accesso',
             'use_condition': 'Condizione di riproduzione',
+            'access_condition_note': 'Note alla condizione di accesso',
+            'use_condition_note': 'Note alla condizione di riproduzione',
             'medium': 'Supporto',
         }
 
@@ -153,7 +158,6 @@ class UnitForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.off_list = {}
         # Set Select2 minimum-input-length=0 if few items
         auto_select_threshold(self, 'parent', threshold=20)
         auto_select_threshold(self, 'fond', threshold=20)
@@ -189,18 +193,7 @@ class UnitForm(forms.ModelForm):
         ]
         keep_value(self.fields['file_type'], self.instance.file_type)
 
-        # Preseleziona il termine che corrisponde al testo; un testo fuori vocabolario
-        # (per esempio importato) si vede nella prima voce e resta finché non si sceglie altro
-        for name in self.TERM_FIELDS if self.instance.pk else []:
-            text = getattr(self.instance, name.removesuffix('_term'))
-            if text and not getattr(self.instance, f'{name}_id'):
-                term = self.fields[name].queryset.filter(term_value=text).first()
-                if term:
-                    setattr(self.instance, f'{name}_id', term.pk)
-                    self.initial[name] = term.pk
-                else:
-                    self.fields[name].empty_label = f'{text} (fuori elenco)'
-                    self.off_list[name] = text
+        self.prepare_terms()
 
     def clean(self):
         """Coerenza della gerarchia: stesso fondo del padre, niente cicli, max 3 livelli."""
@@ -246,23 +239,6 @@ class UnitForm(forms.ModelForm):
             _seen.add(child.pk)
             height = max(height, 1 + cls._subtree_height(child, _seen))
         return height
-
-    def save(self, commit=True):
-        """Sincronizza i campi term con i campi testo al salvataggio."""
-        instance = super().save(commit=False)
-        # Sincronizza ogni campo term → campo testo
-        for name in self.TERM_FIELDS:
-            text_field = name.removesuffix('_term')
-            if self.cleaned_data.get(name):
-                setattr(instance, text_field, self.cleaned_data[name].term_value)
-            elif self.cleaned_data.get(text_field):
-                setattr(instance, name, None)
-            elif name in self.off_list:
-                setattr(instance, text_field, self.off_list[name])
-        if commit:
-            instance.save()
-        return instance
-
 
 
 # =============================================================================

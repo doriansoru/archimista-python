@@ -59,6 +59,12 @@ def auto_select_threshold(form, field_name, threshold=HYBRID_THRESHOLD, min_inpu
             widget.data_attrs['data-minimum-input-length'] = str(min_input_length)
 
 
+class TextileArea(forms.Textarea):
+    """Testo in formato Textile, con l'editor visuale (partials/_textile_editor.html nella pagina)."""
+    def __init__(self, rows=3):
+        super().__init__(attrs={'rows': rows, 'class': 'form-control textile'})
+
+
 class FondSelect2Widget(ModelSelect2Widget):
     """Widget Select2 per la selezione di Fondi."""
     model = Fond

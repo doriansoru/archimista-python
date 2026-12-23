@@ -299,7 +299,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
 
             newForm.querySelectorAll('input, textarea').forEach(function(field) {
-                if (field.type !== 'hidden' && field.type !== 'checkbox') field.value = '';
+                if (field.type !== 'hidden' && field.type !== 'checkbox') field.value = field.defaultValue = '';
                 field.checked = false;
             });
             newForm.innerHTML = newForm.innerHTML.replace(new RegExp(`${prefix}-(\\d+)`, 'g'), `${prefix}-${formCount}`);
@@ -359,9 +359,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 const newForm = lastForm.cloneNode(true);
                 newForm.querySelectorAll('input, textarea, select').forEach(function(field) {
                     if (field.type === 'hidden') {
-                        if (field.name.includes('-id')) field.value = '';
+                        if (field.name.includes('-id')) field.value = field.defaultValue = '';
                     } else if (field.type !== 'checkbox') {
-                        field.value = '';
+                        field.value = field.defaultValue = '';
                     } else {
                         field.checked = false;
                     }
@@ -391,4 +391,5 @@ document.addEventListener('DOMContentLoaded', function() {
 {{ form.media }}
 {{ rel_unit_heading_formset.media }}
 
+{% include 'archive/partials/_textile_editor.html' %}
 {% endblock %}

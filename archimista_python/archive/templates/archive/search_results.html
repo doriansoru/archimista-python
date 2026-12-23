@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load archive_textile %}
 
 {% block title %}Risultati Ricerca: {{ query }} - Archimista{% endblock %}
 
@@ -21,7 +22,7 @@
                     <small class="text-muted">ID: {{ fond.id }}</small>
                 </div>
                 {% if fond.abstract %}
-                <p class="mb-1 small text-truncate">{{ fond.abstract }}</p>
+                <p class="mb-1 small text-truncate">{{ fond.abstract|textile_plain }}</p>
                 {% endif %}
             </a>
             {% endfor %}
@@ -39,7 +40,7 @@
                 </div>
                 <small class="text-muted">Fondo: {{ unit.fond.name }}</small>
                 {% if unit.content %}
-                <p class="mb-1 small text-truncate mt-1">{{ unit.content }}</p>
+                <p class="mb-1 small text-truncate mt-1">{{ unit.content|textile_plain }}</p>
                 {% endif %}
             </a>
             {% endfor %}

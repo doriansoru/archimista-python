@@ -10,6 +10,8 @@ from archimista_python.archive.models import (
     InstitutionEditor,
     Term,
 )
+from archimista_python.archive.forms.rows import keep_value
+from archimista_python.archive.widgets import TextileArea
 
 
 # =============================================================================
@@ -30,7 +32,7 @@ class InstitutionForm(forms.ModelForm):
         fields = ['name', 'description', 'note']
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
-            'description': forms.Textarea(attrs={'rows': 5, 'class': 'form-control'}),
+            'description': TextileArea(5),
             'note': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
         }
         labels = {
@@ -78,6 +80,7 @@ class InstitutionEditorForm(forms.ModelForm):
         ).order_by('position')
         choices = [('', '-- Seleziona --')] + [(t.term_value, t.term_value) for t in terms]
         self.fields['editing_type'].choices = choices
+        keep_value(self.fields['editing_type'], self.instance.editing_type)
 
 
 # Formset inline per compilatori

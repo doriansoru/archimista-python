@@ -1,4 +1,5 @@
 from django import forms
+from archimista_python.archive.forms.rows import keep_value
 from django.forms import inlineformset_factory
 
 from archimista_python.archive.models import Source, SourceUrl
@@ -101,6 +102,9 @@ class SourceForm(forms.ModelForm):
                 attrs={'class': 'form-select'},
                 choices=choices
             )
+        for name in ('source_type_code', 'source_subtype_code'):
+            if hasattr(self.fields[name].widget, 'choices'):
+                keep_value(self.fields[name].widget, getattr(self.instance, name))
 
 
 class SourceUrlForm(forms.ModelForm):

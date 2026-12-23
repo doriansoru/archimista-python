@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load archive_textile %}
 {% load archive_links %}
 
 {% block content %}
@@ -90,7 +91,7 @@
             </tr>
             <tr>
                 <th>Cenni storico istituzionali</th>
-                <td>{{ custodian.history|default:"-"|linebreaksbr }}</td>
+                <td>{{ custodian.history|textile|default:"-" }}</td>
             </tr>
             <tr>
                 <th>Contatti</th>
@@ -170,15 +171,15 @@
         <table class="table table-show">
             <tr>
                 <th>Patrimonio</th>
-                <td>{{ custodian.holdings|default:"-"|linebreaksbr }}</td>
+                <td>{{ custodian.holdings|textile|default:"-" }}</td>
             </tr>
             <tr>
                 <th>Politiche di gestione e di acquisizione</th>
-                <td>{{ custodian.collecting_policies|default:"-"|linebreaksbr }}</td>
+                <td>{{ custodian.collecting_policies|textile|default:"-" }}</td>
             </tr>
             <tr>
                 <th>Struttura amministrativa</th>
-                <td>{{ custodian.administrative_structure|default:"-"|linebreaksbr }}</td>
+                <td>{{ custodian.administrative_structure|textile|default:"-" }}</td>
             </tr>
         </table>
 
@@ -187,11 +188,11 @@
         <table class="table table-show">
             <tr>
                 <th>Orari e indicazioni per l'accesso ai fondi</th>
-                <td>{{ custodian.accessibility|default:"-"|linebreaksbr }}</td>
+                <td>{{ custodian.accessibility|textile|default:"-" }}</td>
             </tr>
             <tr>
                 <th>Servizi</th>
-                <td>{{ custodian.services|default:"-"|linebreaksbr }}</td>
+                <td>{{ custodian.services|textile|default:"-" }}</td>
             </tr>
         </table>
 
@@ -214,7 +215,7 @@
                 </tr>
                 <tr>
                     <th>Descrizione</th>
-                    <td>{{ building.description|default:"-"|linebreaksbr }}</td>
+                    <td>{{ building.description|textile|default:"-" }}</td>
                 </tr>
             {% empty %}
                 <tr>

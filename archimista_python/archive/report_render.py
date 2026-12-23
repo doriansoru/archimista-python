@@ -3,33 +3,9 @@
 from django.utils.html import escape
 from django.utils.safestring import mark_safe
 
+from archimista_python.archive.textile import blocks_html
+
 # --- HTML: anteprima nel browser e PDF ----------------------------------------------------
-
-
-def _html_segments(segments):
-    out = []
-    for segment in segments:
-        if isinstance(segment, str):
-            out.append(escape(segment).replace('\n', '<br>'))
-        elif segment[0] == 'link':
-            out.append(f'<a href="{escape(segment[1])}">{escape(segment[2])}</a>')
-        else:
-            tag = 'strong' if segment[0] == 'bold' else 'em'
-            out.append(f'<{tag}>{_html_segments(segment[1])}</{tag}>')
-    return ''.join(out)
-
-
-def _html_blocks(blocks):
-    out = []
-    for kind, lines in blocks:
-        rows = [_html_segments(line) for line in lines]
-        if kind == 'p':
-            out.append(f'<p>{"<br>".join(rows)}</p>')
-        else:
-            tag = 'ol' if kind == 'ordered' else 'ul'
-            out.append(f'<{tag}>{"".join(f"<li>{row}</li>" for row in rows)}</{tag}>')
-    return ''.join(out)
-
 
 def to_html(doc):
     out = []
@@ -41,7 +17,7 @@ def to_html(doc):
         elif kind == 'field':
             _key, caption, blocks = data
             title = f'<p class="fldcaption">{escape(caption)}</p>' if caption else ''
-            out.append(f'<div class="field">{title}{_html_blocks(blocks)}</div>')
+            out.append(f'<div class="field">{title}{blocks_html(blocks)}</div>')
         elif kind == 'number':
             out.append(f'<p class="unit-number">{escape(data[0])}</p>')
         else:

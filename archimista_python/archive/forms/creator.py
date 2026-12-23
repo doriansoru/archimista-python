@@ -7,7 +7,9 @@ from archimista_python.archive.models import (
     RelCreatorCreator, RelCreatorInstitution, RelCreatorSource, RelCreatorFond,
     Institution, Source, Fond, CreatorAssociationType, Term,
 )
+from archimista_python.archive.forms.rows import keep_value
 from archimista_python.archive.widgets import (
+    TextileArea,
     InstitutionSelect2Widget, SourceSelect2Widget, FondSelect2Widget, CreatorSelect2Widget,
     auto_select_threshold,
 )
@@ -29,9 +31,9 @@ class CreatorForm(forms.ModelForm):
             ]),
             'creator_corporate_type': forms.Select(attrs={'class': 'form-select'}),
             'residence': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'abstract': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
-            'history': forms.Textarea(attrs={'rows': 4, 'class': 'form-control'}),
-            'note': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
+            'abstract': TextileArea(3),
+            'history': TextileArea(4),
+            'note': TextileArea(3),
             'published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
         labels = {
@@ -162,6 +164,7 @@ class CreatorEditorForm(forms.ModelForm):
         ).order_by('position')
         choices = [('', '-- Seleziona --')] + [(t.term_value, t.term_value) for t in terms]
         self.fields['editing_type'].choices = choices
+        keep_value(self.fields['editing_type'], self.instance.editing_type)
 
 def association_type_names(current=None):
     """Tipi di legame fra produttori: quelli di Ruby, quelli aggiunti e il valore già presente."""

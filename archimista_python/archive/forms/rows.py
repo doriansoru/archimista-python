@@ -15,6 +15,55 @@ def keep_value(field, value):
         field.choices = [*field.choices, (value, value)]
 
 
+class KeepingForm(forms.ModelForm):
+    """Salvare senza modifiche non cambia i dati.
+
+    - Un campo che la maschera non invia conserva il suo valore, invece di svuotarsi.
+    - TERM_FIELDS: campi 'x_term' (menu del vocabolario) accoppiati al testo 'x'. Il menu parte dal
+      termine uguale al testo; un testo fuori vocabolario (per esempio importato) si legge nella
+      prima voce e resta finché non si sceglie altro.
+    """
+    TERM_FIELDS = ()
+
+    def prepare_terms(self):
+        """Da chiamare in __init__ dopo aver impostato i queryset dei menu."""
+        self.off_list = {}
+        for name in self.TERM_FIELDS if self.instance.pk else []:
+            text = getattr(self.instance, name.removesuffix('_term'))
+            if text and not getattr(self.instance, f'{name}_id'):
+                term = self.fields[name].queryset.filter(term_value=text).first()
+                if term:
+                    setattr(self.instance, f'{name}_id', term.pk)
+                    self.initial[name] = term.pk
+                else:
+                    self.fields[name].empty_label = f'{text} (fuori elenco)'
+                    self.off_list[name] = text
+
+    def _post_clean(self):
+        for name, field in self.fields.items():
+            if field.widget.value_omitted_from_data(self.data, self.files, self.add_prefix(name)):
+                self.cleaned_data.pop(name, None)
+        super()._post_clean()
+
+    def save(self, commit=True):
+        """Allinea il testo al termine scelto nel menu."""
+        instance = super().save(commit=False)
+        for name in self.TERM_FIELDS:
+            text = name.removesuffix('_term')
+            if self.cleaned_data.get(name):
+                setattr(instance, text, self.cleaned_data[name].term_value)
+            elif name in self.cleaned_data and name in self.changed_data and text not in self.changed_data:
+                setattr(instance, text, None)  # voce tolta dal menu
+            elif text in self.changed_data and self.cleaned_data.get(text):
+                setattr(instance, name, None)
+            elif name in self.off_list:
+                setattr(instance, text, self.off_list[name])
+        if commit:
+            instance.save()
+            self._save_m2m()
+        return instance
+
+
 class RowForm(forms.ModelForm):
     WIDTHS = {}  # colonne Bootstrap occupate da ogni campo; 4 se non indicato
 

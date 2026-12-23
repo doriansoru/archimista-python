@@ -8,7 +8,7 @@
                 <h2 class="mb-0">Elimina soggetto conservatore</h2>
             </div>
             <div class="card-body">
-                <p>Sei sicuro di voler eliminare il soggetto conservatore "<strong>{{ custodian.history|truncatewords:5 }}</strong>"?</p>
+                <p>Sei sicuro di voler eliminare il soggetto conservatore "<strong>{{ custodian.preferred_name.name }}</strong>"?</p>
                 <p class="text-danger">Questa operazione non può essere annullata.</p>
                 
                 <form method="post">

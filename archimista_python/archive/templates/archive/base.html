@@ -30,6 +30,7 @@
         .read-only a[href^="/"]:is([href$="/new/"], [href*="/new/?"], [href$="/edit/"], [href$="/delete/"], [href$="/move/"]) {
             display: none !important;
         }
+        .textile > :last-child { margin-bottom: 0; }
     </style>
     {% block extra_media %}{% endblock %}
 </head>

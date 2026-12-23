@@ -8,6 +8,24 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## In sviluppo (dopo v0.56.0)
 
+### Formattazione Textile: schede ed editor visuale (2026-12-23)
+- Schede: grassetto, corsivo, elenchi e collegamenti si vedono formattati invece che con i simboli. Elenchi e risultati di ricerca mostrano il testo senza simboli.
+- Maschere: editor visuale nei testi lunghi, ripreso da Archimista 4 della Provincia di Lucca (Quill 2.0.3, copia locale). Il dato resta Textile. Un campo non toccato si salva identico; il pulsante "Textile" mostra i simboli.
+- Corretto rispetto alla v4: grassetto o corsivo su una parte di parola si estende alla parola intera (prima restavano gli asterischi in vista); un collegamento non ingloba più la parola che segue; "1903. " a inizio riga non diventa un elenco; il tasto Tab passa al campo successivo.
+- Codice: `textile.py`, filtri `textile` e `textile_plain`, widget `TextileArea`, `static/textile/`. Test: `tests/test_textile.py`, `tests_e2e/test_textile.py`.
+
+### Maschere: salvare senza modifiche non cancella più dati (2026-12-23)
+Aprire una scheda e salvarla cancellava alcuni valori che la maschera non mostrava o non trovava nel vocabolario.
+- Complessi: tipologia e tipo di descrizione fuori vocabolario, note su accesso, riproduzione e conservazione. Le tre note ora sono nella maschera.
+- Unità: aggiunte alla maschera le note su accesso e riproduzione, che non si potevano modificare.
+- Conservatori: provincia delle sedi, ora nella maschera.
+- Compilatori (produttori, conservatori, profili): tipo di intervento fuori elenco. Fonti: tipologia fuori elenco. Progetti: tipologia e qualifiche fuori elenco.
+- Un termine tolto dal menu ora si toglie davvero.
+- Righe aggiunte: quella nuova ripeteva i valori della riga precedente già salvata.
+- Elenco dei produttori: mostra il nome, in ordine alfabetico; prima mostrava l'inizio della storia.
+- Export rapido PDF: `&` e `<` nei testi non lo mandano più in errore.
+- Codice: `KeepingForm` in `forms/rows.py`. Test: `tests/test_resave.py`.
+
 ### Report PDF e RTF: contenuto completo e scelta dei campi (2026-12-23)
 **Prima di usare questa versione: `python manage.py migrate`** (migrazione `0031`).
 Prove con ogni campo compilato, in anteprima, PDF e RTF. Anteprima, PDF e RTF hanno ora sempre lo stesso contenuto.

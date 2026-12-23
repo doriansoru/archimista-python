@@ -4,10 +4,13 @@ from archimista_python.archive.models import (
     Project, ProjectUrl, ProjectManager, ProjectStakeholder, RelProjectFond,
     Term, Fond
 )
-from archimista_python.archive.widgets import FondSelect2Widget, auto_select_threshold
+from archimista_python.archive.forms.rows import KeepingForm
+from archimista_python.archive.widgets import TextileArea, FondSelect2Widget, auto_select_threshold
 from datetime import datetime
 
-class ProjectForm(forms.ModelForm):
+class ProjectForm(KeepingForm):
+    TERM_FIELDS = ('project_type_term',)
+
     # Campi a scelta con vocabolari controllati
     project_type_term = forms.ModelChoiceField(
         queryset=None,
@@ -47,8 +50,8 @@ class ProjectForm(forms.ModelForm):
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'project_type': forms.HiddenInput(),
             'status': forms.HiddenInput(),
-            'description': forms.Textarea(attrs={'rows': 5, 'class': 'form-control x-long-content'}),
-            'note': forms.Textarea(attrs={'rows': 3, 'class': 'form-control short-content'}),
+            'description': TextileArea(5),
+            'note': TextileArea(3),
             'published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
         labels = {
@@ -86,12 +89,8 @@ class ProjectForm(forms.ModelForm):
                 self.initial['end_year'] = str(self.instance.end_year)
 
         # Sincronizzazione campi term
+        self.prepare_terms()
         if self.instance.pk:
-            if not self.instance.project_type_term and self.instance.project_type:
-                term = Term.objects.filter(vocabulary__name='projects.project_type', term_value=self.instance.project_type).first()
-                if term:
-                    self.initial['project_type_term'] = term
-            
             if not self.instance.status_term and self.instance.status:
                 term = Term.objects.filter(vocabulary__name='projects.status', position=self.instance.status).first()
                 if term:
@@ -99,15 +98,14 @@ class ProjectForm(forms.ModelForm):
 
     def save(self, commit=True):
         instance = super().save(commit=False)
-        if self.cleaned_data.get('project_type_term'):
-            instance.project_type = self.cleaned_data['project_type_term'].term_value
-        
         if self.cleaned_data.get('status_term'):
             try:
                 instance.status = int(self.cleaned_data['status_term'].position)
             except:
                 instance.status = 0
-                
+        elif 'status_term' in self.cleaned_data and 'status_term' in self.changed_data:
+            instance.status = None
+
         if commit:
             instance.save()
         return instance
@@ -122,7 +120,9 @@ class ProjectUrlForm(forms.ModelForm):
             'position': forms.HiddenInput(),
         }
 
-class ProjectManagerForm(forms.ModelForm):
+class ProjectManagerForm(KeepingForm):
+    TERM_FIELDS = ('qualifier_term',)
+
     qualifier_term = forms.ModelChoiceField(
         queryset=None,
         required=False,
@@ -147,16 +147,12 @@ class ProjectManagerForm(forms.ModelForm):
         self.fields['qualifier_term'].queryset = Term.objects.filter(
             vocabulary__name='project_managers.qualifier'
         ).order_by('position')
+        self.prepare_terms()
         
-    def save(self, commit=True):
-        instance = super().save(commit=False)
-        if self.cleaned_data.get('qualifier_term'):
-            instance.qualifier = self.cleaned_data['qualifier_term'].term_value
-        if commit:
-            instance.save()
-        return instance
 
-class ProjectStakeholderForm(forms.ModelForm):
+class ProjectStakeholderForm(KeepingForm):
+    TERM_FIELDS = ('qualifier_term',)
+
     qualifier_term = forms.ModelChoiceField(
         queryset=None,
         required=False,
@@ -181,14 +177,8 @@ class ProjectStakeholderForm(forms.ModelForm):
         self.fields['qualifier_term'].queryset = Term.objects.filter(
             vocabulary__name='project_stakeholders.qualifier'
         ).order_by('position')
+        self.prepare_terms()
 
-    def save(self, commit=True):
-        instance = super().save(commit=False)
-        if self.cleaned_data.get('qualifier_term'):
-            instance.qualifier = self.cleaned_data['qualifier_term'].term_value
-        if commit:
-            instance.save()
-        return instance
 
 class RelProjectFondForm(forms.ModelForm):
     fond = forms.ModelChoiceField(

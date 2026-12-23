@@ -1,0 +1,18 @@
+/* Editor visuale dei campi Textile (editor.js) */
+.textile-field { position: relative; }
+.textile-field .ql-container { font-family: inherit; font-size: 1rem; }
+.textile-field .ql-toolbar { border-radius: .375rem .375rem 0 0; padding-right: 5.5rem; background: #f8f9fa; }
+.textile-field .ql-container { border-radius: 0 0 .375rem .375rem; background: #fff; }
+.textile-field .ql-editor { max-height: 480px; overflow-y: auto; line-height: 1.5; }
+.textile-field .ql-editor:focus { box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .25); border-radius: 0 0 .375rem .375rem; }
+.textile-field .ql-toolbar button:focus-visible { outline: 2px solid #0d6efd; }
+.textile-field .ql-snow .ql-tooltip { z-index: 10; }
+.textile-field .ql-snow .ql-tooltip::before { content: 'Indirizzo:'; }
+.textile-field .ql-snow .ql-tooltip[data-mode=link]::before { content: 'Indirizzo del collegamento:'; }
+.textile-field .ql-snow .ql-tooltip.ql-editing a.ql-action::after { content: 'Salva'; }
+.textile-field .ql-snow .ql-tooltip a.ql-action::after { content: 'Modifica'; }
+.textile-field .ql-snow .ql-tooltip a.ql-remove::before { content: 'Togli'; }
+.textile-toggle { position: absolute; right: .5rem; top: .45rem; z-index: 2; }
+.textile-field.as-text { padding-top: 2.6rem; }
+.textile-field.as-text .textile-editor, .textile-field:not(.as-text) > textarea { display: none; }
+.textile-notice { font-size: .875em; color: #6c757d; margin-bottom: .25rem; }

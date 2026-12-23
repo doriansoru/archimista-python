@@ -3,6 +3,7 @@ from django.forms import formset_factory, inlineformset_factory
 from archimista_python.archive.models import (
     Unit, IccdAuthor, IccdDescription, IccdTechSpec, IccdSubject, IccdDamage,
 )
+from archimista_python.archive.widgets import TextileArea
 
 # =============================================================================
 # SCHEDE ICCD (Beni Culturali)
@@ -20,7 +21,7 @@ class IccdDescriptionForm(forms.ModelForm):
             'object_type': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Tipo oggetto'}),
             'category': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Categoria'}),
             'age_century': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Secolo'}),
-            'sgtd': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
+            'sgtd': TextileArea(3),
             **{name: forms.TextInput(attrs={'class': 'form-control'})
                for name in ('esc', 'utf', 'uto', 'pvc', 'ldcn', 'ldcu', 'ldcm')},
         }

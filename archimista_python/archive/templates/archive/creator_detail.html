@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load archive_textile %}
 {% load archive_links %}
 
 {% block title %}Soggetto produttore{% endblock %}
@@ -169,17 +170,17 @@
                 <div class="card-body">
                     {% if creator.abstract %}
                     <h6 class="fw-bold mb-3 border-bottom pb-2">Abstract</h6>
-                    <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ creator.abstract }}</div>
+                    <div class="p-3 bg-light rounded">{{ creator.abstract|textile }}</div>
                     {% endif %}
 
                     {% if creator.history %}
                     <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Storia</h6>
-                    <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ creator.history }}</div>
+                    <div class="p-3 bg-light rounded">{{ creator.history|textile }}</div>
                     {% endif %}
 
                     {% if creator.note %}
                     <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Note</h6>
-                    <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ creator.note }}</div>
+                    <div class="p-3 bg-light rounded">{{ creator.note|textile }}</div>
                     {% endif %}
 
                     <!-- Attività -->

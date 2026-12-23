@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load archive_textile %}
 {% load archive_links %}
 
 {% block title %}Dettaglio Progetto: {{ project.name }} - Archimista{% endblock %}
@@ -70,7 +71,7 @@
                     <div class="mt-4">
                         <h6 class="fw-bold border-bottom pb-2">Descrizione</h6>
                         <div class="bg-light p-3 rounded">
-                            {{ project.description|linebreaks }}
+                            {{ project.description|textile }}
                         </div>
                     </div>
                     {% endif %}
@@ -78,7 +79,7 @@
                     {% if project.note %}
                     <div class="mt-4">
                         <h6 class="fw-bold border-bottom pb-2">Annotazioni</h6>
-                        <p>{{ project.note|linebreaks }}</p>
+                        <div>{{ project.note|textile }}</div>
                     </div>
                     {% endif %}
 

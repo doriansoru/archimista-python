@@ -1,4 +1,4 @@
-{% comment %}
+{% load archive_textile %}{% comment %}
   Partial: Scheda ICCD del dettaglio unità
   Variabili richieste: unit
 {% endcomment %}
@@ -42,7 +42,7 @@
             {% if unit.iccd_card.sgtd %}
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Indicazioni sul soggetto:</div>
-                <div class="col-sm-9">{{ unit.iccd_card.sgtd|linebreaksbr }}</div>
+                <div class="col-sm-9">{{ unit.iccd_card.sgtd|textile }}</div>
             </div>
             {% endif %}
             {% if unit.iccd_card.utf %}

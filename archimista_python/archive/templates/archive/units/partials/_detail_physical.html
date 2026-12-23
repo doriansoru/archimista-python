@@ -1,4 +1,4 @@
-{% comment %}
+{% load archive_textile %}{% comment %}
   Partial: Tab Descrizione fisica del dettaglio unità
   Variabili richieste: unit
 {% endcomment %}
@@ -23,7 +23,7 @@
 
             {% if unit.physical_description %}
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Descrizione fisica</h6>
-            <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ unit.physical_description }}</div>
+            <div class="p-3 bg-light rounded">{{ unit.physical_description|textile }}</div>
             {% endif %}
 
             {% if unit.unit_damages.exists %}
@@ -37,17 +37,17 @@
 
             {% if unit.related_materials %}
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Materiali correlati</h6>
-            <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ unit.related_materials }}</div>
+            <div class="p-3 bg-light rounded">{{ unit.related_materials|textile }}</div>
             {% endif %}
 
             {% if unit.restoration %}
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Restauro</h6>
-            <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ unit.restoration }}</div>
+            <div class="p-3 bg-light rounded">{{ unit.restoration|textile }}</div>
             {% endif %}
 
             {% if unit.note %}
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Nota</h6>
-            <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ unit.note }}</div>
+            <div class="p-3 bg-light rounded">{{ unit.note|textile }}</div>
             {% endif %}
 
             {% if unit.physical_container_type or unit.physical_container_title or unit.physical_container_number %}

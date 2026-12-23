@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load archive_textile %}
 {% block title %}{{ document_form.name|default:"Profilo documentario" }} - Archimista{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -20,7 +21,7 @@
                 </tr>
                 <tr>
                     <th>Descrizione</th>
-                    <td>{{ document_form.description|default:"—"|linebreaksbr }}</td>
+                    <td>{{ document_form.description|textile|default:"—" }}</td>
                 </tr>
                 <tr>
                     <th>Note</th>

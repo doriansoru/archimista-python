@@ -7,7 +7,9 @@ from archimista_python.archive.models import (
     RelCustodianSource, RelCustodianFond,
     Source, Fond, Term,
 )
+from archimista_python.archive.forms.rows import KeepingForm, keep_value
 from archimista_python.archive.widgets import (
+    TextileArea,
     SourceSelect2Widget, FondSelect2Widget,
     auto_select_threshold,
 )
@@ -30,12 +32,12 @@ class CustodianForm(forms.ModelForm):
                 ('', '---'), ('PU', 'Pubblico'), ('PR', 'Privato'),
             ]),
             'contact_person': forms.TextInput(attrs={'class': 'form-control'}),
-            'history': forms.Textarea(attrs={'rows': 4, 'class': 'form-control'}),
-            'administrative_structure': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
-            'collecting_policies': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
-            'holdings': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
-            'accessibility': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
-            'services': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
+            'history': TextileArea(4),
+            'administrative_structure': TextileArea(3),
+            'collecting_policies': TextileArea(3),
+            'holdings': TextileArea(3),
+            'accessibility': TextileArea(3),
+            'services': TextileArea(3),
             'published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
         labels = {
@@ -133,14 +135,14 @@ class CustodianContactForm(forms.ModelForm):
         }
 
 
-class CustodianBuildingForm(forms.ModelForm):
+class CustodianBuildingForm(KeepingForm):
     class Meta:
         model = CustodianBuilding
         fields = ['custodian_building_type', 'name', 'description', 'address', 'postcode', 'city', 'state', 'country']
         widgets = {
             'custodian_building_type': forms.TextInput(attrs={'class': 'form-control'}),
             'name': forms.TextInput(attrs={'class': 'form-control'}),
-            'description': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
+            'description': TextileArea(2),
             'address': forms.TextInput(attrs={'class': 'form-control'}),
             'postcode': forms.TextInput(attrs={'class': 'form-control'}),
             'city': forms.TextInput(attrs={'class': 'form-control'}),
@@ -190,6 +192,7 @@ class CustodianEditorForm(forms.ModelForm):
         ).order_by('position')
         choices = [('', '-- Seleziona --')] + [(t.term_value, t.term_value) for t in terms]
         self.fields['editing_type'].choices = choices
+        keep_value(self.fields['editing_type'], self.instance.editing_type)
 
 
 class RelCustodianSourceForm(forms.ModelForm):

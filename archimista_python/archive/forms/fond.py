@@ -6,12 +6,17 @@ from archimista_python.archive.models import (
     RelFondHeading, RelFondSource, RelFondDocumentForm,
     Heading, Source, DocumentForm, Term,
 )
+from archimista_python.archive.forms.rows import KeepingForm
 from archimista_python.archive.widgets import (
+    TextileArea,
     HeadingSelect2Widget, SourceSelect2Widget, DocumentFormSelect2Widget,
     FondSelect2Widget, LangSelect2Widget, auto_select_threshold,
 )
 
-class FondForm(forms.ModelForm):
+class FondForm(KeepingForm):
+    TERM_FIELDS = ('fond_type_term', 'access_condition_term', 'use_condition_term', 'preservation_term',
+                   'description_type_term')
+
     # Campi a scelta con vocabolari controllati
     fond_type_term = forms.ModelChoiceField(
         queryset=None,
@@ -61,20 +66,20 @@ class FondForm(forms.ModelForm):
         ]
         widgets = {
             'name': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'abstract': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
-            'description': forms.Textarea(attrs={'rows': 4, 'class': 'form-control'}),
-            'history': forms.Textarea(attrs={'rows': 4, 'class': 'form-control'}),
-            'arrangement_note': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
-            'extent': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'related_materials': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
+            'abstract': TextileArea(3),
+            'description': TextileArea(4),
+            'history': TextileArea(4),
+            'arrangement_note': TextileArea(3),
+            'extent': TextileArea(2),
+            'related_materials': TextileArea(3),
             'access_condition': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'access_condition_note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
+            'access_condition_note': TextileArea(2),
             'use_condition': forms.TextInput(attrs={'class': 'form-control'}),
-            'use_condition_note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
+            'use_condition_note': TextileArea(2),
             'type_materials': forms.TextInput(attrs={'class': 'form-control'}),
             'preservation': forms.TextInput(attrs={'class': 'form-control'}),
-            'preservation_note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'note': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
+            'preservation_note': TextileArea(2),
+            'note': TextileArea(3),
             'parent': FondSelect2Widget(),
             'fond_type': forms.TextInput(attrs={'class': 'form-control'}),
             'length': forms.NumberInput(attrs={'class': 'form-control'}),
@@ -139,59 +144,7 @@ class FondForm(forms.ModelForm):
             vocabulary__name='fonds.description_type'
         ).order_by('position')
 
-        # Sincronizza fond_type_term con fond_type per pre-selezione corretta
-        if self.instance and self.instance.pk and not self.instance.fond_type_term_id and self.instance.fond_type:
-            matching_term = Term.objects.filter(
-                vocabulary__name='fonds.fond_type',
-                term_value=self.instance.fond_type
-            ).first()
-            if matching_term:
-                self.instance.fond_type_term_id = matching_term.pk
-                self.initial['fond_type_term'] = matching_term.pk
-
-        # Stessa logica per access_condition_term
-        if self.instance and self.instance.pk and not self.instance.access_condition_term_id and self.instance.access_condition:
-            matching_term = Term.objects.filter(
-                vocabulary__name='fonds.access_condition',
-                term_value=self.instance.access_condition
-            ).first()
-            if matching_term:
-                self.instance.access_condition_term_id = matching_term.pk
-                self.initial['access_condition_term'] = matching_term.pk
-
-        # Stessa logica per use_condition_term
-        if self.instance and self.instance.pk and not self.instance.use_condition_term_id and self.instance.use_condition:
-            matching_term = Term.objects.filter(
-                vocabulary__name='fonds.use_condition',
-                term_value=self.instance.use_condition
-            ).first()
-            if matching_term:
-                self.instance.use_condition_term_id = matching_term.pk
-                self.initial['use_condition_term'] = matching_term.pk
-
-        # Stessa logica per preservation_term
-        if self.instance and self.instance.pk and not self.instance.preservation_term_id and self.instance.preservation:
-            matching_term = Term.objects.filter(
-                vocabulary__name='fonds.preservation',
-                term_value=self.instance.preservation
-            ).first()
-            if matching_term:
-                self.instance.preservation_term_id = matching_term.pk
-                self.initial['preservation_term'] = matching_term.pk
-
-    def save(self, commit=True):
-        """Sincronizza i campi term con i campi testo al salvataggio."""
-        instance = super().save(commit=False)
-        for field_name in ['fond_type_term', 'access_condition_term', 'use_condition_term',
-                           'preservation_term']:
-            text_field = field_name.replace('_term', '')
-            if self.cleaned_data.get(field_name):
-                setattr(instance, text_field, self.cleaned_data[field_name].term_value)
-            elif self.cleaned_data.get(text_field):
-                setattr(instance, field_name, None)
-        if commit:
-            instance.save()
-        return instance
+        self.prepare_terms()
 
 
 # =============================================================================

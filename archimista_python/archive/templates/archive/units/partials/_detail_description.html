@@ -1,4 +1,4 @@
-{% comment %}
+{% load archive_textile %}{% comment %}
   Partial: Tab Descrizione del dettaglio unità
   Variabili richieste: unit
 {% endcomment %}
@@ -149,18 +149,18 @@
 
             <!-- Contenuto -->
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Contenuto</h6>
-            <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ unit.content|default:"Nessun contenuto inserito"|default_if_none:"Nessun contenuto inserito" }}</div>
+            <div class="p-3 bg-light rounded">{{ unit.content|textile|default:"Nessun contenuto inserito" }}</div>
 
             <!-- Consistenza -->
             {% if unit.extent %}
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Consistenza</h6>
-            <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ unit.extent }}</div>
+            <div class="p-3 bg-light rounded">{{ unit.extent|textile }}</div>
             {% endif %}
 
             <!-- Nota dell'archivista -->
             {% if unit.arrangement_note %}
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Nota dell'archivista</h6>
-            <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ unit.arrangement_note }}</div>
+            <div class="p-3 bg-light rounded">{{ unit.arrangement_note|textile }}</div>
             {% endif %}
         </div>
     </div>

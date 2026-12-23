@@ -1,4 +1,4 @@
-{% comment %}
+{% load archive_textile %}{% comment %}
   Partial: Tab Accesso del dettaglio unità
   Variabili richieste: unit
 {% endcomment %}
@@ -15,7 +15,7 @@
             {% if unit.access_condition_note %}
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Nota accesso:</div>
-                <div class="col-sm-9">{{ unit.access_condition_note }}</div>
+                <div class="col-sm-9">{{ unit.access_condition_note|textile }}</div>
             </div>
             {% endif %}
             <div class="row mb-3">
@@ -25,7 +25,7 @@
             {% if unit.use_condition_note %}
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Nota uso:</div>
-                <div class="col-sm-9">{{ unit.use_condition_note }}</div>
+                <div class="col-sm-9">{{ unit.use_condition_note|textile }}</div>
             </div>
             {% endif %}
 
@@ -39,7 +39,7 @@
             {% if unit.preservation_note %}
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Nota conservazione:</div>
-                <div class="col-sm-9">{{ unit.preservation_note }}</div>
+                <div class="col-sm-9">{{ unit.preservation_note|textile }}</div>
             </div>
             {% endif %}
         </div>

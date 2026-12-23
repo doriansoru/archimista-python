@@ -95,6 +95,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Step 2: Clone
             const newForm = lastForm.cloneNode(true);
+            ArchimistaTextile.strip(newForm);
 
             // Step 3: Re-initialize Select2 on the ORIGINAL row
             $(lastForm).find('select.django-select2').djangoSelect2();
@@ -110,7 +111,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             newForm.querySelectorAll('input, textarea').forEach(function(field) {
                 if (field.type !== 'hidden' && field.type !== 'checkbox') {
-                    field.value = '';
+                    field.value = field.defaultValue = '';
                 }
                 field.checked = false;
             });
@@ -122,6 +123,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (idInput) idInput.value = '';
 
             formset.appendChild(newForm);
+            ArchimistaTextile.init(newForm);
             $(newForm).trigger('formset:added');
 
             formCount++;
@@ -146,4 +148,5 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- Select2 media (django-select2) -->
 {{ rel_custodian_fond_formset.media }}
 
+{% include 'archive/partials/_textile_editor.html' %}
 {% endblock %}

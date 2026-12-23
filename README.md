@@ -139,6 +139,7 @@ funzionalità implementate, vedere
 - **Import AEF**: compatibilità totale con il formato di esportazione di Archimista Ruby
 - **Export AEF**: round-trip completo (esporta → reimporta senza perdita di dati)
 - **Export CSV**: esportazione unità con filtri
+- **Testo formattato**: grassetto, corsivo, elenchi e collegamenti nei testi lunghi, con un editor visuale che salva in Textile, come Archimista Ruby
 - **Report PDF/RTF**: inventario, progetto e conservatore, con i campi di Ruby più le schede ICCD, fascicolo personale ed edilizia; i campi da stampare si scelgono in "Impostazioni report"
 
 ### Strumenti
@@ -511,7 +512,8 @@ archimista-python/
         │   └── xml_common.py          # Parti comuni agli export XML
         ├── aef_exporter.py            # Compatibilità legacy (thin shim)
         ├── report_content.py          # Campi e struttura dei report
-        └── report_render.py           # Report in HTML (anteprima, PDF) e RTF
+        ├── report_render.py           # Report in HTML (anteprima, PDF) e RTF
+        └── textile.py                 # Formattazione Textile (editor in static/textile/)
 ```
 
 ---

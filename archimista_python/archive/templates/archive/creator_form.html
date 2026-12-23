@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Reset values
             newForm.querySelectorAll('input, textarea').forEach(function(field) {
                 if (field.type !== 'hidden' && field.type !== 'checkbox') {
-                    field.value = '';
+                    field.value = field.defaultValue = '';
                 }
                 field.checked = false;
             });
@@ -188,4 +188,5 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- Select2 media (django-select2) -->
 {{ relcreatorfond_set_formset.media }}
 
+{% include 'archive/partials/_textile_editor.html' %}
 {% endblock %}

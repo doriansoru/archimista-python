@@ -30,7 +30,7 @@
                     <tr>
                         <td>
                             <a href="{% url 'archive:creator_detail' creator.pk %}">
-                                {{ creator.history|truncatewords:5|default:"Senza nome" }}
+                                {{ creator.preferred_name.name|default:"Senza nome" }}
                             </a>
                         </td>
                         <td>

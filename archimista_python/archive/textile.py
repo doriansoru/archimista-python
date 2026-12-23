@@ -7,6 +7,8 @@ _corsivo_, "testo":http://collegamento, elenchi "* " e "# ". Il resto rimane tes
 
 import re
 
+from django.utils.html import escape
+
 LINK = re.compile(r'"([^"\n]+)":(https?://[^\s"<>]+?)(?=[.,;:!?)\]]*(?:\s|\Z))')
 BOLD = re.compile(r'(\A|[\s(\["\'])\*(?=\S)([^*\n]*?\S)\*(?=\Z|[\s.,;:!?)\]"\'])')
 ITALIC = re.compile(r'(\A|[\s(\["\'])_(?=\S)([^_\n]*?\S)_(?=\Z|[\s.,;:!?)\]"\'])')
@@ -82,3 +84,29 @@ def plain(text):
         item = LIST_LINE.match(line)
         out.append(plain_segments(inline(item[2] if item else line)))
     return '\n'.join(out)
+
+
+def segments_html(segments, link_attrs=''):
+    out = []
+    for segment in segments:
+        if isinstance(segment, str):
+            out.append(escape(segment).replace('\n', '<br>'))
+        elif segment[0] == 'link':
+            out.append(f'<a href="{escape(segment[1])}"{link_attrs}>{escape(segment[2])}</a>')
+        else:
+            tag = 'strong' if segment[0] == 'bold' else 'em'
+            out.append(f'<{tag}>{segments_html(segment[1], link_attrs)}</{tag}>')
+    return ''.join(out)
+
+
+def blocks_html(rows, link_attrs=''):
+    """HTML dei blocchi; il testo è sempre passato da escape()."""
+    out = []
+    for kind, lines in rows:
+        lines = [segments_html(line, link_attrs) for line in lines]
+        if kind == 'p':
+            out.append(f'<p>{"<br>".join(lines)}</p>')
+        else:
+            tag = 'ol' if kind == 'ordered' else 'ul'
+            out.append(f'<{tag}>{"".join(f"<li>{line}</li>" for line in lines)}</{tag}>')
+    return ''.join(out)

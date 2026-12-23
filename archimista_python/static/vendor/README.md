@@ -10,3 +10,4 @@ anche senza connessione e non esegue codice scaricato da CDN esterni.
 | bootstrap-icons | bootstrap-icons | 1.10.5 |
 | jstree | jstree | 3.3.12 |
 | fontawesome | @fortawesome/fontawesome-free | 6.4.0 |
+| quill | quill | 2.0.3 (senza la riga `sourceMappingURL`) |
