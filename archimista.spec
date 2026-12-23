@@ -18,6 +18,7 @@ PROJECT = SPECDIR
 # Hidden imports — everything PyInstaller can't auto-detect
 # ---------------------------------------------------------------------------
 hiddenimports = [
+    'archimista_python.formats.it.formats',  # caricato per nome da FORMAT_MODULE_PATH
     # Django core
     'django',
     'django.apps',
@@ -181,10 +182,16 @@ hiddenimports = [
 # ---------------------------------------------------------------------------
 # Data files
 # ---------------------------------------------------------------------------
-from PyInstaller.utils.hooks import collect_data_files
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 # File statici e template di Django admin e Select2 (serviti dall'app stessa)
 datas = collect_data_files('django') + collect_data_files('django_select2')
+# Windows non ha i fusi orari di sistema: servono a TIME_ZONE
+try:
+    datas += collect_data_files('tzdata')
+    hiddenimports += collect_submodules('tzdata')
+except Exception:
+    pass
 
 # HTML templates
 templates_dir = PROJECT / 'archimista_python' / 'archive' / 'templates'

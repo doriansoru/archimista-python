@@ -40,16 +40,12 @@
                     <tr>
                         <th style="width:200px">Tipologia</th>
                         <td>
-                            {% if source.source_type_code %}
-                                {{ source.source_type_code }}
-                            {% else %}
-                                —
-                            {% endif %}
+                            {{ source.type_label|capfirst|default:"—" }}
                         </td>
                     </tr>
                     <tr>
                         <th>Tipologia specifica</th>
-                        <td>{{ source.source_subtype_code|default:"—" }}</td>
+                        <td>{{ source.subtype_label|capfirst|default:"—" }}</td>
                     </tr>
                     <tr>
                         <th>Sigla</th>

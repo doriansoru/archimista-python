@@ -124,6 +124,7 @@ class FondForm(KeepingForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['name'].required = True
         # Set Select2 minimum-input-length=0 if few items (shows all options immediately)
         auto_select_threshold(self, 'parent', threshold=20)
 

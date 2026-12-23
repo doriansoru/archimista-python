@@ -21,6 +21,7 @@
     </div>
 
     <form method="post" class="needs-validation" novalidate>
+{% include 'archive/partials/_form_errors.html' %}
         {% csrf_token %}
 
         <!-- Tab Navigation - Allineata ad Archimista Ruby -->

@@ -398,7 +398,7 @@
                     {% if row.depth %}<span class="text-muted" aria-hidden="true">└</span>{% endif %}
                     <input type="checkbox" class="requires-edit unit-checkbox form-check-input" value="{{ unit.pk }}" data-unit-title="{{ unit.title|default:'Senza titolo' }}">
                     <div>
-                        <h6 class="mb-0 fw-bold">{{ unit.title|default:"Senza titolo" }}</h6>
+                        <h6 class="mb-0 fw-bold"><a href="{% url 'archive:unit_detail' unit.pk %}" class="text-decoration-none">{{ unit.title|default:"Senza titolo" }}</a></h6>
                         <small class="text-muted">{{ unit.unit_type|default:"Unità" }} | {{ unit.reference_number|default:"No segnatura" }}</small>
                     </div>
                 </div>
@@ -418,7 +418,7 @@
             <div class="p-4 text-center text-muted fst-italic">
                 Nessuna unità registrata per questo fondo.
                 {% if fond.children.exists %}
-                    Vedi le <a href="#serie-sottofondi" class="alert-link">serie e i sottofondi</a> qui sotto.
+                    Vedi le <a href="#serie-sottofondi" class="alert-link">serie e i sottofondi</a> qui sopra.
                 {% else %}
                     <a href="{% url 'archive:unit_create' %}?fond={{ fond.pk }}" class="alert-link">Aggiungine una ora</a>.
                 {% endif %}

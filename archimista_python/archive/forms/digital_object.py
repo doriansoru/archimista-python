@@ -1,4 +1,5 @@
 from django import forms
+from django.db import transaction
 from archimista_python.archive.models import DigitalObject
 
 
@@ -34,6 +35,7 @@ class DigitalObjectForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['title'].required = False
+        self.fields['asset_file'].required = self.instance.pk is None  # uno importato può esserne privo
         self.fields['published'].initial = True
 
     def clean_asset_file(self):
@@ -60,7 +62,12 @@ class DigitalObjectForm(forms.ModelForm):
         """Salva il file uploadato nel campo asset."""
         instance = super().save(commit=False)
         f = self.cleaned_data.get('asset_file')
-        if f and not instance.asset:
+        if f:
+            if instance.asset:
+                # il file nuovo prende il posto del vecchio: nome, tipo e dimensione si rileggono
+                old, storage = instance.asset.name, instance.asset.storage
+                transaction.on_commit(lambda: storage.delete(old))
+                instance.asset_file_name = instance.asset_content_type = ''
             instance.asset = f
         if commit:
             instance.save()

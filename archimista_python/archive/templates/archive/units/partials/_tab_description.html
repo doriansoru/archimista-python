@@ -9,12 +9,6 @@
             <h5 class="mb-0">Descrizione</h5>
         </div>
         <div class="card-body">
-            {% if form.errors %}
-            <div class="alert alert-danger">
-                <strong>Attenzione:</strong> ci sono errori nel form. Controlla i campi sottostanti.
-            </div>
-            {% endif %}
-
             <!-- Contesto -->
             <h6 class="fw-bold mb-3 border-bottom pb-2">Contesto</h6>
             <div class="row">
@@ -86,7 +80,7 @@
             <!-- Titolo -->
             <div class="row mt-3">
                 <div class="col-md-10">
-                    <label for="{{ form.title.id_for_label }}" class="form-label">{{ form.title.label }}</label>
+                    <label for="{{ form.title.id_for_label }}" class="form-label">{{ form.title.label }} <span class="text-danger">*</span></label>
                     {{ form.title }}
                     {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors }}</div>{% endif %}
                 </div>

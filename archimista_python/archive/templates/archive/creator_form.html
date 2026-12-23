@@ -12,6 +12,8 @@
     </div>
 
     <form method="post" class="needs-validation" novalidate>
+{% include 'archive/partials/_form_errors.html' with form=creator_form %}
+{% include 'archive/partials/_form_errors.html' with form=preferred_name_form %}
         {% csrf_token %}
 
         <ul class="nav nav-tabs mb-3" id="creatorTabs" role="tablist">
@@ -73,6 +75,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var val = creatorTypeSelect.value;
         nameCfSection.style.display = (val === 'F' || val === 'C') ? 'block' : 'none';
         namePSection.style.display = (val === 'P') ? 'block' : 'none';
+        document.getElementById('preferred_name_hint').hidden = !!val;
         corporateTypeWrapper.style.display = (val === 'C') ? 'block' : 'none';
         // "Note" è in tutte e due le sezioni: si invia solo quella visibile
         nameCfSection.querySelectorAll('input').forEach(function(f) { f.disabled = (val === 'P'); });

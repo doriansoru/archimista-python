@@ -124,7 +124,7 @@ def run():
     test("Fonti: pagine nei legami con complessi, unità, produttori, conservatori", _test_pages)
 
     def _test_source():
-        source = m.Source.objects.create(title='Articolo')
+        source = m.Source.objects.create(title='Articolo', short_title='A', source_type_code=1)
         url = reverse('archive:source_edit', args=[source.pk])
         extra = {'identifier': 'ID-7', 'book_title': 'Miscellanea', 'periodical': 'Rassegna', 'volume': 'XII',
                  'issue': 'n. 3', 'pages': '5-9', 'institution': 'Istituto'}

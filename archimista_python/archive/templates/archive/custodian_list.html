@@ -11,9 +11,9 @@
     <div class="span12">
         <div id="index-controls" class="d-flex justify-content-between align-items-center mb-3">
             <a href="{% url 'archive:custodian_create' %}" class="btn btn-sm btn-primary new">Nuovo</a>
-            <form method="get" class="form-search">
+            <form method="get" class="form-search d-flex gap-2">
                 <input type="text" name="q" value="{{ search_query }}" class="search-query form-control" placeholder="Denominazione">
-                <button type="submit" class="btn btn-small">Cerca</button>
+                <button type="submit" class="btn btn-outline-primary">Cerca</button>
             </form>
         </div>
 

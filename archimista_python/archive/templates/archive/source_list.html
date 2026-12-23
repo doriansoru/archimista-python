@@ -48,7 +48,7 @@
                     <td>
                         {{ s.formatted_source }}
                         {% if s.source_type_code %}
-                        <span class="text-muted small">[{{ s.get_source_type_display }}]</span>
+                        <span class="text-muted small">[{{ s.type_label|capfirst }}]</span>
                         {% endif %}
                     </td>
                     <td>{{ s.updated_at|date:"d/m/Y H:i" }}</td>

@@ -7,12 +7,7 @@
     <a href="{% url 'archive:heading_list' %}" class="btn btn-secondary">&larr; Torna alle voci di indice</a>
 </div>
 
-{% if form.errors %}
-<div class="alert alert-danger">
-    <strong>Errore:</strong> Correggi gli errori nel form.
-    {{ form.errors }}
-</div>
-{% endif %}
+{% include 'archive/partials/_form_errors.html' %}
 
 <form method="post">
     {% csrf_token %}

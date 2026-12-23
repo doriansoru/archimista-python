@@ -111,6 +111,18 @@ class Source(models.Model):
     class Meta:
         db_table = 'sources'
 
+    @staticmethod
+    def _type_name(code):
+        return SourceType.objects.filter(code=code).values_list('source_type', flat=True).first() or code if code else ''
+
+    @property
+    def type_label(self):
+        return self._type_name(self.source_type_code)
+
+    @property
+    def subtype_label(self):
+        return self._type_name(self.source_subtype_code)
+
     def __str__(self):
         return str(self.short_title or self.title)
 
@@ -386,7 +398,7 @@ class Anagraphic(models.Model):
         indexes = [models.Index(fields=['db_source', 'legacy_id'])]
 
     def __str__(self):
-        return f'{self.surname}, {self.name}' if self.name or self.surname else 'Anagrafica'
+        return ', '.join(part for part in (self.surname, self.name) if part) or 'Anagrafica'
 
 
 class Place(models.Model):

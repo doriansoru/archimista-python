@@ -158,6 +158,7 @@ class UnitForm(KeepingForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['title'].required = True
         # Set Select2 minimum-input-length=0 if few items
         auto_select_threshold(self, 'parent', threshold=20)
         auto_select_threshold(self, 'fond', threshold=20)
@@ -200,6 +201,8 @@ class UnitForm(KeepingForm):
         cleaned = super().clean()
         parent = cleaned.get('parent')
         if parent is None:
+            if cleaned.get('fond') is None and 'fond' not in self.errors:
+                self.add_error('fond', 'Scegli il complesso archivistico: senza, l\'unità non comparirebbe nell\'albero.')
             return cleaned
 
         # Il fondo segue quello dell'unità padre

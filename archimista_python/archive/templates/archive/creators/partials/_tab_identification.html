@@ -9,7 +9,7 @@ Required context variables: creator_form, preferred_name_form, creator_names_for
             <!-- Tipo, Tipo corporate, Pubblicato -->
             <div class="row mb-3">
                 <div class="col-md-2">
-                    <label for="{{ creator_form.creator_type.id_for_label }}" class="form-label">Tipo</label>
+                    <label for="{{ creator_form.creator_type.id_for_label }}" class="form-label">Tipo <span class="text-danger">*</span></label>
                     {{ creator_form.creator_type }}
                 </div>
                 <div class="col-md-5" id="corporate_type_wrapper" style="display:none;">
@@ -23,6 +23,8 @@ Required context variables: creator_form, preferred_name_form, creator_names_for
                     </div>
                 </div>
             </div>
+
+            <p id="preferred_name_hint" class="form-text">Scegli il tipo: compaiono i campi per la denominazione.</p>
 
             <!-- Denominazione (Ente/Famiglia) -->
             <div id="preferred_name_cf" style="display:none;">
@@ -61,6 +63,12 @@ Required context variables: creator_form, preferred_name_form, creator_names_for
             <!-- Altre denominazioni -->
             <h5 class="row-header mt-3">Altre denominazioni</h5>
             {{ creator_names_formset.management_form }}
+            <div class="row small text-muted">
+                    <div class="col-md-3">{{ creator_names_formset.empty_form.name.label }}</div>
+                    <div class="col-md-3">{{ creator_names_formset.empty_form.qualifier.label }}</div>
+                    <div class="col-md-4">{{ creator_names_formset.empty_form.note.label }}</div>
+                    <div class="col-md-2"></div>
+            </div>
             <div id="creator_names_formset">
                 {% for form in creator_names_formset %}
                 <div class="row mb-2 formset-item">
@@ -79,6 +87,11 @@ Required context variables: creator_form, preferred_name_form, creator_names_for
             <!-- URL -->
             <h5 class="row-header mt-3">URL</h5>
             {{ creator_urls_formset.management_form }}
+            <div class="row small text-muted">
+                    <div class="col-md-6">{{ creator_urls_formset.empty_form.url.label }}</div>
+                    <div class="col-md-4">{{ creator_urls_formset.empty_form.note.label }}</div>
+                    <div class="col-md-2"></div>
+            </div>
             <div id="creator_urls_formset">
                 {% for form in creator_urls_formset %}
                 <div class="row mb-2 formset-item">
@@ -96,6 +109,12 @@ Required context variables: creator_form, preferred_name_form, creator_names_for
             <!-- Identificativi -->
             <h5 class="row-header mt-3">Identificativi</h5>
             {{ creator_identifiers_formset.management_form }}
+            <div class="row small text-muted">
+                    <div class="col-md-3">{{ creator_identifiers_formset.empty_form.identifier.label }}</div>
+                    <div class="col-md-3">{{ creator_identifiers_formset.empty_form.identifier_source.label }}</div>
+                    <div class="col-md-4">{{ creator_identifiers_formset.empty_form.note.label }}</div>
+                    <div class="col-md-2"></div>
+            </div>
             <div id="creator_identifiers_formset">
                 {% for form in creator_identifiers_formset %}
                 <div class="row mb-2 formset-item">
@@ -120,6 +139,11 @@ Required context variables: creator_form, preferred_name_form, creator_names_for
             <!-- Condizione giuridica -->
             <h5 class="row-header mt-3">Condizione giuridica</h5>
             {{ creator_legal_statuses_formset.management_form }}
+            <div class="row small text-muted">
+                    <div class="col-md-4">{{ creator_legal_statuses_formset.empty_form.legal_status.label }}</div>
+                    <div class="col-md-6">{{ creator_legal_statuses_formset.empty_form.note.label }}</div>
+                    <div class="col-md-2"></div>
+            </div>
             <div id="creator_legal_statuses_formset">
                 {% for form in creator_legal_statuses_formset %}
                 <div class="row mb-2 formset-item">

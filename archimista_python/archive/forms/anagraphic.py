@@ -32,9 +32,7 @@ class AnagraphicForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Ruby: name e surname sono obbligatori
-        self.fields['name'].required = True
-        self.fields['surname'].required = True
+        self.fields['name'].required = True  # il cognome no, come in Ruby
 
 
 # Formset inline per AnagIdentifier (Codice identificativo)

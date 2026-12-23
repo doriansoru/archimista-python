@@ -6,15 +6,9 @@
     <a href="{% url 'archive:source_list' %}" class="btn btn-sm btn-secondary">&larr; Torna alle fonti</a>
 </div>
 
-{% if form.is_bound %}
-<div class="alert alert-danger">
-    <strong>Errore:</strong> correggi i campi evidenziati.
-    {{ form.errors }}
-    {{ url_formset.errors }}
-</div>
-{% endif %}
+{% include 'archive/partials/_form_errors.html' with formset=url_formset %}
 
-<form method="post" id="source-form">
+<form method="post" id="source-form" novalidate>
     {% csrf_token %}
 
     <div class="tabbable mb-4">

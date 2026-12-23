@@ -20,10 +20,11 @@
         </div>
     </div>
 
-    {% if fond_form.is_bound %}
+    {% if fond_form.is_bound and not fond_form.errors %}
     <div class="alert alert-danger">Scheda non salvata: correggi i campi evidenziati.</div>
     {% endif %}
     <form method="post" class="needs-validation" novalidate>
+{% include 'archive/partials/_form_errors.html' with form=fond_form %}
         {% csrf_token %}
 
         <!-- Tab Navigation -->

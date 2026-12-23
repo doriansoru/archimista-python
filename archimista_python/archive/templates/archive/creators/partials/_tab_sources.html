@@ -7,6 +7,11 @@ Required context variables: relcreatorsource_set_formset
         <div class="card-body">
             <h5>Fonti</h5>
             {{ relcreatorsource_set_formset.management_form }}
+            <div class="row small text-muted">
+                    <div class="col-md-7">{{ relcreatorsource_set_formset.empty_form.source.label }}</div>
+                    <div class="col-md-3">{{ relcreatorsource_set_formset.empty_form.pages.label }}</div>
+                    <div class="col-md-2"></div>
+            </div>
             <div id="relcreatorsource_set_formset">
                 {% for form in relcreatorsource_set_formset %}
                 <div class="row mb-2 formset-item">

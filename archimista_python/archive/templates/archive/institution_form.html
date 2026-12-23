@@ -6,13 +6,7 @@
     <a href="{% url 'archive:institution_list' %}" class="btn btn-sm btn-secondary">&larr; Torna ai profili istituzionali</a>
 </div>
 
-{% if form.errors or editor_formset.errors %}
-<div class="alert alert-danger">
-    <strong>Errore:</strong> correggi i campi evidenziati.
-    {{ form.errors }}
-    {{ editor_formset.errors }}
-</div>
-{% endif %}
+{% include 'archive/partials/_form_errors.html' with formset=editor_formset %}
 
 <form method="post" id="institution-form">
     {% csrf_token %}

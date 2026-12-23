@@ -26,6 +26,11 @@ Required context variables: creator_form, event_formset
             <!-- Attività -->
             <h5 class="row-header mt-3">Attività</h5>
             {{ creator_activities_formset.management_form }}
+            <div class="row small text-muted">
+                    <div class="col-md-6">{{ creator_activities_formset.empty_form.activity.label }}</div>
+                    <div class="col-md-4">{{ creator_activities_formset.empty_form.note.label }}</div>
+                    <div class="col-md-2"></div>
+            </div>
             <div id="creator_activities_formset">
                 {% for form in creator_activities_formset %}
                 <div class="row mb-2 formset-item">

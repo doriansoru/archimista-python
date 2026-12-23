@@ -781,7 +781,7 @@ class Exporter:
         root = self.record('scons', 'SC', custodian, SCONS, 'scons')
         info = sub(root, 'info')
         for editor in rows('custodian_editors'):
-            when = editor.edited_at or editor.created_at
+            when = editor.edited_at or timezone.localtime(editor.created_at)
             event = sub(info, 'evento', tipoEvento=SCONS_EVENT_TYPES.get(event_type(editor), 'altro'),
                         dataEvento=when.strftime('%Y-%m-%dT%H:%M:%S'), tipologia=editor.editing_type)
             agent = sub(event, 'agente', tipo='persona')

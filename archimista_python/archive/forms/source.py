@@ -89,6 +89,8 @@ class SourceForm(forms.ModelForm):
         source_types = kwargs.pop('source_types', None)
         source_subtypes = kwargs.pop('source_subtypes', None)
         super().__init__(*args, **kwargs)
+        for name in ('source_type_code', 'short_title', 'title'):
+            self.fields[name].required = True
 
         if source_types:
             choices = [('', '---')] + [(t.code, t.source_type.capitalize()) for t in source_types]

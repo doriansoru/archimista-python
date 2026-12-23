@@ -33,6 +33,7 @@
         </nav>
 
         <form method="post" class="needs-validation" novalidate>
+{% include 'archive/partials/_form_errors.html' %}
             {% csrf_token %}
 
             <!-- Hidden fields (allineato a Ruby _form.html.erb) -->

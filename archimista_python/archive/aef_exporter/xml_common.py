@@ -6,6 +6,7 @@ date, nomi, lettura a blocchi delle tabelle collegate e file degli oggetti digit
 import logging
 import os
 import re
+from django.utils import timezone
 from collections import defaultdict
 from urllib.parse import quote
 
@@ -91,6 +92,9 @@ def write_xml(root, path, stop=()):
 
 
 def timestamp(value):
+    """Senza fuso orario, come vogliono i tracciati: quindi nell'ora locale."""
+    if timezone.is_aware(value):
+        value = timezone.localtime(value)
     return value.strftime('%Y-%m-%dT%H:%M:%S')
 
 

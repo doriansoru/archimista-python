@@ -1,3 +1,4 @@
+from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from django.http import JsonResponse
 from django.shortcuts import render
@@ -332,7 +333,7 @@ def tree_trashed_children(request, root_id):
             'text': fond.name or 'Senza nome',
             'children': fond.children.filter(trashed=True).exists(),
             'type': 'fond',
-            'data': {'is_root': False, 'trashed': True, 'updated_at': fond.updated_at.strftime('%Y-%m-%d %H:%M') if fond.updated_at else ''}
+            'data': {'is_root': False, 'trashed': True, 'updated_at': timezone.localtime(fond.updated_at).strftime('%d/%m/%Y %H:%M') if fond.updated_at else ''}
         }
         return node
 

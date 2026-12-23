@@ -26,7 +26,7 @@ class UnitCreateView(View):
     template_name = 'archive/unit_form.html'
 
     def get(self, request, *args, **kwargs):
-        fond_id = request.GET.get('fond_id')
+        fond_id = request.GET.get('fond_id') or request.GET.get('fond')
         parent_id = request.GET.get('parent_id')
 
         initial = {}

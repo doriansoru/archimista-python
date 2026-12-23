@@ -8,6 +8,10 @@ Required context variables: relcreatorfond_set_formset, relcreatorinstitution_se
         <div class="card-body">
             <h5>Relazioni con fondi</h5>
             {{ relcreatorfond_set_formset.management_form }}
+            <div class="row small text-muted">
+                    <div class="col-md-10">{{ relcreatorfond_set_formset.empty_form.fond.label }}</div>
+                    <div class="col-md-2"></div>
+            </div>
             <div id="relcreatorfond_set_formset">
                 {% for form in relcreatorfond_set_formset %}
                 <div class="row mb-2 formset-item">
@@ -23,6 +27,10 @@ Required context variables: relcreatorfond_set_formset, relcreatorinstitution_se
 
             <h5 class="mt-4">Relazioni con istituzioni</h5>
             {{ relcreatorinstitution_set_formset.management_form }}
+            <div class="row small text-muted">
+                    <div class="col-md-10">{{ relcreatorinstitution_set_formset.empty_form.institution.label }}</div>
+                    <div class="col-md-2"></div>
+            </div>
             <div id="relcreatorinstitution_set_formset">
                 {% for form in relcreatorinstitution_set_formset %}
                 <div class="row mb-2 formset-item">
@@ -38,6 +46,11 @@ Required context variables: relcreatorfond_set_formset, relcreatorinstitution_se
 
             <h5 class="mt-4">Relazioni con altri soggetti produttori</h5>
             {{ rel_creator_creators_formset.management_form }}
+            <div class="row small text-muted">
+                    <div class="col-md-5">{{ rel_creator_creators_formset.empty_form.related_creator.label }}</div>
+                    <div class="col-md-5">{{ rel_creator_creators_formset.empty_form.association_type.label }}</div>
+                    <div class="col-md-2"></div>
+            </div>
             <div id="rel_creator_creators_formset">
                 {% for form in rel_creator_creators_formset %}
                 <div class="row mb-2 formset-item">

@@ -8,18 +8,7 @@
 <div class="card shadow-sm"><div class="card-body">
     <form method="post">
         {% csrf_token %}
-        {% if form.errors %}
-        <div class="alert alert-danger">
-            <p>Correggi gli errori nel form:</p>
-            <ul>
-                {% for field, errors in form.errors.items %}
-                    {% for error in errors %}
-                    <li>{{ field }}: {{ error }}</li>
-                    {% endfor %}
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
+{% include 'archive/partials/_form_errors.html' %}
         <div class="row mb-3">
             <label class="col-sm-3 col-form-label fw-bold" for="{{ form.first_name.id_for_label }}">
                 {{ form.first_name.label }} <span class="text-danger">*</span>

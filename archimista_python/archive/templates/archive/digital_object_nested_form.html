@@ -8,18 +8,7 @@
 <div class="card shadow-sm"><div class="card-body">
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
-        {% if form.errors %}
-        <div class="alert alert-danger">
-            <p>Correggi gli errori nel form:</p>
-            <ul>
-                {% for field, errors in form.errors.items %}
-                    {% for error in errors %}
-                    <li>{{ field }}: {{ error }}</li>
-                    {% endfor %}
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
+{% include 'archive/partials/_form_errors.html' %}
         <div class="alert alert-info">
             <strong>Entità collegata:</strong> <a href="{{ attachable_detail_url }}">{{ attachable }}</a>
         </div>
@@ -68,7 +57,7 @@
         </div>
         <div class="row mb-3">
             <label class="col-sm-3 col-form-label fw-bold" for="{{ form.asset_file.id_for_label }}">
-                {{ form.asset_file.label }}
+                {{ form.asset_file.label }}{% if form.asset_file.field.required %} <span class="text-danger">*</span>{% endif %}
             </label>
             <div class="col-sm-9">
                 {{ form.asset_file }}

@@ -48,6 +48,7 @@ class CreatorForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['creator_type'].required = True
         if '\n' in (self.instance.residence or ''):
             # una casella di una riga sola toglierebbe gli a capo
             self.fields['residence'].widget = forms.Textarea(attrs={'rows': 2, 'class': 'form-control'})
@@ -57,6 +58,7 @@ class CreatorPreferredNameForm(forms.ModelForm):
     class Meta:
         model = CreatorName
         fields = ['name', 'first_name', 'last_name', 'note']
+        labels = {'name': 'Denominazione', 'first_name': 'Nome', 'last_name': 'Cognome', 'note': 'Note'}
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'first_name': forms.TextInput(attrs={'class': 'form-control'}),

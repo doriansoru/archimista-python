@@ -8,6 +8,23 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## Non ancora rilasciato
 
+### Giro completo nel browser (2026-12-23)
+Un archivio schedato da zero, dal conservatore al reimport dell'export. Ora è anche un test (`tests_e2e/test_walkthrough.py`).
+
+**Difetti corretti**
+- "Aggiungi unità" dal complesso non passava il complesso: l'unità nasceva orfana, fuori dall'albero.
+- Si salvavano complessi senza denominazione, fonti senza sigla e titolo, unità senza titolo o complesso, oggetti digitali senza file. Ora sono obbligatori, come in Ruby. Il cognome nella scheda anagrafica invece non lo è più, sempre come in Ruby.
+- Produttore e conservatore rifiutavano una scheda incompleta senza dire perché. Ora tutte le maschere elencano in cima che cosa manca, con i nomi dei campi.
+- Oggetto digitale: il file caricato in sostituzione veniva ignorato.
+- Eliminando un oggetto digitale, o la scheda che lo contiene, si cancellano anche il file e le miniature.
+- Ore in UTC in elenchi, cestino ed export XML: ora sono quelle italiane.
+- Fonte: la tipologia era un numero, e nell'elenco due parentesi vuote.
+
+**Migliorie**
+- Messaggi, mesi e menu di Django in italiano. Il formato dei campi data resta quello che il browser capisce (`archimista_python/formats/it`).
+- Produttore: intestazioni sopra le righe; la denominazione principale non si ripete fra le alternative.
+- Titolo dell'unità cliccabile nella pagina del complesso; pulsanti dell'albero con il nome; "Elimina" accanto alle caselle del complesso.
+
 ### Maschere come in Ruby (2026-12-23)
 Confronto campo per campo con le viste della versione Ruby. Dopo l'aggiornamento: `python manage.py migrate`.
 

@@ -1,0 +1,16 @@
+{% comment %}Errori della scheda con le etichette dei campi. Richiede form; facoltativo formset (righe).{% endcomment %}
+{% if form.errors %}
+<div class="alert alert-danger">
+    <strong>La scheda non è stata salvata.</strong>
+    <ul class="mb-0">
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        {% for field in form %}{% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}{% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% for row in formset %}{% if row.errors %}
+<div class="alert alert-danger">
+    {% for error in row.non_field_errors %}Riga {{ forloop.parentloop.counter }}: {{ error }}<br>{% endfor %}
+    {% for field in row %}{% for error in field.errors %}{{ field.label }} (riga {{ forloop.parentloop.parentloop.counter }}): {{ error }}<br>{% endfor %}{% endfor %}
+</div>
+{% endif %}{% endfor %}

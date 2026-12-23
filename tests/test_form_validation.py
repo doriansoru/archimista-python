@@ -169,6 +169,7 @@ def run():
     section("13e. DigitalObjectForm — validazione file")
 
     def _test_digital_object_form_file_size_limit():
+        from archimista_python.archive.models import DigitalObject
         from archimista_python.archive.forms import DigitalObjectForm
         from django.core.files.uploadedfile import SimpleUploadedFile
 
@@ -176,8 +177,9 @@ def run():
         # We test the form field configuration rather than actual upload
         form = DigitalObjectForm()
         asset_field = form.fields['asset_file']
-        assert asset_field.required is False, "asset_file should not be required"
-    test("DigitalObjectForm: asset_file non obbligatorio", _test_digital_object_form_file_size_limit)
+        assert asset_field.required, 'per un oggetto nuovo il file serve'
+        assert not DigitalObjectForm(instance=DigitalObject(pk=1)).fields['asset_file'].required
+    test("DigitalObjectForm: asset_file obbligatorio solo per i nuovi", _test_digital_object_form_file_size_limit)
 
     def _test_digital_object_form_published_default():
         from archimista_python.archive.forms import DigitalObjectForm
@@ -192,6 +194,7 @@ def run():
         from archimista_python.archive.forms import SourceForm
         form = SourceForm(data={
             'short_title': 'Test Source',
+            'title': 'Test',
             'source_type_code': '1',
         }, source_types=[], source_subtypes=[])
         assert form.is_valid(), f"SourceForm should be valid with minimal data, errors: {form.errors}"

@@ -66,6 +66,7 @@ class CustodianPreferredNameForm(forms.ModelForm):
     class Meta:
         model = CustodianName
         fields = ['preferred', 'name', 'note']
+        labels = {'name': 'Denominazione', 'first_name': 'Nome', 'last_name': 'Cognome', 'note': 'Note'}
         widgets = {
             'preferred': forms.HiddenInput(),
             'name': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),

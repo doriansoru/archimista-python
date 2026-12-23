@@ -105,6 +105,18 @@
                             <div class="col-sm-3 fw-bold">Nome:</div>
                             <div class="col-sm-9">{{ creator.preferred_name.name|default:"-" }}</div>
                         {% endif %}
+                        {% if creator.preferred_name.note_p or creator.preferred_name.note_cf %}
+                        <div class="col-sm-3 fw-bold mt-2">Altre note:</div>
+                        <div class="col-sm-9 mt-2">{{ creator.preferred_name.note_p|default:"" }} {{ creator.preferred_name.note_cf|default:"" }}</div>
+                        {% endif %}
+                        {% if creator.preferred_name.patronymic %}
+                        <div class="col-sm-3 fw-bold mt-2">Patronimico:</div>
+                        <div class="col-sm-9 mt-2">{{ creator.preferred_name.patronymic }}</div>
+                        {% endif %}
+                        {% if creator.preferred_name.nickname %}
+                        <div class="col-sm-3 fw-bold mt-2">Soprannome:</div>
+                        <div class="col-sm-9 mt-2">{{ creator.preferred_name.nickname }}</div>
+                        {% endif %}
                         {% if creator.preferred_name.note %}
                         <div class="col-sm-3 fw-bold mt-2">Nota:</div>
                         <div class="col-sm-9 mt-2">{{ creator.preferred_name.note }}</div>
@@ -113,19 +125,18 @@
                     {% endif %}
 
                     <!-- Denominazioni alternative -->
-                    {% if creator.creator_names.exists %}
+                    {% if creator.creator_names.all|length > 1 or creator.creator_names.exists and not creator.preferred_name %}
                     <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Denominazioni alternative</h6>
                     <ul class="list-unstyled">
-                        {% for n in creator.creator_names.all %}
+                        {% for n in creator.creator_names.all %}{% if n != creator.preferred_name %}
                         <li><strong>{{ n.name }}</strong>
                             {% if n.qualifier %} ({{ n.qualifier|vocab:"creator_names.qualifier" }}){% endif %}
-                            {% if n.preferred %} <span class="badge bg-info">Preferito</span>{% endif %}
                             {% if n.patronymic %} — Patronimico: {{ n.patronymic }}{% endif %}
-                            {% if n.nickname %} — Nickname: {{ n.nickname }}{% endif %}
+                            {% if n.nickname %} — Soprannome: {{ n.nickname }}{% endif %}
                             {% if n.note %} — {{ n.note }}{% endif %}
                             {% if n.note_p %} — {{ n.note_p }}{% endif %}
                             {% if n.note_cf %} — {{ n.note_cf }}{% endif %}
-                        </li>
+                        </li>{% endif %}
                         {% endfor %}
                     </ul>
                     {% endif %}
