@@ -61,8 +61,6 @@ urlpatterns = [
     path('search/', views.GlobalSearchView.as_view(), name='search'),
     
     # Export/Import
-    path('fonds/<int:pk>/export/pdf/', views.ExportFondPDFView.as_view(), name='fond_export_pdf'),
-    path('fonds/<int:pk>/export/rtf/', views.ExportFondRTFView.as_view(), name='fond_export_rtf'),
     path('fonds/<int:pk>/export/aef/', views.ExportFondAEFView.as_view(), name='fond_export_aef'),
     path('import/aef/', views.ImportAEFView.as_view(), name='import_aef'),
 

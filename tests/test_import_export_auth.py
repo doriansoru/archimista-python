@@ -88,36 +88,6 @@ def run():
 
     section("16b. Export content validation")
 
-    def _test_export_pdf_has_content():
-        """Verifica che il PDF generato abbia contenuto reale."""
-        from archimista_python.archive.models import Fond
-        fond = Fond.objects.create(
-            name='Fondo PDF Content', description='Descrizione PDF',
-            history='Storia PDF', created_by=1, updated_by=1,
-        )
-        resp = _test_client.get(reverse('archive:fond_export_pdf', args=[fond.pk]))
-        assert resp.status_code == 200
-        assert resp['Content-Type'] == 'application/pdf'
-        # PDF should be at least a few KB
-        assert len(resp.content) > 1000, f"PDF too small: {len(resp.content)} bytes"
-    test("Export PDF: content validation (dimensione minima)", _test_export_pdf_has_content)
-
-    def _test_export_rtf_has_content():
-        """Verifica che il RTF generato abbia contenuto reale."""
-        from archimista_python.archive.models import Fond
-        fond = Fond.objects.create(
-            name='Fondo RTF Content', description='Descrizione RTF',
-            history='Storia RTF', created_by=1, updated_by=1,
-        )
-        resp = _test_client.get(reverse('archive:fond_export_rtf', args=[fond.pk]))
-        assert resp.status_code == 200
-        # RTF file size should be reasonable
-        assert len(resp.content) > 500, f"RTF too small: {len(resp.content)} bytes"
-        # Content-Type should be RTF
-        ct = resp.get('Content-Type', '')
-        assert 'rtf' in ct.lower() or 'octet-stream' in ct.lower() or len(resp.content) > 1000
-    test("Export RTF: content validation (size/type)", _test_export_rtf_has_content)
-
     def _test_export_aef_is_valid_zip():
         """Verifica che l'export AEF sia un ZIP valido con data.json."""
         from archimista_python.archive.models import Fond

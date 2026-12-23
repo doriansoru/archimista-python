@@ -81,9 +81,3 @@ def run():
         form = f.UnitForm()
         assert {'access_condition_note', 'use_condition_note'} <= set(form.fields)
     test("Unità: note su accesso e riproduzione nella maschera", _test_unit_notes)
-
-    def _test_quick_export():
-        from archimista_python.archive.export_utils import generate_fond_pdf
-        fond = m.Fond.objects.create(name='A & <B>', abstract='x < y & *z*', history='<b>aperto')
-        assert generate_fond_pdf(fond)
-    test("Export rapido: simboli speciali nel testo", _test_quick_export)

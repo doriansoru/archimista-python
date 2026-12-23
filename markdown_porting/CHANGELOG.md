@@ -8,6 +8,9 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## In sviluppo (dopo v0.56.0)
 
+### Tolto l'export rapido PDF/DOCX (2026-12-23)
+- `export_utils.py`, `views/export.py` e gli indirizzi `/fonds/<id>/export/pdf|rtf/`: nessuna pagina li collegava e l'inventario PDF/RTF li comprende. Via anche le dipendenze reportlab e python-docx.
+
 ### Elenchi di un complesso archivistico (2026-12-23)
 Dalla pagina Report e dalla scheda del complesso, con anteprima e PDF.
 - **Struttura**: livelli in ordine di albero, tipologia, estremi cronologici, numero di unità.

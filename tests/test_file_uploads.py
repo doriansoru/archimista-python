@@ -2,7 +2,7 @@
 
 COPRE:
   - Upload JPEG reale (generato con Pillow)
-  - Upload PDF reale (generato con reportlab)
+  - Upload PDF reale (generato con WeasyPrint)
   - Thumbnail generation con Pillow
   - DigitalObject model methods
   - Oggetti digitali nested nelle entita
@@ -39,17 +39,10 @@ def _generate_real_png():
     return buf.getvalue()
 
 
-def _generate_real_pdf():
-    """Genera un PDF reale con reportlab."""
-    from reportlab.lib.pagesizes import A4
-    from reportlab.pdfgen import canvas
-    buf = io.BytesIO()
-    c = canvas.Canvas(buf, pagesize=A4)
-    c.drawString(100, 750, "Documento di test per Archimista")
-    c.drawString(100, 730, "Questo e un PDF generato per i test di upload.")
-    c.save()
-    buf.seek(0)
-    return buf.getvalue()
+def _generate_real_pdf(pages=1):
+    """Genera un PDF reale con WeasyPrint."""
+    from weasyprint import HTML
+    return HTML(string='<p>Documento di test per Archimista</p>' * pages).write_pdf(uncompressed_pdf=True)
 
 
 def run():
@@ -96,12 +89,12 @@ def run():
     section("19b. Upload PDF reale")
 
     def _test_upload_real_pdf():
-        """Upload PDF reale generato con reportlab."""
+        """Upload PDF reale generato con WeasyPrint."""
         pdf_data = _generate_real_pdf()
         f = SimpleUploadedFile("documento.pdf", pdf_data, content_type="application/pdf")
         resp = _test_client.post(reverse('archive:digital_object_create'), {
             'title': 'Real PDF Test',
-            'description': 'PDF reale da reportlab',
+            'description': 'PDF reale',
             'asset_file': f,
             'published': True,
         }, follow=True)
@@ -112,21 +105,12 @@ def run():
         assert do is not None, "DigitalObject not created from PDF"
         assert do.is_pdf() is True
         assert do.is_image() is False
-    test("Upload: PDF reale da reportlab", _test_upload_real_pdf)
+    test("Upload: PDF reale", _test_upload_real_pdf)
 
     def _test_upload_pdf_large():
         """Upload PDF di diverse pagine (>100KB)."""
-        from reportlab.lib.pagesizes import A4
-        from reportlab.pdfgen import canvas
-        buf = io.BytesIO()
-        c = canvas.Canvas(buf, pagesize=A4)
-        for i in range(50):
-            c.drawString(100, 750, f"Pagina {i+1} di 50")
-            c.drawString(100, 700, "Testo di riempimento per aumentare la dimensione del file. " * 20)
-            c.showPage()
-        c.save()
-        buf.seek(0)
-        pdf_data = buf.getvalue()
+        pdf_data = _generate_real_pdf(1500)
+        assert len(pdf_data) > 100_000, len(pdf_data)
 
         f = SimpleUploadedFile("large_doc.pdf", pdf_data, content_type="application/pdf")
         resp = _test_client.post(reverse('archive:digital_object_create'), {

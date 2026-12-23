@@ -32,7 +32,6 @@ from archimista_python.archive.views.tree import (
 
 from archimista_python.archive.views.search import GlobalSearchView
 
-from archimista_python.archive.views.export import ExportFondPDFView, ExportFondRTFView
 
 from archimista_python.archive.views.import_view import ImportAEFView
 

@@ -1,27 +1,10 @@
-"""Test: export (PDF, RTF, AEF, CSV) e ricerca."""
+"""Test: export (AEF, CSV) e ricerca."""
 from tests import test, section, client
 from django.urls import reverse
 
 
 def run():
-    section("14. Export fond (PDF, RTF, AEF)")
-
-    def _test_fond_export_pdf():
-        from archimista_python.archive.models import Fond
-        fond = Fond.objects.filter(name='Fondo Test Modificato').first()
-        if fond:
-            resp = client.get(reverse('archive:fond_export_pdf', args=[fond.pk]))
-            assert resp.status_code == 200
-            assert resp['Content-Type'] == 'application/pdf'
-    test("Fond: export PDF", _test_fond_export_pdf)
-
-    def _test_fond_export_rtf():
-        from archimista_python.archive.models import Fond
-        fond = Fond.objects.filter(name='Fondo Test Modificato').first()
-        if fond:
-            resp = client.get(reverse('archive:fond_export_rtf', args=[fond.pk]))
-            assert resp.status_code == 200
-    test("Fond: export RTF", _test_fond_export_rtf)
+    section("14. Export fond (AEF)")
 
     def _test_fond_export_aef():
         from archimista_python.archive.models import Fond

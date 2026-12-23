@@ -5,7 +5,6 @@ COPRE:
   - RTF report inventario: verifica che i campi siano presenti nel file RTF
   - PDF report progetto
   - PDF report conservatore
-  - Export PDF rapido (export_utils) contiene almeno nome fondo
   - Export AEF contiene data.json con tutti i record previsti
 """
 import io
@@ -243,56 +242,6 @@ def run():
         assert resp['Content-Type'] == 'application/pdf'
         assert len(resp.content) > 1000
     test("Report PDF conservatore: genera PDF valido", _test_custodian_report_pdf)
-
-    section("17e. Export rapido PDF (export_utils)")
-
-    def _test_quick_export_pdf_has_fond_name():
-        """Export rapido: il PDF deve contenere almeno il nome del fondo."""
-        from archimista_python.archive.models import Fond, Unit
-        fond = Fond.objects.create(
-            name='Fondo Quick Export',
-            description='Descrizione quick export.',
-            history='Storia quick.',
-            created_by=1, updated_by=1,
-        )
-        Unit.objects.create(
-            title='Unita Quick Export',
-            fond=fond,
-            created_by=1, updated_by=1,
-        )
-
-        resp = _test_client.get(reverse('archive:fond_export_pdf', args=[fond.pk]))
-        assert resp.status_code == 200
-        assert resp['Content-Type'] == 'application/pdf'
-        assert len(resp.content) > 500, f"Quick export PDF too small: {len(resp.content)} bytes"
-    test("Quick export PDF: genera PDF valido", _test_quick_export_pdf_has_fond_name)
-
-    def _test_quick_export_docx_has_unit_table():
-        """Export rapido DOCX: deve contenere la tabella delle unita."""
-        from archimista_python.archive.models import Fond, Unit
-        fond = Fond.objects.create(
-            name='Fondo Quick DOCX',
-            abstract='Abstract DOCX.',
-            history='Storia DOCX.',
-            created_by=1, updated_by=1,
-        )
-        Unit.objects.create(
-            title='Unita DOCX',
-            fond=fond,
-            reference_number='I.1',
-            created_by=1, updated_by=1,
-        )
-
-        resp = _test_client.get(reverse('archive:fond_export_rtf', args=[fond.pk]))
-        assert resp.status_code == 200
-        content = resp.content
-        assert len(content) > 1000, f"Quick export DOCX too small: {len(content)} bytes"
-        try:
-            zf = zipfile.ZipFile(io.BytesIO(content))
-            assert '[Content_Types].xml' in zf.namelist(), "DOCX should be a valid ZIP"
-        except zipfile.BadZipFile:
-            assert b'Unita DOCX' in content or len(content) > 2000
-    test("Quick export DOCX: file valido con tabella unita", _test_quick_export_docx_has_unit_table)
 
     section("17f. Export AEF — verifica record completi")
 

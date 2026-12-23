@@ -42,7 +42,7 @@ READ_VIEWS = {
     'archive:archive_tree', 'archive:tree_data_root', 'archive:tree_data_children',
     'archive:tree_data_children_fonds_only', 'archive:tree_trash', 'archive:tree_trashed_children',
     'archive:search', 'archive:advanced_search',
-    'archive:fond_export_pdf', 'archive:fond_export_rtf', 'archive:fond_export_aef',
+    'archive:fond_export_aef',
     'archive:export_aef', 'archive:export_units_aef', 'archive:export_units_csv',
     'archive:report_index', 'archive:report_inventory', 'archive:report_project', 'archive:report_custodian',
     'archive:report_summary', 'archive:report_units', 'archive:report_labels', 'archive:report_creators',

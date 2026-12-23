@@ -20,7 +20,7 @@ Confronto con https://github.com/francesco74/archimista (copia in `../v4/archimi
      - ✅ righe SC2, fascicolo personale, edilizia (2026-12-23, vedi CHANGELOG).
    - ✅ Report PDF e RTF con l'archivio completo (2026-12-23, vedi CHANGELOG).
    - ✅ Struttura, lista ed etichette delle unità (PDF, CSV, Excel), lista dei soggetti produttori (2026-12-23, `report_lists.py`).
-   - ⬜ **Da decidere:** export rapido PDF/DOCX (`export_utils.py`, `/fonds/<id>/export/pdf|rtf/`): nessuna pagina lo collega e l'inventario PDF/RTF lo comprende. Proposta: toglierlo, con le dipendenze reportlab e python-docx se non servono ad altro.
+   - ✅ Tolto l'export rapido PDF/DOCX, doppione dell'inventario (2026-12-23).
    - ✅ Suggerimenti di Ruby nei campi delle schede speciali e ICCD (2026-12-23, `static/units/suggestions.js`, elenchi da `db/seeds`).
    - ✅ `test_server.py`: ogni modulo parte dallo stesso database e con l'utente collegato (2026-12-23); prima alcuni test fallivano solo se lanciati tutti insieme.
 3. ✅ **Formattazione Textile** (2026-12-23, vedi CHANGELOG): schede, report, elenchi ed editor visuale.

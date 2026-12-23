@@ -319,7 +319,7 @@ Lo script:
 ### Cosa include l'installer
 
 - **Python 3.x embedded** (nessuna installazione Python richiesta)
-- **Django + tutte le dipendenze** (WeasyPrint, Pillow, lxml, reportlab, ecc.)
+- **Django + tutte le dipendenze** (WeasyPrint, Pillow, lxml, ecc.)
 - **Tutti i file del progetto** (template, migrazioni, seed script)
 - **Configurazione guidata al primo avvio**:
   - Applicazione migrazioni database
