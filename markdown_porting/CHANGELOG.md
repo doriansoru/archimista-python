@@ -6,7 +6,9 @@ Le fasi iniziali (v0.1 - v0.19) sono nella cronologia di git.
 
 ---
 
-## Non ancora rilasciato
+## Rilascio v0.58.0 - Tabella e riordino delle unità, maschere come in Ruby (2026-12-23)
+
+**Dopo l'aggiornamento** eseguire `python manage.py migrate` (l'eseguibile Windows lo fa da solo).
 
 ### Prova con un inventario vero di Archimista 3.1.1 (2026-12-23)
 - Un complesso con 176 fotografie e le loro schede speciali: import, ordine, schede, tabella, riordino, report ed export AEF senza perdite.
