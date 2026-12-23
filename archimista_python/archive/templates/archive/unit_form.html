@@ -18,15 +18,6 @@
 .bound-wrapper.inactive { opacity: 0.5; }
 .bound-wrapper.inactive input, .bound-wrapper.inactive select { pointer-events: none; }
 .equal-bounds-command { margin-right: 0.25rem; }
-
-/* Select2 full width */
-.select2-container { width: 100% !important; }
-.select2-container .select2-selection--single { height: 38px; border: 1px solid #ced4da; border-radius: 0.375rem; }
-.select2-container .select2-selection--single .select2-selection__rendered { line-height: 36px; padding-left: 12px; }
-.select2-container .select2-selection--single .select2-selection__arrow { height: 36px; }
-.select2-dropdown { border: 1px solid #ced4da; border-radius: 0.375rem; }
-.select2-results__option { padding: 6px 12px; }
-.select2-container--open .select2-dropdown { border-color: #86b7fe; box-shadow: 0 0 0 0.25rem rgba(13,110,253,0.25); }
 </style>
 
 <div class="row justify-content-center">
@@ -52,13 +43,6 @@
             <input type="hidden" name="fond_id" id="id_fond_id" value="{{ form.instance.fond_id }}">
             {% endif %}
             <input type="hidden" name="tsk" id="id_tsk" value="">
-
-            <!-- Datalist suggerimenti vocabolari -->
-            <datalist id="damage_code_list">
-                {% for term in terms.unit_damages_code %}
-                <option value="{{ term.term_value }}">{{ term.term_value }}</option>
-                {% endfor %}
-            </datalist>
 
             <!-- Tab Navigation -->
             <ul class="nav nav-tabs mb-4" id="unitTabs" role="tablist">
@@ -165,157 +149,6 @@ document.addEventListener('DOMContentLoaded', function() {
     [unitType, sc2Type, fileType].forEach(f => f.addEventListener('change', () => updateCards(true)));
     updateCards(false);
 
-    // Righe delle schede speciali (_rows.html): la riga nuova viene dal modello vuoto,
-    // che contiene a sua volta il modello delle righe interne
-    document.addEventListener('click', function(e) {
-        const button = e.target.closest('.row-add');
-        if (!button) return;
-        const group = button.closest('.row-group'), prefix = group.dataset.prefix;
-        const total = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
-        group.querySelector(':scope > .row-list').insertAdjacentHTML('beforeend',
-            group.querySelector(':scope > template').innerHTML.replaceAll(`${prefix}-__prefix__`, `${prefix}-${total.value}`));
-        total.value = Number(total.value) + 1;
-    });
-
-    // Formset handler generico
-    function setupFormset(prefix) {
-        // Try both underscore and dash separators
-        const formset = document.getElementById(prefix + '_formset')
-                     || document.getElementById(prefix + '-formset');
-        if (!formset) return;
-        // il contenitore è al singolare (unit_url), i campi al plurale (unit_urls-0-url)
-        if (!document.getElementById(`id_${prefix}-TOTAL_FORMS`)) prefix += 's';
-        const totalForms = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
-        if (!totalForms) return;
-        let formCount = parseInt(totalForms.value);
-
-        // Find existing add button
-        let addBtn = document.querySelector(`.add-formset-btn[data-prefix="${prefix}"]`);
-        if (!addBtn) {
-            const possibleIds = ['add-' + prefix + '-btn', 'add_' + prefix + '_btn'];
-            for (const btnId of possibleIds) {
-                addBtn = document.getElementById(btnId);
-                if (addBtn) break;
-            }
-        }
-
-        if (!addBtn) {
-            addBtn = document.createElement('button');
-            addBtn.type = 'button'; addBtn.className = 'btn btn-sm btn-outline-primary mt-2';
-            addBtn.textContent = '+ Aggiungi';
-            formset.parentNode.insertBefore(addBtn, formset.nextSibling);
-        }
-
-        addBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            const forms = formset.querySelectorAll('.formset-item');
-            if (forms.length === 0) return;
-
-            const lastForm = forms[forms.length - 1];
-
-            // Step 1: Destroy Select2 on the ORIGINAL row
-            $(lastForm).find('select.select2-hidden-accessible').select2('destroy');
-
-            // Step 2: Clone
-            const newForm = lastForm.cloneNode(true);
-
-            // Step 3: Re-initialize Select2 on the ORIGINAL row
-            $(lastForm).find('select.django-select2').djangoSelect2();
-
-            // Step 4: Clean Select2 artifacts from the CLONE
-            newForm.querySelectorAll('.select2-container').forEach(function(el) { el.remove(); });
-            newForm.querySelectorAll('select').forEach(function(sel) {
-                sel.classList.remove('select2-hidden-accessible');
-                sel.removeAttribute('data-select2-id');
-                sel.removeAttribute('aria-hidden');
-                sel.selectedIndex = 0;
-            });
-
-            newForm.querySelectorAll('input, textarea').forEach(function(field) {
-                if (field.type !== 'hidden' && field.type !== 'checkbox') field.value = field.defaultValue = '';
-                field.checked = false;
-            });
-            newForm.innerHTML = newForm.innerHTML.replace(new RegExp(`${prefix}-(\\d+)`, 'g'), `${prefix}-${formCount}`);
-
-            const idInput = newForm.querySelector(`input[name="${prefix}-${formCount}-id"]`);
-            if (idInput) idInput.value = '';
-
-            formset.appendChild(newForm);
-            $(newForm).trigger('formset:added');
-
-            formCount++; totalForms.value = formCount;
-        });
-    }
-
-    // Formset handler per editor (stile Ruby: link testuale, righe inline)
-    function setupEditorFormset() {
-        const prefix = 'unit_editors';
-        const formset = document.getElementById(prefix + '_formset')
-                     || document.getElementById(prefix + '-formset');
-        if (!formset) return;
-        const totalForms = document.querySelector(`#id_${prefix}-TOTAL_FORMS`);
-        if (!totalForms) return;
-        let formCount = parseInt(totalForms.value);
-        const emptyTemplate = document.getElementById(prefix + '-empty-template');
-
-        // Find or create add link
-        let addLink = document.getElementById('add-unit_editors-btn');
-        if (!addLink) {
-            const p = document.createElement('p');
-            addLink = document.createElement('a');
-            addLink.href = '#';
-            addLink.id = 'add-unit_editors-btn';
-            addLink.textContent = 'Aggiungi compilatore';
-            p.appendChild(addLink);
-            formset.appendChild(p);
-        }
-
-        addLink.addEventListener('click', function(e) {
-            e.preventDefault();
-            if (formCount === 0) {
-                const headerRow = document.createElement('div');
-                headerRow.className = 'row text-muted mb-2';
-                headerRow.innerHTML = '<div class="col-3">Nome compilatore</div><div class="col-3">Qualificatore</div><div class="col-3">Tipo compilazione</div><div class="col-2">Data</div><div class="col-1"></div>';
-                formset.insertBefore(headerRow, formset.firstChild);
-            }
-
-            const forms = formset.querySelectorAll('.formset-item');
-            if (emptyTemplate) {
-                const templateContent = emptyTemplate.innerHTML;
-                const newRowHtml = templateContent.replace(/__prefix__/g, formCount);
-                const tempDiv = document.createElement('div');
-                tempDiv.innerHTML = newRowHtml;
-                const newRow = tempDiv.firstElementChild;
-                formset.insertBefore(newRow, addLink.parentNode);
-            } else if (forms.length > 0) {
-                const lastForm = forms[forms.length - 1];
-                const newForm = lastForm.cloneNode(true);
-                newForm.querySelectorAll('input, textarea, select').forEach(function(field) {
-                    if (field.type === 'hidden') {
-                        if (field.name.includes('-id')) field.value = field.defaultValue = '';
-                    } else if (field.type !== 'checkbox') {
-                        field.value = field.defaultValue = '';
-                    } else {
-                        field.checked = false;
-                    }
-                    if (field.tagName === 'SELECT') field.selectedIndex = 0;
-                });
-                newForm.innerHTML = newForm.innerHTML.replace(new RegExp(`${prefix}-(\\d+)`, 'g'), `${prefix}-${formCount}`);
-                newForm.id = `${prefix}-${formCount}-row`;
-                formset.insertBefore(newForm, addLink.parentNode);
-            }
-            formCount++;
-            totalForms.value = formCount;
-        });
-    }
-
-    ['unit_identifier','unit_other_reference_number','unit_lang','unit_damage',
-     'unit_url',
-     'iccd_authors','iccd_subjects','iccd_damages',
-     'rel_unit_source','rel_unit_heading','rel_unit_anagraphic'
-    ].forEach(setupFormset);
-    setupEditorFormset();
-
 });
 </script>
 {% include "archive/partials/_archidate_script.html" %}
@@ -325,5 +158,6 @@ document.addEventListener('DOMContentLoaded', function() {
 {{ rel_unit_heading_formset.media }}
 
 {% include 'archive/partials/_textile_editor.html' %}
-<script src="{% static 'units/suggestions.js' %}"></script>
+{% include 'archive/partials/_form_scripts.html' %}
+<script src="{% static 'units/calculate.js' %}"></script>
 {% endblock %}

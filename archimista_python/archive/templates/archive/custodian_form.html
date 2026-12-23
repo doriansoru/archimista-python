@@ -55,98 +55,9 @@
     </form>
 </div>
 
-<style>
-/* Select2 full width */
-.select2-container { width: 100% !important; }
-.select2-container .select2-selection--single { height: 38px; border: 1px solid #ced4da; border-radius: 0.375rem; }
-.select2-container .select2-selection--single .select2-selection__rendered { line-height: 36px; padding-left: 12px; }
-.select2-container .select2-selection--single .select2-selection__arrow { height: 36px; }
-.select2-dropdown { border: 1px solid #ced4da; border-radius: 0.375rem; }
-.select2-results__option { padding: 6px 12px; }
-.select2-container--open .select2-dropdown { border-color: #86b7fe; box-shadow: 0 0 0 0.25rem rgba(13,110,253,0.25); }
-</style>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    function setupFormset(prefix) {
-        // il contenitore è al singolare (custodian_url), i campi al plurale (custodian_urls-0-url)
-        const formset = document.getElementById(prefix + '_formset')
-                     || document.getElementById(prefix.replace(/s$/, '') + '_formset');
-        if (!formset) return;
-
-        const totalForms = formset.querySelector(`#id_${prefix}-TOTAL_FORMS`)
-                        || document.querySelector(`#id_${prefix}-TOTAL_FORMS`);
-        if (!totalForms) return;
-
-        let formCount = parseInt(totalForms.value);
-
-        const addLink = document.querySelector(`.add-formset-link[data-prefix="${prefix}"]`);
-        if (!addLink) return;
-
-        addLink.addEventListener('click', function(e) {
-            e.preventDefault();
-            const forms = formset.querySelectorAll('.formset-item');
-            if (forms.length === 0) return;
-
-            const lastForm = forms[forms.length - 1];
-
-            // Step 1: Destroy Select2 on the ORIGINAL row
-            $(lastForm).find('select.select2-hidden-accessible').select2('destroy');
-
-            // Step 2: Clone
-            const newForm = lastForm.cloneNode(true);
-            ArchimistaTextile.strip(newForm);
-
-            // Step 3: Re-initialize Select2 on the ORIGINAL row
-            $(lastForm).find('select.django-select2').djangoSelect2();
-
-            // Step 4: Clean Select2 artifacts from the CLONE
-            newForm.querySelectorAll('.select2-container').forEach(function(el) { el.remove(); });
-            newForm.querySelectorAll('select').forEach(function(sel) {
-                sel.classList.remove('select2-hidden-accessible');
-                sel.removeAttribute('data-select2-id');
-                sel.removeAttribute('aria-hidden');
-                sel.selectedIndex = 0;
-            });
-
-            newForm.querySelectorAll('input, textarea').forEach(function(field) {
-                if (field.type !== 'hidden' && field.type !== 'checkbox') {
-                    field.value = field.defaultValue = '';
-                }
-                field.checked = false;
-            });
-
-            const regex = new RegExp(`${prefix}-(\\d+)`, 'g');
-            newForm.innerHTML = newForm.innerHTML.replace(regex, `${prefix}-${formCount}`);
-
-            const idInput = newForm.querySelector(`input[name="${prefix}-${formCount}-id"]`);
-            if (idInput) idInput.value = '';
-
-            formset.appendChild(newForm);
-            ArchimistaTextile.init(newForm);
-            $(newForm).trigger('formset:added');
-
-            formCount++;
-            totalForms.value = formCount;
-        });
-    }
-
-    [
-        'custodian_names',
-        'custodian_contacts',
-        'custodian_owners',
-        'custodian_urls',
-        'custodian_identifiers',
-        'custodian_buildings',
-        'rel_custodian_fonds',
-        'rel_custodian_sources',
-        'custodian_editors'
-    ].forEach(setupFormset);
-});
-</script>
-
 <!-- Select2 media (django-select2) -->
 {{ rel_custodian_fond_formset.media }}
 
 {% include 'archive/partials/_textile_editor.html' %}
+{% include 'archive/partials/_form_scripts.html' %}
 {% endblock %}

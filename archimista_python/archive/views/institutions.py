@@ -10,7 +10,7 @@ from django.urls import reverse_lazy
 from django.db import transaction
 from django.contrib import messages
 
-from archimista_python.archive.models import Institution, InstitutionEditor, Term
+from archimista_python.archive.models import Institution, InstitutionEditor
 from archimista_python.archive.forms.institution import (
     InstitutionForm, InstitutionEditorFormSet,
 )
@@ -49,15 +49,11 @@ class InstitutionCreateView(View):
     def get(self, request):
         form = InstitutionForm()
         editor_formset = InstitutionEditorFormSet(prefix='editor')
-        editing_type_terms = Term.objects.filter(
-            vocabulary__name='editors.editing_type'
-        ).order_by('position')
 
         return render(request, self.template_name, {
             'form': form,
             'editor_formset': editor_formset,
             'action': 'Nuovo profilo istituzionale',
-            'editing_type_terms': editing_type_terms,
         })
 
     def post(self, request):
@@ -90,16 +86,12 @@ class InstitutionUpdateView(View):
         institution = Institution.objects.get(pk=pk)
         form = InstitutionForm(instance=institution)
         editor_formset = InstitutionEditorFormSet(instance=institution, prefix='editor')
-        editing_type_terms = Term.objects.filter(
-            vocabulary__name='editors.editing_type'
-        ).order_by('position')
 
         return render(request, self.template_name, {
             'form': form,
             'editor_formset': editor_formset,
             'action': 'Modifica profilo istituzionale',
             'institution': institution,
-            'editing_type_terms': editing_type_terms,
         })
 
     def post(self, request, pk):

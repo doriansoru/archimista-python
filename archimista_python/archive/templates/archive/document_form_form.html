@@ -62,7 +62,7 @@
                     <tbody>
                         {{ editor_formset.management_form }}
                         {% for form_item in editor_formset %}
-                        <tr class="editor-formset-row">
+                        <tr class="editor-formset-row formset-item">
                             <td>{{ form_item.name }}</td>
                             <td>{{ form_item.qualifier }}</td>
                             <td>{{ form_item.editing_type }}</td>
@@ -81,28 +81,8 @@
                     </tbody>
                 </table>
                 <!-- Empty form template for JS cloning (always present) -->
-                <template id="editor-empty">
-                    <tr class="editor-formset-row">
-                        <td><input type="text" name="editor-__prefix__-name" id="editor-__prefix__-name" class="form-control form-control-sm"></td>
-                        <td><input type="text" name="editor-__prefix__-qualifier" id="editor-__prefix__-qualifier" class="form-control form-control-sm"></td>
-                        <td>
-                            <select name="editor-__prefix__-editing_type" id="editor-__prefix__-editing_type" class="form-select form-select-sm">
-                                <option value="">-- Seleziona --</option>
-                                {% for t in editing_type_terms %}
-                                <option value="{{ t.term_value }}">{{ t.term_value }}</option>
-                                {% endfor %}
-                            </select>
-                        </td>
-                        <td><input type="date" name="editor-__prefix__-edited_at" id="editor-__prefix__-edited_at" class="form-control form-control-sm"></td>
-                        <td>
-                            <div class="form-check">
-                                <input type="checkbox" name="editor-__prefix__-DELETE" id="editor-__prefix__-DELETE" class="form-check-input">
-                                <label class="form-check-label small">Elimina</label>
-                            </div>
-                        </td>
-                    </tr>
-                </template>
                 <button type="button" class="btn btn-sm btn-link add-formset-link" data-prefix="editor">Aggiungi compilatore</button>
+                {% include "archive/partials/_new_editor.html" %}
             </div>
         </div>
     </div>
@@ -113,50 +93,7 @@
     </div>
 </form>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    setupFormset('editor');
-});
-
-function setupFormset(prefix) {
-    const container = document.getElementById(prefix + '_formset');
-    if (!container) return;
-
-    const totalInput = container.querySelector('[name$="-TOTAL_FORMS"]');
-    if (!totalInput) return;
-
-    const link = container.querySelector('.add-formset-link');
-    if (!link) return;
-
-    link.addEventListener('click', function() {
-        const currentTotal = parseInt(totalInput.value);
-        const emptyTpl = document.getElementById(prefix + '-empty');
-        if (!emptyTpl) return;
-
-        // Clone the <template> content (which contains a <tr>)
-        const cloned = emptyTpl.content.cloneNode(true);
-
-        // The first child of the cloned fragment is the <tr> itself
-        const tr = cloned.querySelector('tr');
-        if (!tr) return;
-        tr.classList.add('editor-formset-row');
-
-        // Replace __prefix__ with actual index in all name/id/for attributes
-        const elements = tr.querySelectorAll('input, select, textarea, label');
-        elements.forEach(function(el) {
-            ['name', 'id', 'for'].forEach(function(attr) {
-                const val = el.getAttribute(attr);
-                if (val) {
-                    el.setAttribute(attr, val.replace(/__prefix__/g, currentTotal));
-                }
-            });
-        });
-
-        link.parentElement.querySelector('tbody').appendChild(tr);
-        totalInput.value = currentTotal + 1;
-    });
-}
-</script>
 
 {% include 'archive/partials/_textile_editor.html' %}
+{% include 'archive/partials/_form_scripts.html' %}
 {% endblock %}

@@ -3,7 +3,7 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 from django.urls import reverse_lazy
 from django.db import transaction
 from django.contrib.contenttypes.models import ContentType
-from archimista_python.archive.models import Fond, Term, Event
+from archimista_python.archive.models import Fond, Event
 from archimista_python.archive.forms import (
     FondForm,
     FondNameFormSet, FondIdentifierFormSet, FondLangFormSet, FondOwnerFormSet,
@@ -11,6 +11,8 @@ from archimista_python.archive.forms import (
     RelFondHeadingFormSet, RelFondSourceFormSet, RelFondDocumentFormFormSet,
     event_formset, events_valid, save_events,
 )
+from archimista_python.archive.forms.relations import FondCreatorFormSet, FondCustodianFormSet, FondProjectFormSet
+from archimista_python.archive.forms.rows import rows_valid
 
 class FondListView(ListView):
     model = Fond
@@ -68,123 +70,70 @@ class FondFormView(View):
     """
     template_name = 'archive/fond_form.html'
 
+    # nome nella pagina -> (formset, prefisso dei campi)
+    FORMSETS = {
+        'fond_name_formset': (FondNameFormSet, None),
+        'fond_identifier_formset': (FondIdentifierFormSet, None),
+        'fond_lang_formset': (FondLangFormSet, None),
+        'fond_owner_formset': (FondOwnerFormSet, None),
+        'fond_url_formset': (FondUrlFormSet, None),
+        'fond_editor_formset': (FondEditorFormSet, None),
+        'rel_fond_heading_formset': (RelFondHeadingFormSet, 'rel_fond_heading'),
+        'rel_fond_source_formset': (RelFondSourceFormSet, 'rel_fond_source'),
+        'rel_fond_document_formset': (RelFondDocumentFormFormSet, 'rel_fond_document'),
+    }
+
     def get_fond(self, pk):
         return get_object_or_404(Fond, pk=pk) if pk is not None else Fond()
+
+    def formsets(self, fond, data=None):
+        return {name: formset(data, instance=fond, prefix=prefix)
+                for name, (formset, prefix) in self.FORMSETS.items()}
+
+    @staticmethod
+    def relations(fond, data=None):
+        return [formset(data, instance=fond)
+                for formset in (FondCreatorFormSet, FondCustodianFormSet, FondProjectFormSet)]
+
+    def show(self, request, fond, form, events, formsets, relations):
+        is_root = not form['parent'].value()
+        return render(request, self.template_name, {
+            'fond_form': form,
+            **formsets,
+            # conservatore e progetti riguardano il primo livello; altrove si vedono solo se ci sono già
+            'relation_formsets': [rows for rows in relations
+                                  if is_root or isinstance(rows, FondCreatorFormSet) or rows.initial_form_count()],
+            'event_formset': events,
+            'is_root': is_root,
+            'fond': fond if fond.pk else None,
+        })
 
     def get(self, request, pk=None, *args, **kwargs):
         fond = self.get_fond(pk)
         initial = {}
         if fond.pk is None and request.GET.get('parent_id'):
             initial['parent'] = request.GET.get('parent_id')
-        fond_form = FondForm(instance=fond, initial=initial)
-
-        # Formset per estensioni Fond
-        fond_name_formset = FondNameFormSet(instance=fond)
-        fond_identifier_formset = FondIdentifierFormSet(instance=fond)
-        fond_lang_formset = FondLangFormSet(instance=fond)
-        fond_owner_formset = FondOwnerFormSet(instance=fond)
-        fond_url_formset = FondUrlFormSet(instance=fond)
-        fond_editor_formset = FondEditorFormSet(instance=fond)
-        rel_fond_heading_formset = RelFondHeadingFormSet(instance=fond, prefix='rel_fond_heading')
-        rel_fond_source_formset = RelFondSourceFormSet(instance=fond, prefix='rel_fond_source')
-        rel_fond_document_formset = RelFondDocumentFormFormSet(instance=fond, prefix='rel_fond_document')
-
-        # Estremi cronologici
-        events = event_formset('fond', fond)
-
-        context = {
-            'fond_form': fond_form,
-            'fond_name_formset': fond_name_formset,
-            'fond_identifier_formset': fond_identifier_formset,
-            'fond_lang_formset': fond_lang_formset,
-            'fond_owner_formset': fond_owner_formset,
-            'fond_url_formset': fond_url_formset,
-            'fond_editor_formset': fond_editor_formset,
-            'rel_fond_heading_formset': rel_fond_heading_formset,
-            'rel_fond_source_formset': rel_fond_source_formset,
-            'rel_fond_document_formset': rel_fond_document_formset,
-            'event_formset': events,
-            'fond': fond if fond.pk else None,
-            # Scelte dai vocabolari per i campi standardizzati
-            'fond_type_choices': Term.objects.filter(vocabulary__name='fonds.fond_type').order_by('position'),
-            'access_condition_choices': Term.objects.filter(vocabulary__name='fonds.access_condition').order_by('position'),
-            'use_condition_choices': Term.objects.filter(vocabulary__name='fonds.use_condition').order_by('position'),
-            'preservation_choices': Term.objects.filter(vocabulary__name='fonds.preservation').order_by('position'),
-            'description_type_choices': Term.objects.filter(vocabulary__name='fonds.description_type').order_by('position'),
-        }
-        return render(request, self.template_name, context)
+        return self.show(request, fond, FondForm(instance=fond, initial=initial), event_formset('fond', fond),
+                         self.formsets(fond), self.relations(fond))
 
     @transaction.atomic
     def post(self, request, pk=None, *args, **kwargs):
         fond = self.get_fond(pk)
-        fond_form = FondForm(request.POST, instance=fond)
-
-        # Formset per estensioni Fond
-        fond_name_formset = FondNameFormSet(request.POST, instance=fond)
-        fond_identifier_formset = FondIdentifierFormSet(request.POST, instance=fond)
-        fond_lang_formset = FondLangFormSet(request.POST, instance=fond)
-        fond_owner_formset = FondOwnerFormSet(request.POST, instance=fond)
-        fond_url_formset = FondUrlFormSet(request.POST, instance=fond)
-        fond_editor_formset = FondEditorFormSet(request.POST, instance=fond)
-        rel_fond_heading_formset = RelFondHeadingFormSet(request.POST, instance=fond, prefix='rel_fond_heading')
-        rel_fond_source_formset = RelFondSourceFormSet(request.POST, instance=fond, prefix='rel_fond_source')
-        rel_fond_document_formset = RelFondDocumentFormFormSet(request.POST, instance=fond, prefix='rel_fond_document')
-
-        # Estremi cronologici
+        form = FondForm(request.POST, instance=fond)
         events = event_formset('fond', fond, request.POST)
+        formsets, relations = self.formsets(fond, request.POST), self.relations(fond, request.POST)
+        if not all([form.is_valid(), events_valid(request, events),
+                    rows_valid(request, [*formsets.values(), *relations])]):
+            return self.show(request, fond, form, events, formsets, relations)
 
-        dates_valid = events_valid(request, events)
-        if fond_form.is_valid() and dates_valid:
-            fond = fond_form.save()
-
-            # Salva tutti i formset (prima is_valid, poi save)
-            fond_name_formset.is_valid()
-            fond_name_formset.save()
-            fond_identifier_formset.is_valid()
-            fond_identifier_formset.save()
-            fond_lang_formset.is_valid()
-            fond_lang_formset.save()
-            fond_owner_formset.is_valid()
-            fond_owner_formset.save()
-            fond_url_formset.is_valid()
-            fond_url_formset.save()
-            fond_editor_formset.is_valid()
-            fond_editor_formset.save()
-            rel_fond_heading_formset.is_valid()
-            rel_fond_heading_formset.save()
-            rel_fond_source_formset.is_valid()
-            rel_fond_source_formset.save()
-            rel_fond_document_formset.is_valid()
-            rel_fond_document_formset.save()
-
-            # Salva estremi cronologici (Event)
-            save_events(events, fond)
-
-            return redirect('archive:fond_detail', pk=fond.pk)
-
-        # Se ci sono errori, ripresenta il form
-        context = {
-            'fond_form': fond_form,
-            'fond_name_formset': fond_name_formset,
-            'fond_identifier_formset': fond_identifier_formset,
-            'fond_lang_formset': fond_lang_formset,
-            'fond_owner_formset': fond_owner_formset,
-            'fond_url_formset': fond_url_formset,
-            'fond_editor_formset': fond_editor_formset,
-            'rel_fond_heading_formset': rel_fond_heading_formset,
-            'rel_fond_source_formset': rel_fond_source_formset,
-            'rel_fond_document_formset': rel_fond_document_formset,
-            'event_formset': events,
-            'fond': fond if fond.pk else None,
-            # Scelte dai vocabolari per i campi standardizzati
-            'fond_type_choices': Term.objects.filter(vocabulary__name='fonds.fond_type').order_by('position'),
-            'access_condition_choices': Term.objects.filter(vocabulary__name='fonds.access_condition').order_by('position'),
-            'use_condition_choices': Term.objects.filter(vocabulary__name='fonds.use_condition').order_by('position'),
-            'preservation_choices': Term.objects.filter(vocabulary__name='fonds.preservation').order_by('position'),
-            'description_type_choices': Term.objects.filter(vocabulary__name='fonds.description_type').order_by('position'),
-        }
-        return render(request, self.template_name, context)
-
+        fond = form.save()
+        for rows in formsets.values():
+            if rows.is_valid():  # non lo è se manca dalla richiesta: non si tocca
+                rows.save()
+        for rows in relations:
+            rows.save_rows(fond)
+        save_events(events, fond)
+        return redirect('archive:fond_detail', pk=fond.pk)
 
 
 class FondCreateView(FondFormView):

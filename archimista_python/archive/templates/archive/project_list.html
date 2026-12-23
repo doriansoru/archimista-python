@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load archive_labels %}
 {% block title %}Progetti - Archimista{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -21,7 +22,7 @@
             {% for p in projects %}
             <tr>
                 <td>{{ p.name|default:"—" }}</td>
-                <td>{{ p.project_type|default:"—" }}</td>
+                <td>{{ p.project_type|vocab:"projects.project_type"|default:"—" }}</td>
                 <td>{{ p.status|default:"—" }}</td>
                 <td>
                     {% if p.published %}

@@ -52,7 +52,7 @@ def run():
             FondSelect2Widget, CreatorSelect2Widget, CustodianSelect2Widget,
             SourceSelect2Widget, InstitutionSelect2Widget, HeadingSelect2Widget,
             AnagraphicSelect2Widget, DocumentFormSelect2Widget,
-            UnitSelect2Widget, ClassificationSelect2Widget, LangSelect2Widget,
+            UnitSelect2Widget, ClassificationSelect2Widget, ProjectSelect2Widget,
         )
     test("Import tutti i widget Select2", _import_widgets)
 

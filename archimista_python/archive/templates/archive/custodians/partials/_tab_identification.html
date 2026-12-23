@@ -51,7 +51,7 @@
                     <div id="custodian_name_formset">
                         {% for form in custodian_name_formset %}
                         <div class="row mb-2 formset-item">
-                            <div class="col-md-3">{{ form.qualifier_term }}{{ form.qualifier }}</div>
+                            <div class="col-md-3">{{ form.qualifier }}</div>
                             <div class="col-md-4">{{ form.name }}</div>
                             <div class="col-md-4">{{ form.note }}</div>
                             <div class="col-md-1">
@@ -60,22 +60,6 @@
                             </div>
                         </div>
                         {% endfor %}
-                    </div>
-                    <div id="custodian_name-empty-template" style="display:none">
-                        <div class="row mb-2 formset-item" data-index="__prefix__">
-                            <div class="col-md-3">
-                                <select name="custodian_names-__prefix__-qualifier_term" id="id_custodian_names-__prefix__-qualifier_term" class="form-select">
-                                    <option value="">-- Seleziona --</option>
-                                    {% for term in terms.custodian_names_qualifier %}
-                                    <option value="{{ term.term_value }}">{{ term.term_value }}</option>
-                                    {% endfor %}
-                                </select>
-                                <input type="hidden" name="custodian_names-__prefix__-qualifier" id="id_custodian_names-__prefix__-qualifier">
-                            </div>
-                            <div class="col-md-4"><textarea name="custodian_names-__prefix__-name" id="id_custodian_names-__prefix__-name" class="form-control" rows="2"></textarea></div>
-                            <div class="col-md-4"><textarea name="custodian_names-__prefix__-note" id="id_custodian_names-__prefix__-note" class="form-control" rows="2"></textarea></div>
-                            <div class="col-md-1"><input type="checkbox" name="custodian_names-__prefix__-DELETE" id="id_custodian_names-__prefix__-DELETE"> <label for="id_custodian_names-__prefix__-DELETE" class="form-label small">Elimina</label></div>
-                        </div>
                     </div>
                     <p><a href="#" class="add-formset-link" data-prefix="custodian_names">Aggiungi denominazione</a></p>
                 </div>
@@ -111,14 +95,6 @@
                         </div>
                         {% endfor %}
                     </div>
-                    <div id="custodian_contact-empty-template" style="display:none">
-                        <div class="row mb-2 formset-item" data-index="__prefix__">
-                            <div class="col-md-2"><input type="text" name="custodian_contacts-__prefix__-contact_type" id="id_custodian_contacts-__prefix__-contact_type" class="form-control"></div>
-                            <div class="col-md-4"><input type="text" name="custodian_contacts-__prefix__-contact" id="id_custodian_contacts-__prefix__-contact" class="form-control"></div>
-                            <div class="col-md-4"><textarea name="custodian_contacts-__prefix__-contact_note" id="id_custodian_contacts-__prefix__-contact_note" class="form-control" rows="2"></textarea></div>
-                            <div class="col-md-1"><input type="checkbox" name="custodian_contacts-__prefix__-DELETE" id="id_custodian_contacts-__prefix__-DELETE"> <label for="id_custodian_contacts-__prefix__-DELETE" class="form-label small">Elimina</label></div>
-                        </div>
-                    </div>
                     <p><a href="#" class="add-formset-link" data-prefix="custodian_contacts">Aggiungi contatto</a></p>
                 </div>
             </div>
@@ -145,12 +121,6 @@
                         </div>
                         {% endfor %}
                     </div>
-                    <div id="custodian_owner-empty-template" style="display:none">
-                        <div class="row mb-2 formset-item" data-index="__prefix__">
-                            <div class="col-md-10"><input type="text" name="custodian_owners-__prefix__-owner" id="id_custodian_owners-__prefix__-owner" class="form-control"></div>
-                            <div class="col-md-2"><input type="checkbox" name="custodian_owners-__prefix__-DELETE" id="id_custodian_owners-__prefix__-DELETE"> <label for="id_custodian_owners-__prefix__-DELETE" class="form-label small">Elimina</label></div>
-                        </div>
-                    </div>
                     <p><a href="#" class="add-formset-link" data-prefix="custodian_owners">Aggiungi ente titolare</a></p>
                 </div>
             </div>
@@ -176,13 +146,6 @@
                             </div>
                         </div>
                         {% endfor %}
-                    </div>
-                    <div id="custodian_url-empty-template" style="display:none">
-                        <div class="row mb-2 formset-item" data-index="__prefix__">
-                            <div class="col-md-6"><input type="url" name="custodian_urls-__prefix__-url" id="id_custodian_urls-__prefix__-url" class="form-control"></div>
-                            <div class="col-md-4"><textarea name="custodian_urls-__prefix__-note" id="id_custodian_urls-__prefix__-note" class="form-control" rows="2"></textarea></div>
-                            <div class="col-md-1"><input type="checkbox" name="custodian_urls-__prefix__-DELETE" id="id_custodian_urls-__prefix__-DELETE"> <label for="id_custodian_urls-__prefix__-DELETE" class="form-label small">Elimina</label></div>
-                        </div>
                     </div>
                     <p><a href="#" class="add-formset-link" data-prefix="custodian_urls">Aggiungi URL</a></p>
                 </div>
@@ -211,14 +174,6 @@
                             </div>
                         </div>
                         {% endfor %}
-                    </div>
-                    <div id="custodian_identifier-empty-template" style="display:none">
-                        <div class="row mb-2 formset-item" data-index="__prefix__">
-                            <div class="col-md-3"><input type="text" name="custodian_identifiers-__prefix__-identifier" id="id_custodian_identifiers-__prefix__-identifier" class="form-control"></div>
-                            <div class="col-md-3"><input type="text" name="custodian_identifiers-__prefix__-identifier_source" id="id_custodian_identifiers-__prefix__-identifier_source" class="form-control"></div>
-                            <div class="col-md-4"><textarea name="custodian_identifiers-__prefix__-note" id="id_custodian_identifiers-__prefix__-note" class="form-control" rows="2"></textarea></div>
-                            <div class="col-md-1"><input type="checkbox" name="custodian_identifiers-__prefix__-DELETE" id="id_custodian_identifiers-__prefix__-DELETE"> <label for="id_custodian_identifiers-__prefix__-DELETE" class="form-label small">Elimina</label></div>
-                        </div>
                     </div>
                     <p><a href="#" class="add-formset-link" data-prefix="custodian_identifiers">Aggiungi codice identificativo</a></p>
                 </div>

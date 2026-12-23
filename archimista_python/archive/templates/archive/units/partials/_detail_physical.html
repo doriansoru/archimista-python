@@ -1,3 +1,4 @@
+{% load archive_labels %}
 {% load archive_textile %}{% comment %}
   Partial: Tab Descrizione fisica del dettaglio unità
   Variabili richieste: unit
@@ -10,15 +11,15 @@
         <div class="card-body">
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Tipo fisico:</div>
-                <div class="col-sm-9">{{ unit.physical_type_term.term_value|default:unit.physical_type|default:"-" }}</div>
+                <div class="col-sm-9">{{ unit.physical_type_term|default:unit.physical_type|default:"-" }}</div>
             </div>
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Supporto:</div>
-                <div class="col-sm-9">{{ unit.medium_term.term_value|default:unit.medium|default:"-" }}</div>
+                <div class="col-sm-9">{{ unit.medium_term|default:unit.medium|default:"-" }}</div>
             </div>
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Stato di conservazione:</div>
-                <div class="col-sm-9">{{ unit.preservation_term.term_value|default:unit.preservation|default:"-" }}</div>
+                <div class="col-sm-9">{{ unit.preservation_term|default:unit.preservation|default:"-" }}</div>
             </div>
 
             {% if unit.physical_description %}
@@ -30,7 +31,7 @@
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Danni</h6>
             <ul class="list-unstyled">
                 {% for damage in unit.unit_damages.all %}
-                <li><strong>{{ damage.code }}</strong> {% if damage.note %}- {{ damage.note }}{% endif %}</li>
+                <li><strong>{{ damage.code|vocab:"unit_damages.code" }}</strong> {% if damage.note %}- {{ damage.note }}{% endif %}</li>
                 {% endfor %}
             </ul>
             {% endif %}

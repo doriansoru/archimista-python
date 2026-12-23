@@ -2,8 +2,16 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django.db import transaction
+from django.http import JsonResponse
 from archimista_python.archive.models import Editor
 from archimista_python.archive.forms.editor import EditorForm
+
+
+def editor_names(request):
+    """Nomi dei compilatori ("Nome Cognome") per i suggerimenti nelle maschere."""
+    names = (f'{e.first_name or ""} {e.last_name or ""}'.strip()
+             for e in Editor.objects.order_by('last_name', 'first_name'))
+    return JsonResponse([name for name in names if name], safe=False)
 
 
 class EditorListView(ListView):

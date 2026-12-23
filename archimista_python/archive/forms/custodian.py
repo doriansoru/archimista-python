@@ -7,7 +7,7 @@ from archimista_python.archive.models import (
     RelCustodianSource, RelCustodianFond,
     Source, Fond, Term,
 )
-from archimista_python.archive.forms.rows import KeepingForm, keep_value
+from archimista_python.archive.forms.rows import KeepingForm, keep_value, term_choices
 from archimista_python.archive.widgets import (
     TextileArea,
     SourceSelect2Widget, FondSelect2Widget,
@@ -79,39 +79,17 @@ class CustodianPreferredNameForm(forms.ModelForm):
             self.instance.preferred = True
 
 
-class CustodianNameForm(forms.ModelForm):
-    qualifier_term = forms.ChoiceField(
-        required=False,
-        widget=forms.Select(attrs={'class': 'form-select'}),
-    )
+class CustodianNameForm(KeepingForm):
+    VOCABULARIES = {'qualifier': 'custodian_names.qualifier'}
 
     class Meta:
         model = CustodianName
-        fields = ['preferred', 'name', 'qualifier', 'qualifier_term', 'note']
+        fields = ['preferred', 'name', 'qualifier', 'note']
         widgets = {
             'preferred': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'name': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'qualifier': forms.HiddenInput(),
             'note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        terms = Term.objects.filter(
-            vocabulary__name='custodian_names.qualifier'
-        ).order_by('position')
-        choices = [('', '-- Seleziona --')] + [(t.term_value, t.term_value) for t in terms]
-        self.fields['qualifier_term'].choices = choices
-        # Sync: if instance has qualifier, pre-select qualifier_term
-        if self.instance and self.instance.qualifier:
-            self.fields['qualifier_term'].initial = self.instance.qualifier
-
-    def save(self, commit=True):
-        # Sync qualifier_term → qualifier
-        if self.cleaned_data.get('qualifier_term'):
-            self.instance.qualifier = self.cleaned_data['qualifier_term']
-        return super().save(commit)
-
 
 class CustodianIdentifierForm(forms.ModelForm):
     class Meta:
@@ -124,23 +102,25 @@ class CustodianIdentifierForm(forms.ModelForm):
         }
 
 
-class CustodianContactForm(forms.ModelForm):
+class CustodianContactForm(KeepingForm):
+    VOCABULARIES = {'contact_type': 'custodian_contacts.contact_type'}
+
     class Meta:
         model = CustodianContact
         fields = ['contact', 'contact_type', 'contact_note']
         widgets = {
             'contact': forms.TextInput(attrs={'class': 'form-control'}),
-            'contact_type': forms.TextInput(attrs={'class': 'form-control'}),
             'contact_note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
         }
 
 
 class CustodianBuildingForm(KeepingForm):
+    VOCABULARIES = {'custodian_building_type': 'custodian_buildings.custodian_building_type'}
+
     class Meta:
         model = CustodianBuilding
         fields = ['custodian_building_type', 'name', 'description', 'address', 'postcode', 'city', 'state', 'country']
         widgets = {
-            'custodian_building_type': forms.TextInput(attrs={'class': 'form-control'}),
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'description': TextileArea(2),
             'address': forms.TextInput(attrs={'class': 'form-control'}),
@@ -187,11 +167,7 @@ class CustodianEditorForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        terms = Term.objects.filter(
-            vocabulary__name='editors.editing_type'
-        ).order_by('position')
-        choices = [('', '-- Seleziona --')] + [(t.term_value, t.term_value) for t in terms]
-        self.fields['editing_type'].choices = choices
+        self.fields['editing_type'].choices = term_choices('editors.editing_type')
         keep_value(self.fields['editing_type'], self.instance.editing_type)
 
 

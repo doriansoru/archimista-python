@@ -10,7 +10,7 @@ from archimista_python.archive.models import (
     DocumentFormEditor,
     Term,
 )
-from archimista_python.archive.forms.rows import keep_value
+from archimista_python.archive.forms.rows import keep_value, term_choices
 from archimista_python.archive.widgets import TextileArea
 
 
@@ -75,16 +75,12 @@ class DocumentFormEditorForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        terms = Term.objects.filter(
-            vocabulary__name='editors.editing_type'
-        ).order_by('position')
-        choices = [('', '-- Seleziona --')] + [(t.term_value, t.term_value) for t in terms]
-        self.fields['editing_type'].choices = choices
+        self.fields['editing_type'].choices = term_choices('editors.editing_type')
         keep_value(self.fields['editing_type'], self.instance.editing_type)
 
 
 # Formset inline per compilatori
 DocumentFormEditorFormSet = inlineformset_factory(
     DocumentForm, DocumentFormEditor, form=DocumentFormEditorForm,
-    extra=0, can_delete=True
+    extra=1, can_delete=True
 )

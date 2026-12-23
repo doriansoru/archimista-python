@@ -10,6 +10,7 @@ from archimista_python.archive.forms.project import (
     ProjectForm, ProjectUrlFormSet, ProjectManagerFormSet, 
     ProjectStakeholderFormSet, RelProjectFondFormSet
 )
+from archimista_python.archive.forms.rows import rows_valid
 
 class ProjectListView(ListView):
     model = Project
@@ -63,7 +64,8 @@ class ProjectCreateView(View):
                 
             messages.success(request, 'Progetto creato con successo.')
             return redirect('archive:project_detail', pk=project.pk)
-            
+
+        rows_valid(request, [url_formset, manager_formset, stakeholder_formset, fond_formset])
         return render(request, self.template_name, {
             'form': form,
             'url_formset': url_formset,
@@ -112,7 +114,8 @@ class ProjectUpdateView(View):
                 
             messages.success(request, 'Progetto aggiornato con successo.')
             return redirect('archive:project_detail', pk=project.pk)
-            
+
+        rows_valid(request, [url_formset, manager_formset, stakeholder_formset, fond_formset])
         return render(request, self.template_name, {
             'form': form,
             'project': project,

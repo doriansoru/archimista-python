@@ -25,7 +25,7 @@ from archimista_python.archive.forms.unit import (
     RelUnitHeadingFormSet, RelUnitSourceFormSet, RelUnitAnagraphicFormSet,
 )
 
-from archimista_python.archive.forms.rows import describe, keep_value
+from archimista_python.archive.forms.rows import describe, keep_value, label_rows
 
 from archimista_python.archive.forms.sc2 import (
     SC2_TYPES, sc2_type, Sc2Form,
@@ -111,4 +111,16 @@ from archimista_python.archive.forms.editor import (
 
 from archimista_python.archive.forms.digital_object import (
     DigitalObjectForm,
+)
+
+label_rows(
+    FondNameFormSet, FondIdentifierFormSet, FondLangFormSet, FondOwnerFormSet, FondUrlFormSet,
+    FondEditorFormSet, RelFondHeadingFormSet, RelFondSourceFormSet, RelFondDocumentFormFormSet,
+    UnitIdentifierFormSet, UnitOtherReferenceNumberFormSet, UnitLangFormSet, UnitDamageFormSet,
+    UnitUrlFormSet, UnitEditorFormSet, RelUnitHeadingFormSet, RelUnitSourceFormSet, RelUnitAnagraphicFormSet,
+    CreatorLegalStatusFormSet, CreatorOtherNameFormSet, CreatorUrlFormSet, CreatorIdentifierFormSet,
+    CreatorActivityFormSet, CreatorEditorFormSet, RelCreatorCreatorFormSet, RelCreatorInstitutionFormSet,
+    RelCreatorSourceFormSet, RelCreatorFondFormSet, CustodianNameFormSet, CustodianIdentifierFormSet,
+    CustodianContactFormSet, CustodianBuildingFormSet, CustodianOwnerFormSet, CustodianUrlFormSet,
+    CustodianEditorFormSet, RelCustodianSourceFormSet, RelCustodianFondFormSet,
 )

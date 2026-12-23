@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load archive_labels %}
 {% load archive_textile %}
 {% load archive_links %}
 
@@ -117,7 +118,7 @@
                     <ul class="list-unstyled">
                         {% for n in creator.creator_names.all %}
                         <li><strong>{{ n.name }}</strong>
-                            {% if n.qualifier %} ({{ n.qualifier }}){% endif %}
+                            {% if n.qualifier %} ({{ n.qualifier|vocab:"creator_names.qualifier" }}){% endif %}
                             {% if n.preferred %} <span class="badge bg-info">Preferito</span>{% endif %}
                             {% if n.patronymic %} — Patronimico: {{ n.patronymic }}{% endif %}
                             {% if n.nickname %} — Nickname: {{ n.nickname }}{% endif %}
@@ -157,7 +158,7 @@
                     <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Condizione giuridica</h6>
                     <ul class="list-unstyled">
                         {% for ls in creator.creator_legal_statuses.all %}
-                        <li><strong>{{ ls.legal_status }}</strong> {% if ls.note %}- {{ ls.note }}{% endif %}</li>
+                        <li><strong>{{ ls.legal_status|vocab:"creator_legal_statuses.legal_status" }}</strong> {% if ls.note %}- {{ ls.note }}{% endif %}</li>
                         {% endfor %}
                     </ul>
                     {% endif %}

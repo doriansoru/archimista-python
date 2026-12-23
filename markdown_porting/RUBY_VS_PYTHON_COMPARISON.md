@@ -1,7 +1,22 @@
 # Confronto Maschere Ruby vs Python — Analisi Completa
 
-**Data:** 2026-04-09
-**Versione Python:** 0.54.0 — ✅ COMPLETATO: Select2 ibrido, Export XML (SAN/EAD/METS), Refactor AEF modulare, 4 opzioni export come Ruby
+**Aggiornato:** 2026-12-23, dopo il confronto campo per campo delle maschere con le viste di `../v4/archimista`. Le sezioni 1-5 sono l'analisi di aprile: dove dicono altro, vale il riepilogo qui sotto.
+
+## Riepilogo delle maschere (2026-12-23)
+
+| Campi | Ruby | Python |
+|-------|------|--------|
+| Qualifiche, condizione giuridica, contatti, sedi, danni, interventi | menu dal vocabolario | uguale, stessi valori registrati |
+| Lingue | menu | menu con ricerca, nomi in italiano |
+| Relazioni fra schede e fonti | ricerca mentre si scrive | menu con ricerca (Select2) |
+| Complesso: produttori, conservatore, progetti | sì (gli ultimi due solo al primo livello) | uguale |
+| Fonte: complessi, produttori, conservatori | sì | uguale, con le pagine |
+| Compilatori, comuni, nazioni | completamento | suggerimenti; si può scrivere altro |
+| Attività del produttore | completamento disattivato nella v4 | testo libero |
+| Segnatura, titolo del fascicolo personale, classificazione edilizia | pulsanti che li compongono | uguale |
+| Testi lunghi | contatore che tronca a 1000 caratteri | nessun limite (voluto) |
+| Riga incompleta | scartata senza avviso | segnalata (voluto) |
+
 
 ---
 
@@ -343,43 +358,12 @@ Tutti i 26+ campi mancanti sono stati aggiunti. Vedi sotto per il dettaglio stor
 24. ✅ **creator_legal_statuses** (formset) — Stati giuridici — **IMPLEMENTATO v0.26.0**
 
 #### FOND (relazioni)
-25. ✅ Relazione con **Creatori** nel form Fond — **GIÀ ESISTENTE** (RelCreatorFond formset)
-26. ✅ Relazione con **Custodi** nel form Fond — **GIÀ ESISTENTE** (RelCustodianFond formset)
-27. ✅ Relazione con **Progetti** nel form Fond — **GIÀ ESISTENTE** (RelProjectFond formset)
+25. ✅ Relazione con **Creatori** nel form Fond — aggiunta il 2026-12-23
+26. ✅ Relazione con **Custodi** nel form Fond — aggiunta il 2026-12-23
+27. ✅ Relazione con **Progetti** nel form Fond — aggiunta il 2026-12-23
 
 #### CUSTODIAN
 28. ✅ **custodian_editors editing_type** — da hardcoded a vocabolario — **FIXATO v0.26.0**
-
-### ⚠️ DIFFERENZE DI WIDGET (funzionali ma diverse)
-
-| Entità | Campo | Ruby | Python | Impatto | Stato |
-|--------|-------|------|--------|---------|-------|
-| Fond | `abstract` | Solo se is_root | Sempre visibile | Basso | Da fare |
-| Fond | fond_langs | Dropdown da DB | LangSelect2Widget | ✅ Fixato | ✅ FIXATO v0.47.0 |
-| Fond | sources | Livesearch | Dropdown Select2 | Medio | Da fare |
-| Fond | fond_editors editing_type | terms_select | TextInput | Medio | Da fare |
-| Fond | parent | Select | FondSelect2Widget | ✅ Fixato | ✅ FIXATO v0.47.0 |
-| Unit | sources | Livesearch | Dropdown Select2 | Medio | Da fare |
-| Unit | fond | Select | FondSelect2Widget | ✅ Fixato | ✅ FIXATO v0.47.0 |
-| Unit | parent | Select | UnitSelect2Widget | ✅ Fixato | ✅ FIXATO v0.47.0 |
-| Unit | classification | Select | ClassificationSelect2Widget | ✅ Fixato | ✅ FIXATO v0.47.0 |
-| Unit | unit_langs | Dropdown da DB | LangSelect2Widget | ✅ Fixato | ✅ FIXATO v0.47.0 |
-| Unit | unit_editors name | Autocomplete | TextInput | Medio | Da fare |
-| Unit | unit_editors editing_type | terms_select | ChoiceField | Basso | Da fare |
-| Unit | unit_other_reference_numbers | qualifier+note | Solo other_reference_number | Medio | Da fare |
-| Creator | other_names qualifier | terms_select | TextInput | Medio | Da fare |
-| Creator | residence | Autocomplete | Textarea | Medio | Da fare |
-| Creator | sources | Livesearch | Dropdown Select2 | Medio | Da fare |
-| Creator | relations | Autocomplete | Dropdown Select2 | Medio | Da fare |
-| Custodian | other_names qualifier | terms_select | TextInput | Medio | Da fare |
-| Custodian | contact_type | terms_select | TextInput | Medio | Da fare |
-| Custodian | building_type | terms_select | TextInput | Medio | Da fare |
-| Custodian | city/country | Autocomplete | TextInput | Medio | Da fare |
-| Custodian | sources | Livesearch | Dropdown Select2 | Medio | Da fare |
-| Custodian | relations | Autocomplete | Dropdown Select2 | Medio | Da fare |
-| Custodian | custodian_editors editing_type | terms_select (7 termini) | ChoiceField da vocabolario (7 termini) | ✅ FIXATO v0.26.0 |
-| Project | relations | Autocomplete | Dropdown Select2 | Medio | Da fare |
-| Classification | parent | Select | ClassificationSelect2Widget | ✅ Fixato | ✅ FIXATO v0.47.0 |
 
 ---
 
@@ -394,7 +378,7 @@ Tutti i 26+ campi mancanti sono stati aggiunti. Vedi sotto per il dettaglio stor
 | 1. Descrizione | padre, tipologia, pubblicato, lunghezza, entità, nomi alternativi, identificativi, lingue, abstract, descrizione, storia, nota archivista | ✅ Allineato v0.27.0 |
 | 2. Altre informazioni | materiali correlati, tipo materiali, note, possessori, URL | ✅ Allineato v0.27.0 |
 | 3. Accesso | condizioni accesso/uso, note, conservazione, tipo descrizione | ✅ Allineato v0.27.0 |
-| 4. Relazioni | voci indice, forme documentarie | ✅ Allineato v0.27.0 |
+| 4. Relazioni | produttori, conservatore, progetti, voci indice, forme documentarie | ✅ 2026-12-23 |
 | 5. Fonti | fonti collegate | ✅ Allineato v0.27.0 |
 | 6. Compilatori | tabella compilatori | ✅ Allineato v0.27.0 |
 | 7. Estremi cronologici | eventi | ✅ Allineato v0.27.0 |
@@ -453,35 +437,11 @@ Tutti i 26+ campi mancanti sono stati aggiunti. Vedi sotto per il dettaglio stor
 - ✅ Refactoring Unit Views: God Object → handler (v0.37.0)
 - ✅ Fix Sc2Form card_type (v0.37.0)
 
-### ⚠️ Parzialmente completate (widget da migliorare — non bloccanti)
-
-1. ~~Convertire dropdown → autocomplete/livesearch~~ — ✅ Select2 implementato per relazioni principali (v0.33.0). **Rimangono:** alcuni formset relazione usano ancora dropdown semplici (RelCreatorCreator, RelCreatorInstitution, ecc.)
-2. Convertire qualifier TextInput → terms_select dove Ruby usa terms_select — **ANCORA DA FARE** per: Creator other_names, Custodian other_names, Custodian contact_type, Custodian building_type
-3. Convertire residence Textarea → autocomplete — **ANCORA DA FARE**
-4. Convertire city/country TextInput → autocomplete — **ANCORA DA FARE**
-5. ~~Fond abstract: mostrare solo se is_root~~ — **✅ FATTO** (v0.38.0)
-
-### ⚠️ Discrepanze note
-
-| Campo | Ruby | Python | Impatto | Stato |
-|-------|------|--------|---------|-------|
-| ~~Unit: `parent_id`, `fond_id`, `tsk`~~ | ~~Hidden fields~~ | ~~Nel form ma non come hidden~~ | ~~Basso~~ | ~~Basso~~ | ✅ **FIXATO v0.38.0** |
-| ~~Custodian: preferred_name `preferred`~~ | ~~Hidden = true~~ | ~~Mancante~~ | ~~Basso~~ | ~~Basso~~ | ✅ **FIXATO v0.38.0** |
-| ~~Fond: `abstract`~~ | ~~Solo se is_root~~ | ~~Sempre visibile~~ | ~~Basso~~ | ~~Basso~~ | ✅ **FIXATO v0.38.0** |
-| Relazioni formset | Autocomplete/livesearch | Dropdown Select2 | Basso | ✅ Select2 implementato v0.33.0 |
-| Qualifier (varie entità) | terms_select | TextInput | Medio | ✅ **FIXATO v0.38.0** (CustodianName, CreatorName → dropdown da vocabolario) |
-
 ### ✅ Completate (v0.38.0)
 - ✅ Unit hidden fields: `parent_id`, `fond_id`, `tsk` ora sono `<input type="hidden">`
 - ✅ Custodian preferred_name: aggiunto campo hidden `preferred=True`
 - ✅ Fond abstract: visibile solo se `is_root`
 - ✅ Qualifier dropdown: `CustodianNameForm` e `CreatorOtherNameForm` usano dropdown da vocabolario (`custodian_names.qualifier`, `creator_names.qualifier`)
-
-### Priorità BASSA (nice to have)
-6. Pulsante "create reference number" per Unit
-7. ✅ Textile editor sui textarea (v0.57.0)
-8. Word counter sui textarea
-9. Convertire city/country TextInput → autocomplete
 
 ---
 
@@ -533,11 +493,3 @@ Tutte le funzionalità mancanti sono state implementate:
 | Schede speciali | SC2, ICCD, FSC, FE | SC2, ICCD, FSC, FE | ✅ Identico |
 | Callback complessi | 30+ | 30+ | ✅ Identico |
 | Struttura report | Titolo→Progetti→Custodian→Creatori→Fondo→Unità | Identica | ✅ Identico |
-
-### Differenze widget (funzionali ma non bloccanti)
-| Differenza | Impatto | Note |
-|-----------|---------|------|
-| Relazioni: autocomplete vs Select2 | Basso | Select2 con AJAX implementato (v0.33.0) + ibrido per dataset piccoli (v0.54.0) |
-| Qualifier: terms_select vs dropdown da vocabolario | Basso | Fixato v0.38.0 |
-| Lingue: collection_select da DB vs LangSelect2Widget | Basso | Fixato v0.47.0 + ibrido per dataset piccoli (v0.54.0) |
-| Città/Paese: autocomplete vs TextInput | Basso | Nice to have |

@@ -32,7 +32,7 @@ READ_VIEWS = {
     'archive:creator_list', 'archive:creator_detail', 'archive:custodian_list', 'archive:custodian_detail',
     'archive:source_list', 'archive:source_detail', 'archive:institution_list', 'archive:institution_detail',
     'archive:document_form_list', 'archive:document_form_detail', 'archive:project_list', 'archive:project_detail',
-    'archive:editor_list', 'archive:editor_detail', 'archive:heading_list', 'archive:heading_detail',
+    'archive:editor_list', 'archive:editor_names', 'archive:editor_detail', 'archive:heading_list', 'archive:heading_detail',
     'archive:anagraphic_list', 'archive:anagraphic_detail',
     'archive:classification_list', 'archive:classification_detail', 'archive:classification_units',
     'archive:classification_tree_data',

@@ -41,4 +41,4 @@ class Term(models.Model):
         indexes = [models.Index(fields=['db_source', 'legacy_id'])]
 
     def __str__(self):
-        return self.term_value or self.term or self.term_key or str(self.pk)
+        return self.term or self.term_value or self.term_key or str(self.pk)

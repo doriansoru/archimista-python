@@ -14,12 +14,6 @@
                 </div>
                 {% endfor %}
             </div>
-            <div id="rel_custodian_fond-empty-template" style="display:none">
-                <div class="row mb-2 formset-item" data-index="__prefix__">
-                    <div class="col-md-10"><select name="rel_custodian_fonds-__prefix__-fond" id="id_rel_custodian_fonds-__prefix__-fond" class="form-select"><option value="">---------</option>{% for f in fonds_list %}<option value="{{ f.pk }}">{{ f.name }}</option>{% endfor %}</select></div>
-                    <div class="col-md-2"><input type="checkbox" name="rel_custodian_fonds-__prefix__-DELETE" id="id_rel_custodian_fonds-__prefix__-DELETE"> <label for="id_rel_custodian_fonds-__prefix__-DELETE" class="form-label small">Elimina</label></div>
-                </div>
-            </div>
             <p><a href="#" class="add-formset-link" data-prefix="rel_custodian_fonds">Aggiungi fondo</a></p>
         </div>
     </div>

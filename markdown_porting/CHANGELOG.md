@@ -6,6 +6,35 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ---
 
+## Non ancora rilasciato
+
+### Maschere come in Ruby (2026-12-23)
+Confronto campo per campo con le viste della versione Ruby. Dopo l'aggiornamento: `python manage.py migrate`.
+
+**Difetti corretti**
+- Complessi e unità: le modifiche alle righe già registrate (denominazioni, identificativi, lingue, altre segnature, danni, collegamenti, possessori, compilatori) andavano perse senza avviso, perché la pagina non inviava l'identificativo della riga.
+- Una riga incompleta ora si segnala e la scheda non si salva; prima in complessi e unità spariva in silenzio.
+- Righe aggiunte: i menu con ricerca funzionano (prima solo nella prima riga) e la riga nuova è sempre vuota.
+- Lingue: il menu era vuoto. Ora si scelgono per nome e si registra il codice.
+- Nome del produttore vuoto nella scheda della fonte.
+- Etichette delle righe in italiano e giuste (nell'unità "Note" si chiamava "Appunti di servizio").
+
+**Novità**
+- Vocabolari con i valori di Ruby, in un solo file (`vocabularies.py`), e migrazione 0033 che converte i vecchi. Vedi [VOCABOLARI_GUIDA.md](VOCABOLARI_GUIDA.md).
+- Menu al posto del testo libero: intervento dei compilatori del complesso, condizione giuridica, tipo di contatto, tipo di sede, danni. La qualifica dei nomi si può anche togliere.
+- Complesso: soggetti produttori; soggetto conservatore (uno) e progetti per il primo livello. Si vedono anche nella scheda.
+- Fonte: relazioni con complessi, produttori e conservatori, con le pagine.
+- Suggerimenti mentre si scrive: compilatori registrati, comuni (sede del produttore, sedi, luoghi delle date) e nazioni. Collegamento "Nuovo compilatore".
+- Unità: pulsanti "Calcola" per segnatura (prefissi modificabili), titolo del fascicolo personale e classificazione dell'edilizia. Un testo già presente si sostituisce solo con la conferma.
+- Menu di ricerca: complessi e produttori con la data, fonti con la sigla (che si può cercare).
+- Schede e report mostrano le etichette al posto dei codici.
+- Codice: uno script solo per le righe (`static/forms/rows.js`) al posto di sei copie; tolti gli elenchi doppi nel launcher e `clean_vocabularies.py`, che con i nuovi vocabolari avrebbe cancellato voci valide.
+- Test: `tests/test_ruby_forms.py`, `tests_e2e/test_form_helpers.py`. Il server dei test E2E si bloccava quando il suo output riempiva la pipe: ora non la usa.
+
+**Differenze volute da Ruby**: niente contatore che tronca i testi a 1000 caratteri; una riga incompleta si segnala invece di essere scartata.
+
+---
+
 ## Rilascio v0.57.0 - Dalla v4: ricerca, export e import XML, report, Textile (2026-12-23)
 
 ### Import ICAR-IMPORT, EAD3, EAC-CPF e SCONS2 (2026-12-23)

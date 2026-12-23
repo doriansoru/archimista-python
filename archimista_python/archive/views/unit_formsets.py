@@ -291,14 +291,8 @@ class ICCDHandler:
 def get_vocabulary_terms():
     """Recupera i termini dai vocabolari usati nel form unità."""
     return {
-        'unit_damages_code': Term.objects.filter(vocabulary__name='unit_damages.code').order_by('position'),
         'units_medium': Term.objects.filter(vocabulary__name='units.medium').order_by('position'),
     }
-
-
-def get_editing_type_terms():
-    """Recupera i termini per il tipo di compilazione."""
-    return Term.objects.filter(vocabulary__name='editors.editing_type').order_by('position')
 
 
 def build_unit_context(unit, unit_form, extensions, event_formset, cards,
@@ -308,7 +302,6 @@ def build_unit_context(unit, unit_form, extensions, event_formset, cards,
         'unit_form': unit_form,
         'form': unit_form,
         'terms': get_vocabulary_terms(),
-        'editing_type_terms': get_editing_type_terms(),
         'unit': unit,
         'event_formset': event_formset,
         'iccd_form': iccd_form,

@@ -2,13 +2,14 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import ListView, DetailView, DeleteView, View
 from django.db import transaction
 from django.db.models import Q
-from archimista_python.archive.models import Custodian, CustodianName, Fond, Source, Term
+from archimista_python.archive.models import Custodian, CustodianName
 from archimista_python.archive.forms import (
     CustodianForm, CustodianPreferredNameForm,
     CustodianNameFormSet, CustodianIdentifierFormSet, CustodianContactFormSet,
     CustodianBuildingFormSet, CustodianOwnerFormSet, CustodianUrlFormSet,
     CustodianEditorFormSet, RelCustodianSourceFormSet, RelCustodianFondFormSet,
 )
+from archimista_python.archive.forms.rows import rows_valid
 
 # =============================================================================
 # VISTE PER CUSTODIAN (ALLINEATE A RUBY)
@@ -76,13 +77,6 @@ class CustodianCreateView(View):
             'custodian_editor_formset': custodian_editor_formset,
             'rel_custodian_source_formset': rel_custodian_source_formset,
             'rel_custodian_fond_formset': rel_custodian_fond_formset,
-            'fonds_list': Fond.objects.all().order_by('name'),
-            'sources_list': Source.objects.all().order_by('title'),
-            'terms': {
-                'custodian_names_qualifier': Term.objects.filter(
-                    vocabulary__name='custodian_names.qualifier'
-                ).order_by('position'),
-            },
         }
         return render(request, self.template_name, context)
 
@@ -138,6 +132,7 @@ class CustodianCreateView(View):
 
             return redirect('archive:custodian_detail', pk=custodian.pk)
 
+        rows_valid(request, [custodian_name_formset, custodian_identifier_formset, custodian_contact_formset, custodian_building_formset, custodian_owner_formset, custodian_url_formset, custodian_editor_formset, rel_custodian_source_formset, rel_custodian_fond_formset])
         context = {
             'custodian_form': custodian_form,
             'preferred_name_form': preferred_name_form,
@@ -150,13 +145,6 @@ class CustodianCreateView(View):
             'custodian_editor_formset': custodian_editor_formset,
             'rel_custodian_source_formset': rel_custodian_source_formset,
             'rel_custodian_fond_formset': rel_custodian_fond_formset,
-            'fonds_list': Fond.objects.all().order_by('name'),
-            'sources_list': Source.objects.all().order_by('title'),
-            'terms': {
-                'custodian_names_qualifier': Term.objects.filter(
-                    vocabulary__name='custodian_names.qualifier'
-                ).order_by('position'),
-            },
         }
         return render(request, self.template_name, context)
 
@@ -198,14 +186,7 @@ class CustodianUpdateView(View):
             'custodian_editor_formset': custodian_editor_formset,
             'rel_custodian_source_formset': rel_custodian_source_formset,
             'rel_custodian_fond_formset': rel_custodian_fond_formset,
-            'fonds_list': Fond.objects.all().order_by('name'),
-            'sources_list': Source.objects.all().order_by('title'),
             'custodian': custodian,
-            'terms': {
-                'custodian_names_qualifier': Term.objects.filter(
-                    vocabulary__name='custodian_names.qualifier'
-                ).order_by('position'),
-            },
         }
         return render(request, self.template_name, context)
 
@@ -270,6 +251,7 @@ class CustodianUpdateView(View):
 
             return redirect('archive:custodian_detail', pk=custodian.pk)
 
+        rows_valid(request, [custodian_name_formset, custodian_identifier_formset, custodian_contact_formset, custodian_building_formset, custodian_owner_formset, custodian_url_formset, custodian_editor_formset, rel_custodian_source_formset, rel_custodian_fond_formset])
         context = {
             'custodian_form': custodian_form,
             'preferred_name_form': preferred_name_form,
@@ -282,14 +264,7 @@ class CustodianUpdateView(View):
             'custodian_editor_formset': custodian_editor_formset,
             'rel_custodian_source_formset': rel_custodian_source_formset,
             'rel_custodian_fond_formset': rel_custodian_fond_formset,
-            'fonds_list': Fond.objects.all().order_by('name'),
-            'sources_list': Source.objects.all().order_by('title'),
             'custodian': custodian,
-            'terms': {
-                'custodian_names_qualifier': Term.objects.filter(
-                    vocabulary__name='custodian_names.qualifier'
-                ).order_by('position'),
-            },
         }
         return render(request, self.template_name, context)
 

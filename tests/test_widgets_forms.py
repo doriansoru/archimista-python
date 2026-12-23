@@ -27,13 +27,12 @@ def run():
         assert 'code__icontains' in w.search_fields
     test("ClassificationSelect2Widget", _test_classification_select2)
 
-    def _test_lang_select2():
-        from archimista_python.archive.widgets import LangSelect2Widget
-        w = LangSelect2Widget()
-        assert w.model.__name__ == 'Lang'
-        assert 'code__icontains' in w.search_fields
+    def _test_project_select2():
+        from archimista_python.archive.widgets import ProjectSelect2Widget
+        w = ProjectSelect2Widget()
+        assert w.model.__name__ == 'Project'
         assert 'name__icontains' in w.search_fields
-    test("LangSelect2Widget", _test_lang_select2)
+    test("ProjectSelect2Widget", _test_project_select2)
 
     section("4. Form instanziazione e widget")
 
@@ -62,16 +61,14 @@ def run():
     def _test_unit_lang_form_widget():
         from archimista_python.archive.forms import UnitLangForm
         f = UnitLangForm()
-        from archimista_python.archive.widgets import LangSelect2Widget
-        assert isinstance(f.fields['code'].widget, LangSelect2Widget), f"Expected LangSelect2Widget, got {type(f.fields['code'].widget)}"
-    test("UnitLangForm: widget LangSelect2Widget", _test_unit_lang_form_widget)
+        assert dict(f.fields['code'].choices)['ita'] == 'Italiano (ita)'
+    test("UnitLangForm: lingue per nome", _test_unit_lang_form_widget)
 
     def _test_fond_lang_form_widget():
         from archimista_python.archive.forms import FondLangForm
         f = FondLangForm()
-        from archimista_python.archive.widgets import LangSelect2Widget
-        assert isinstance(f.fields['code'].widget, LangSelect2Widget), f"Expected LangSelect2Widget, got {type(f.fields['code'].widget)}"
-    test("FondLangForm: widget LangSelect2Widget", _test_fond_lang_form_widget)
+        assert dict(f.fields['code'].choices)['ita'] == 'Italiano (ita)'
+    test("FondLangForm: lingue per nome", _test_fond_lang_form_widget)
 
     def _test_creator_form_fields():
         from archimista_python.archive.forms import CreatorForm

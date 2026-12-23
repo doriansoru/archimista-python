@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load archive_labels %}
 {% load archive_textile %}
 {% load archive_links %}
 
@@ -80,7 +81,7 @@
                 {% endif %}
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Tipologia:</div>
-                    <div class="col-sm-9">{{ fond.fond_type_term.term_value|default:fond.fond_type|default:"-" }}</div>
+                    <div class="col-sm-9">{{ fond.fond_type_term|default:fond.fond_type|default:"-" }}</div>
                 </div>
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Pubblicato:</div>
@@ -93,7 +94,7 @@
                 {% if fond.description_type_term or fond.description_type %}
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Tipo descrizione:</div>
-                    <div class="col-sm-9">{{ fond.description_type_term.term_value|default:fond.description_type }}</div>
+                    <div class="col-sm-9">{{ fond.description_type_term|default:fond.description_type }}</div>
                 </div>
                 {% endif %}
 
@@ -145,7 +146,7 @@
                 {% if fond.fond_langs.exists %}
                 <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Lingue</h6>
                 <ul class="list-unstyled">
-                    {% for lang in fond.fond_langs.all %}<li>{{ lang.code }}</li>{% endfor %}
+                    {% for lang in fond.fond_langs.all %}<li>{{ lang.code|language }}</li>{% endfor %}
                 </ul>
                 {% endif %}
 
@@ -229,7 +230,7 @@
             <div class="card-body">
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Condizione di accesso:</div>
-                    <div class="col-sm-9">{{ fond.access_condition_term.term_value|default:fond.access_condition|default:"-" }}</div>
+                    <div class="col-sm-9">{{ fond.access_condition_term|default:fond.access_condition|default:"-" }}</div>
                 </div>
                 {% if fond.access_condition_note %}
                 <div class="row mb-3">
@@ -239,7 +240,7 @@
                 {% endif %}
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Condizione d'uso:</div>
-                    <div class="col-sm-9">{{ fond.use_condition_term.term_value|default:fond.use_condition|default:"-" }}</div>
+                    <div class="col-sm-9">{{ fond.use_condition_term|default:fond.use_condition|default:"-" }}</div>
                 </div>
                 {% if fond.use_condition_note %}
                 <div class="row mb-3">
@@ -249,7 +250,7 @@
                 {% endif %}
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Stato di conservazione:</div>
-                    <div class="col-sm-9">{{ fond.preservation_term.term_value|default:fond.preservation|default:"-" }}</div>
+                    <div class="col-sm-9">{{ fond.preservation_term|default:fond.preservation|default:"-" }}</div>
                 </div>
                 {% if fond.preservation_note %}
                 <div class="row mb-3">
@@ -260,7 +261,7 @@
                 {% if fond.description_type_term %}
                 <div class="row mb-3">
                     <div class="col-sm-3 fw-bold">Tipo descrizione:</div>
-                    <div class="col-sm-9">{{ fond.description_type_term.term_value }}</div>
+                    <div class="col-sm-9">{{ fond.description_type_term }}</div>
                 </div>
                 {% endif %}
             </div>
@@ -272,8 +273,29 @@
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-primary text-white"><h5 class="mb-0">Relazioni</h5></div>
             <div class="card-body">
+                <h6 class="fw-bold mb-3 border-bottom pb-2">Soggetti produttori</h6>
+                {% if fond.rel_creator_fonds_fond.exists %}
+                <ul class="list-unstyled">
+                    {% for rel in fond.rel_creator_fonds_fond.all %}<li><a href="{% url 'archive:creator_detail' rel.creator.pk %}">{{ rel.creator.display_name|default:"Senza nome" }}</a></li>{% endfor %}
+                </ul>
+                {% else %}<p class="text-muted">Nessun soggetto produttore collegato</p>{% endif %}
+
+                <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Soggetti conservatori</h6>
+                {% if fond.rel_custodian_fonds_fond.exists %}
+                <ul class="list-unstyled">
+                    {% for rel in fond.rel_custodian_fonds_fond.all %}<li><a href="{% url 'archive:custodian_detail' rel.custodian.pk %}">{{ rel.custodian.display_name|default:"Senza nome" }}</a></li>{% endfor %}
+                </ul>
+                {% else %}<p class="text-muted">Nessun soggetto conservatore collegato</p>{% endif %}
+
+                <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Progetti</h6>
+                {% if fond.rel_project_fonds.exists %}
+                <ul class="list-unstyled">
+                    {% for rel in fond.rel_project_fonds.all %}<li><a href="{% url 'archive:project_detail' rel.project.pk %}">{{ rel.project.name|default:"Senza nome" }}</a></li>{% endfor %}
+                </ul>
+                {% else %}<p class="text-muted">Nessun progetto collegato</p>{% endif %}
+
                 <!-- Voci di indice -->
-                <h6 class="fw-bold mb-3 border-bottom pb-2">Voci di indice</h6>
+                <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Voci di indice</h6>
                 {% if fond.rel_fond_headings.exists %}
                 <ul class="list-unstyled">
                     {% for rel in fond.rel_fond_headings.all %}<li>{{ rel.heading }}</li>{% endfor %}

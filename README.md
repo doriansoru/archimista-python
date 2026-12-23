@@ -370,7 +370,7 @@ source venv/bin/activate
 # Crea il database
 python manage.py migrate
 
-# Popola i vocabolari controllati (30 vocabolari, 200+ termini)
+# Vocabolari controllati (li crea già migrate: serve solo a ripristinarli)
 python seed_vocabularies.py
 
 # Popola le tipologie di fonte
@@ -423,7 +423,6 @@ archimista-python/
 ├── seed_admin_user.py                 # Crea utente admin
 ├── seed_vocabularies.py               # Popola vocabolari controllati
 ├── seed_source_types.py               # Popola tipologie di fonte
-├── clean_vocabularies.py              # Pulisce termini non-Ruby dai vocabolari
 ├── fix_sc2_card_types.py              # Fix retrocompatibilità SC2/SC3
 │
 ├── archimista_launcher.py             # Launcher per installer Windows (v0.55.0)
@@ -654,19 +653,13 @@ python tests/regression/test_ruby_comparison.py
 python generate_reference_aef.py
 ```
 
-### Aggiornare i vocabolari
+### Vocabolari controllati
 
-Se aggiungi nuovi termini a `seed_vocabularies.py`, lo script è idempotente
-(usando `get_or_create` / `update_or_create`):
+Valori ed etichette sono in `archimista_python/archive/vocabularies.py`, le lingue in `languages.py`.
+Dopo una modifica all'elenco (le voci aggiunte nel database a mano restano):
 
 ```bash
 python seed_vocabularies.py
-```
-
-### Pulire i vocabolari da duplicati
-
-```bash
-python clean_vocabularies.py
 ```
 
 ---

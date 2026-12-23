@@ -51,7 +51,7 @@ from archimista_python.archive.views.institutions import (
 )
 
 from archimista_python.archive.views.editors import (
-    EditorListView, EditorDetailView,
+    editor_names, EditorListView, EditorDetailView,
     EditorCreateView, EditorUpdateView, EditorDeleteView,
 )
 

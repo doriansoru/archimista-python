@@ -6,6 +6,7 @@ from django.db import models
 from django.contrib.contenttypes.models import ContentType
 from archimista_python.archive.views.errors import json_error
 from archimista_python.archive.forms import events_valid
+from archimista_python.archive.forms.rows import rows_valid
 from archimista_python.archive.models import Unit, Event
 from archimista_python.archive.forms import UnitForm
 from archimista_python.archive.views.unit_formsets import (
@@ -69,7 +70,8 @@ class UnitCreateView(View):
         iccd_valid = ICCDHandler.is_valid(iccd_form, iccd_tech_form, iccd_formsets)
         dates_valid = events_valid(request, event_formset)
         cards_valid = SpecialCardsHandler.is_valid(cards)
-        if unit_form.is_valid() and iccd_valid and dates_valid and cards_valid:
+        rows_ok = rows_valid(request, extensions.values())
+        if unit_form.is_valid() and iccd_valid and dates_valid and cards_valid and rows_ok:
             unit = unit_form.save()
 
             # Delegate saving to handlers
@@ -158,7 +160,8 @@ class UnitUpdateView(View):
         iccd_valid = ICCDHandler.is_valid(iccd_form, iccd_tech_form, iccd_formsets)
         dates_valid = events_valid(request, event_formset)
         cards_valid = SpecialCardsHandler.is_valid(cards)
-        if unit_form.is_valid() and iccd_valid and dates_valid and cards_valid:
+        rows_ok = rows_valid(request, extensions.values())
+        if unit_form.is_valid() and iccd_valid and dates_valid and cards_valid and rows_ok:
             unit = unit_form.save()
 
             # Delegate saving to handlers

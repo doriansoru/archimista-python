@@ -1,6 +1,6 @@
 {% comment %}
 Partial: Tab Compilatori del Soggetto Produttore
-Required context variables: creator_editors_formset, editing_type_terms
+Required context variables: creator_editors_formset
 {% endcomment %}
 <div class="tab-pane fade" id="credits" role="tabpanel">
     <div class="card shadow">
@@ -28,16 +28,8 @@ Required context variables: creator_editors_formset, editing_type_terms
                 </div>
                 {% endfor %}
             </div>
-            <div id="creator_editors-empty-template" style="display:none">
-                <div class="row mb-2 formset-item" data-index="__prefix__">
-                    <div class="col-md-3"><input type="text" name="creator_editors-__prefix__-name" id="id_creator_editors-__prefix__-name" class="form-control"></div>
-                    <div class="col-md-3"><input type="text" name="creator_editors-__prefix__-qualifier" id="id_creator_editors-__prefix__-qualifier" class="form-control"></div>
-                    <div class="col-md-3"><select name="creator_editors-__prefix__-editing_type" id="id_creator_editors-__prefix__-editing_type" class="form-select"><option value="">-- Seleziona --</option>{% for t in editing_type_terms %}<option value="{{ t.term_value }}">{{ t.term_value }}</option>{% endfor %}</select></div>
-                    <div class="col-md-2"><input type="date" name="creator_editors-__prefix__-edited_at" id="id_creator_editors-__prefix__-edited_at" class="form-control"></div>
-                    <div class="col-md-1"><input type="checkbox" name="creator_editors-__prefix__-DELETE" id="id_creator_editors-__prefix__-DELETE"> <label for="id_creator_editors-__prefix__-DELETE" class="form-label small">Elimina</label></div>
-                </div>
-            </div>
             <p><a href="#" class="add-formset-link" data-prefix="creator_editors">Aggiungi compilatore</a></p>
+            {% include "archive/partials/_new_editor.html" %}
         </div>
     </div>
 </div>

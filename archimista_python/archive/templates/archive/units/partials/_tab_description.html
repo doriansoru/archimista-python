@@ -78,7 +78,9 @@
                     <label for="{{ form.fsc_surname.id_for_label }}" class="form-label">{{ form.fsc_surname.label }}</label>
                     {{ form.fsc_surname }}
                 </div>
-                <div class="col-md-1 d-flex align-items-end"></div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-calculate="personal">Calcola il titolo</button>
+                </div>
             </div>
 
             <!-- Titolo -->
@@ -126,6 +128,10 @@
                 <div class="col-md-2 mb-3">
                     <label for="{{ form.file_number.id_for_label }}" class="form-label">{{ form.file_number.label }}</label>
                     {{ form.file_number }}
+                </div>
+                <div class="col-md-2 mb-3 align-self-end">
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-calculate="reference">Calcola</button>
+                    <button type="button" class="btn btn-sm btn-link" data-calculate="prefixes">Prefissi</button>
                 </div>
             </div>
             <div class="mb-3">
@@ -179,7 +185,9 @@
             <!-- Fascicolo di edilizia -->
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4 fe_container">Fascicolo di edilizia</h6>
             <div id="unit_fe_identification" class="fe_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fe_id_formset %}</div>
-            <div id="unit_fe_contexts" class="fe_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fe_context_formset %}</div>
+            <div id="unit_fe_contexts" class="fe_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fe_context_formset %}
+                <button type="button" class="btn btn-sm btn-outline-primary" data-calculate="building">Calcola la classificazione</button>
+            </div>
 
             <!-- Identificativi alternativi -->
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Identificativi alternativi</h6>
@@ -198,10 +206,10 @@
                                 {{ form_item.identifier_source }}
                             </div>
                             <div class="col-md-3 mb-2">
-                                <label class="form-label">{{ form.note.label }}</label>
+                                <label class="form-label">{{ form_item.note.label }}</label>
                                 {{ form_item.note }}
                             </div>
-                            <div class="col-md-1 mb-2 d-flex align-items-end">{{ form_item.DELETE }}</div>
+                            <div class="col-md-1 mb-2 d-flex align-items-end">{{ form_item.id }}{{ form_item.DELETE }} <label for="{{ form_item.DELETE.id_for_label }}" class="form-label small ms-1 mb-0">Elimina</label></div>
                         </div>
                     </div>
                 </div>
@@ -217,18 +225,18 @@
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-4 mb-2">
-                                <label class="form-label">{{ form.other_reference_number.label }}</label>
+                                <label class="form-label">{{ form_item.other_reference_number.label }}</label>
                                 {{ form_item.other_reference_number }}
                             </div>
                             <div class="col-md-3 mb-2">
-                                <label class="form-label">{{ form.qualifier.label }}</label>
+                                <label class="form-label">{{ form_item.qualifier.label }}</label>
                                 {{ form_item.qualifier }}
                             </div>
                             <div class="col-md-3 mb-2">
-                                <label class="form-label">{{ form.note.label }}</label>
+                                <label class="form-label">{{ form_item.note.label }}</label>
                                 {{ form_item.note }}
                             </div>
-                            <div class="col-md-2 mb-2 d-flex align-items-end">{{ form_item.DELETE }}</div>
+                            <div class="col-md-2 mb-2 d-flex align-items-end">{{ form_item.id }}{{ form_item.DELETE }} <label for="{{ form_item.DELETE.id_for_label }}" class="form-label small ms-1 mb-0">Elimina</label></div>
                         </div>
                     </div>
                 </div>
@@ -244,14 +252,14 @@
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-5 mb-2">
-                                <label class="form-label">{{ form.url.label }}</label>
+                                <label class="form-label">{{ form_item.url.label }}</label>
                                 {{ form_item.url }}
                             </div>
                             <div class="col-md-5 mb-2">
-                                <label class="form-label">{{ form.note.label }}</label>
+                                <label class="form-label">{{ form_item.note.label }}</label>
                                 {{ form_item.note }}
                             </div>
-                            <div class="col-md-2 mb-2 d-flex align-items-end">{{ form_item.DELETE }}</div>
+                            <div class="col-md-2 mb-2 d-flex align-items-end">{{ form_item.id }}{{ form_item.DELETE }} <label for="{{ form_item.DELETE.id_for_label }}" class="form-label small ms-1 mb-0">Elimina</label></div>
                         </div>
                     </div>
                 </div>
@@ -267,10 +275,10 @@
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-10 mb-2">
-                                <label class="form-label">{{ form.code.label }}</label>
+                                <label class="form-label">{{ form_item.code.label }}</label>
                                 {{ form_item.code }}
                             </div>
-                            <div class="col-md-2 mb-2 d-flex align-items-end">{{ form_item.DELETE }}</div>
+                            <div class="col-md-2 mb-2 d-flex align-items-end">{{ form_item.id }}{{ form_item.DELETE }} <label for="{{ form_item.DELETE.id_for_label }}" class="form-label small ms-1 mb-0">Elimina</label></div>
                         </div>
                     </div>
                 </div>

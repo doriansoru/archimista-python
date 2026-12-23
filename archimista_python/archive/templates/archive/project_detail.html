@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load archive_labels %}
 {% load archive_textile %}
 {% load archive_links %}
 
@@ -40,7 +41,7 @@
                 <div class="card-body">
                     <div class="row mb-3">
                         <div class="col-md-4 text-muted fw-bold">Tipologia d'intervento:</div>
-                        <div class="col-md-8">{{ project.project_type|default:"—" }}</div>
+                        <div class="col-md-8">{{ project.project_type|vocab:"projects.project_type"|default:"—" }}</div>
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-4 text-muted fw-bold">Estremi cronologici:</div>
@@ -54,7 +55,7 @@
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-4 text-muted fw-bold">Status:</div>
-                        <div class="col-md-8">{{ project.status|default:"—" }}</div>
+                        <div class="col-md-8">{{ project.status_label|default:"—" }}</div>
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-4 text-muted fw-bold">Pubblicato:</div>
@@ -120,7 +121,7 @@
                                 {% for m in project.project_managers.all %}
                                 <tr>
                                     <td>{{ m.name }}</td>
-                                    <td>{{ m.qualifier|default:"—" }}</td>
+                                    <td>{{ m.qualifier|vocab:"project_managers.qualifier"|default:"—" }}</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -142,7 +143,7 @@
                                 {% for s in project.project_stakeholders.all %}
                                 <tr>
                                     <td>{{ s.name }}</td>
-                                    <td>{{ s.qualifier|default:"—" }}</td>
+                                    <td>{{ s.qualifier|vocab:"project_stakeholders.qualifier"|default:"—" }}</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>

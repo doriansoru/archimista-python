@@ -275,6 +275,15 @@ class Project(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    @property
+    def status_label(self):
+        """Stato: il termine scelto, o quello nella posizione registrata (progetti importati)."""
+        from archimista_python.archive.vocabularies import entries
+        if self.status_term:
+            return str(self.status_term)
+        labels = [label for _, label in entries('projects.status')]
+        return labels[self.status - 1] if self.status and 0 < self.status <= len(labels) else self.status or ''
+
     class Meta:
         db_table = 'projects'
         indexes = [models.Index(fields=['db_source', 'legacy_id'])]

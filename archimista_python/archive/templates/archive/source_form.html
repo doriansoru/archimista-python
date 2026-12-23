@@ -6,7 +6,7 @@
     <a href="{% url 'archive:source_list' %}" class="btn btn-sm btn-secondary">&larr; Torna alle fonti</a>
 </div>
 
-{% if form.errors or url_formset.errors %}
+{% if form.is_bound %}
 <div class="alert alert-danger">
     <strong>Errore:</strong> correggi i campi evidenziati.
     {{ form.errors }}
@@ -181,7 +181,7 @@
                         </div>
                         {{ url_formset.management_form }}
                         {% for form_item in url_formset %}
-                        <div class="row mb-2 align-items-center url-formset-row">
+                        <div class="row mb-2 align-items-center url-formset-row formset-item">
                             <div class="col-5">{{ form_item.url }}</div>
                             <div class="col-5">{{ form_item.note }}</div>
                             <div class="col-2">
@@ -206,54 +206,9 @@
         <div class="tab-pane" id="tab-relations">
             <div class="card shadow-sm">
                 <div class="card-body">
-                    <p class="text-muted">
-                        Le relazioni con complessi archivistici, soggetti produttori e soggetti conservatori
-                        si gestiscono dalle rispettive schede (tab "Fonti").
-                    </p>
-                    {% if source %}
-                    <dl>
-                        <dt>Complessi archivistici collegati:</dt>
-                        <dd>
-                            {% if source.rel_fond_sources.all %}
-                            <ul>
-                                {% for rel in source.rel_fond_sources.all %}
-                                <li><a href="{% url 'archive:fond_detail' rel.fond.pk %}">{{ rel.fond.name }}</a></li>
-                                {% endfor %}
-                            </ul>
-                            {% else %}
-                            <span class="text-muted">Nessun complesso collegato.</span>
-                            {% endif %}
-                        </dd>
-
-                        <dt>Soggetti produttori collegati:</dt>
-                        <dd>
-                            {% if source.rel_creator_sources.all %}
-                            <ul>
-                                {% for rel in source.rel_creator_sources.all %}
-                                <li><a href="{% url 'archive:creator_detail' rel.creator.pk %}">{{ rel.creator.display_name }}</a></li>
-                                {% endfor %}
-                            </ul>
-                            {% else %}
-                            <span class="text-muted">Nessun soggetto collegato.</span>
-                            {% endif %}
-                        </dd>
-
-                        <dt>Soggetti conservatori collegati:</dt>
-                        <dd>
-                            {% if source.rel_custodian_sources.all %}
-                            <ul>
-                                {% for rel in source.rel_custodian_sources.all %}
-                                <li><a href="{% url 'archive:custodian_detail' rel.custodian.pk %}">{{ rel.custodian.display_name }}</a></li>
-                                {% endfor %}
-                            </ul>
-                            {% else %}
-                            <span class="text-muted">Nessun soggetto collegato.</span>
-                            {% endif %}
-                        </dd>
-                    </dl>
-                    {% else %}
-                    <p class="text-muted">Salva la scheda per gestire le relazioni.</p>
-                    {% endif %}
+                    {% for rows in relation_formsets %}
+                    {% include "archive/units/partials/_rows.html" with formset=rows %}
+                    {% endfor %}
                 </div>
             </div>
         </div>
@@ -309,62 +264,9 @@ document.addEventListener('DOMContentLoaded', function() {
         // Initialize on load
         updateSubtypes();
     }
-
-    // Formset for URLs
-    setupFormset('url');
 });
-
-function setupFormset(prefix) {
-    const container = document.getElementById(prefix + '_formset');
-    if (!container) return;
-
-    const totalInput = container.querySelector('[name$="-TOTAL_FORMS"]');
-    const initialInput = container.querySelector('[name$="-INITIAL_FORMS"]');
-    if (!totalInput) return;
-
-    const totalForms = parseInt(totalInput.value);
-    const emptyRow = container.querySelector('.url-formset-row:last-of-type') ||
-                     container.querySelector('.row.mb-2.align-items-center');
-
-    const link = container.querySelector('.add-formset-link');
-    if (link) {
-        link.addEventListener('click', function() {
-            const currentTotal = parseInt(totalInput.value);
-            const rows = container.querySelectorAll('.url-formset-row');
-            let template = null;
-
-            // Cerca un template nascosto o clona l'ultima riga se vuota
-            const tpl = document.getElementById(prefix + '-empty');
-            if (tpl) {
-                template = tpl.innerHTML;
-            } else if (rows.length > 0) {
-                // Usa l'ultima riga come template, pulendo i valori
-                const lastRow = rows[rows.length - 1];
-                template = lastRow.outerHTML;
-                // Pulisci i valori dei campi
-                template = template.replace(/name="[^"]*"/g, function(m) {
-                    return m.replace(/-\d+-/, '-' + currentTotal + '-');
-                });
-                template = template.replace(/value="[^"]*"/g, 'value=""');
-                template = template.replace(/checked/g, '');
-            }
-
-            if (template) {
-                const newRow = document.createElement('div');
-                newRow.innerHTML = template.trim();
-                // Aggiorna gli indici
-                newRow.innerHTML = newRow.innerHTML.replace(
-                    new RegExp(prefix + '-(\\d+)', 'g'),
-                    prefix + '-' + currentTotal
-                );
-                newRow.classList.add('url-formset-row');
-                link.parentElement.insertBefore(newRow, link);
-            }
-
-            totalInput.value = currentTotal + 1;
-        });
-    }
-}
 </script>
 
+{{ relation_formsets.0.media }}
+{% include 'archive/partials/_form_scripts.html' %}
 {% endblock %}

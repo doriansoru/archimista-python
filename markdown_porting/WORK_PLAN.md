@@ -1,4 +1,10 @@
-# Piano di Lavoro — Stato Aggiornato (2026-12-22)
+# Piano di Lavoro — Stato Aggiornato (2026-12-23)
+
+## Fase 12: Ultimi passi
+
+1. ✅ **Confronto delle maschere con Ruby, campo per campo** (2026-12-23): vedi CHANGELOG e RUBY_VS_PYTHON_COMPARISON.
+2. **Giro completo nel browser**: complesso, unità, produttore, allegati, report, export.
+3. **Pulizia dei documenti**: `COMPLETION_STATUS.md` elenca come mancanti cose già fatte.
 
 ## Fase 11: Novità dalla 4.0 Ruby (Provincia di Lucca)
 
@@ -223,13 +229,11 @@ Confronto con https://github.com/francesco74/archimista (copia in `../v4/archimi
 - `ClassificationForm.parent` → ClassificationSelect2Widget
 
 ### 2b. Lang Select2 ✅
-- `FondLangForm.code` → LangSelect2Widget
-- `UnitLangForm.code` → LangSelect2Widget
+- Sostituito il 2026-12-23: il menu usava una tabella vuota. Ora `LanguageForm` con `languages.py`.
 
 ### Nuovi widget creati
 - `UnitSelect2Widget` (cerca per titolo, segnatura)
 - `ClassificationSelect2Widget` (cerca per codice, nome)
-- `LangSelect2Widget` (cerca per codice, nome)
 
 ## ✅ Fase 3a: Refactor template grandi (COMPLETATA v0.47.0)
 
@@ -288,27 +292,3 @@ Valutati `admin.py` (635 righe) e `tree.py` (414 righe):
 | 6 | `DocumentFormDeleteView` NoReverseMatch | Aggiunto `context_object_name` | v0.49.0 |
 | 7 | QC 4 related name errati | Nomi corretti nelle query | v0.49.0 |
 | 8 | `Creator.sources` NameError | Import locale di `Source` | v0.49.0 |
-
-## Differenze widget rimanenti (da fare in futuro)
-
-| Entità | Campo | Ruby | Python | Impatto |
-|--------|-------|------|--------|---------|
-| Fond | `abstract` | Solo se is_root | Sempre visibile | Basso |
-| Fond | sources | Livesearch | Dropdown Select2 | Medio |
-| Fond | fond_editors editing_type | terms_select | TextInput | Medio |
-| Unit | sources | Livesearch | Dropdown Select2 | Medio |
-| Unit | unit_editors name | Autocomplete | TextInput | Medio |
-| Unit | unit_other_reference_numbers | qualifier+note | Solo other_reference_number | Medio |
-| Creator | other_names qualifier | terms_select | TextInput | Medio |
-| Creator | residence | Autocomplete | Textarea | Medio |
-| Creator | sources | Livesearch | Dropdown Select2 | Medio |
-| Creator | relations | Autocomplete | Dropdown Select2 | Medio |
-| Custodian | other_names qualifier | terms_select | TextInput | Medio |
-| Custodian | contact_type | terms_select | TextInput | Medio |
-| Custodian | building_type | terms_select | TextInput | Medio |
-| Custodian | city/country | Autocomplete | TextInput | Medio |
-| Custodian | sources | Livesearch | Dropdown Select2 | Medio |
-| Custodian | relations | Autocomplete | Dropdown Select2 | Medio |
-| Project | relations | Autocomplete | Dropdown Select2 | Medio |
-
-**Nessuna di queste è bloccante.** Sono tutte differenze di UX/comodità, non di correttezza funzionale.

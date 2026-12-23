@@ -106,8 +106,9 @@ def django_server():
     server_proc = subprocess.Popen(
         [sys.executable, 'manage.py', 'runserver', f'127.0.0.1:{SERVER_PORT}',
          '--noreload', '--settings=archimista_python.e2e_settings'],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        # non una pipe: nessuno la legge, e quando si riempie il server si blocca
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
         cwd=str(PROJECT_ROOT),
     )
 

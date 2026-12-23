@@ -10,7 +10,7 @@ from django.urls import reverse_lazy
 from django.db import transaction
 from django.contrib import messages
 
-from archimista_python.archive.models import DocumentForm, DocumentFormEditor, Term
+from archimista_python.archive.models import DocumentForm, DocumentFormEditor
 from archimista_python.archive.forms.document_form import (
     DocumentFormForm, DocumentFormEditorFormSet,
 )
@@ -49,15 +49,11 @@ class DocumentFormCreateView(View):
     def get(self, request):
         form = DocumentFormForm()
         editor_formset = DocumentFormEditorFormSet(prefix='editor')
-        editing_type_terms = Term.objects.filter(
-            vocabulary__name='editors.editing_type'
-        ).order_by('position')
 
         return render(request, self.template_name, {
             'form': form,
             'editor_formset': editor_formset,
             'action': 'Nuovo profilo documentario',
-            'editing_type_terms': editing_type_terms,
         })
 
     def post(self, request):
@@ -90,16 +86,12 @@ class DocumentFormUpdateView(View):
         document_form = DocumentForm.objects.get(pk=pk)
         form = DocumentFormForm(instance=document_form)
         editor_formset = DocumentFormEditorFormSet(instance=document_form, prefix='editor')
-        editing_type_terms = Term.objects.filter(
-            vocabulary__name='editors.editing_type'
-        ).order_by('position')
 
         return render(request, self.template_name, {
             'form': form,
             'editor_formset': editor_formset,
             'action': 'Modifica profilo documentario',
             'document_form': document_form,
-            'editing_type_terms': editing_type_terms,
         })
 
     def post(self, request, pk):

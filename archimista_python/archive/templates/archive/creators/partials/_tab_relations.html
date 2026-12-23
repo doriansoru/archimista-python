@@ -1,7 +1,7 @@
 {% comment %}
 Partial: Tab Relazioni del Soggetto Produttore
 Required context variables: relcreatorfond_set_formset, relcreatorinstitution_set_formset,
-  rel_creator_creators_formset, fonds_list, institutions_list, creators_list, association_types_list
+  rel_creator_creators_formset
 {% endcomment %}
 <div class="tab-pane fade" id="relations" role="tabpanel">
     <div class="card shadow">
@@ -19,12 +19,6 @@ Required context variables: relcreatorfond_set_formset, relcreatorinstitution_se
                 </div>
                 {% endfor %}
             </div>
-            <div id="relcreatorfond_set-empty-template" style="display:none">
-                <div class="row mb-2 formset-item" data-index="__prefix__">
-                    <div class="col-md-10"><select name="relcreatorfond_set-__prefix__-fond" id="id_relcreatorfond_set-__prefix__-fond" class="form-select"><option value="">---------</option>{% for f in fonds_list %}<option value="{{ f.pk }}">{{ f.name }}</option>{% endfor %}</select></div>
-                    <div class="col-md-2"><input type="checkbox" name="relcreatorfond_set-__prefix__-DELETE" id="id_relcreatorfond_set-__prefix__-DELETE"> <label for="id_relcreatorfond_set-__prefix__-DELETE" class="form-label small">Elimina</label></div>
-                </div>
-            </div>
             <p><a href="#" class="add-formset-link" data-prefix="relcreatorfond_set">Aggiungi fondo</a></p>
 
             <h5 class="mt-4">Relazioni con istituzioni</h5>
@@ -39,12 +33,6 @@ Required context variables: relcreatorfond_set_formset, relcreatorinstitution_se
                     </div>
                 </div>
                 {% endfor %}
-            </div>
-            <div id="relcreatorinstitution_set-empty-template" style="display:none">
-                <div class="row mb-2 formset-item" data-index="__prefix__">
-                    <div class="col-md-10"><select name="relcreatorinstitution_set-__prefix__-institution" id="id_relcreatorinstitution_set-__prefix__-institution" class="form-select"><option value="">---------</option>{% for i in institutions_list %}<option value="{{ i.pk }}">{{ i.name }}</option>{% endfor %}</select></div>
-                    <div class="col-md-2"><input type="checkbox" name="relcreatorinstitution_set-__prefix__-DELETE" id="id_relcreatorinstitution_set-__prefix__-DELETE"> <label for="id_relcreatorinstitution_set-__prefix__-DELETE" class="form-label small">Elimina</label></div>
-                </div>
             </div>
             <p><a href="#" class="add-formset-link" data-prefix="relcreatorinstitution_set">Aggiungi istituzione</a></p>
 
@@ -61,13 +49,6 @@ Required context variables: relcreatorfond_set_formset, relcreatorinstitution_se
                     </div>
                 </div>
                 {% endfor %}
-            </div>
-            <div id="rel_creator_creators-empty-template" style="display:none">
-                <div class="row mb-2 formset-item" data-index="__prefix__">
-                    <div class="col-md-5"><select name="rel_creator_creators-__prefix__-related_creator" id="id_rel_creator_creators-__prefix__-related_creator" class="form-select"><option value="">---------</option>{% for c in creators_list %}<option value="{{ c.pk }}">{{ c }}</option>{% endfor %}</select></div>
-                    <div class="col-md-5"><select name="rel_creator_creators-__prefix__-association_type" id="id_rel_creator_creators-__prefix__-association_type" class="form-select"><option value="">---------</option>{% for at in association_types_list %}<option value="{{ at }}">{{ at }}</option>{% endfor %}</select></div>
-                    <div class="col-md-2"><input type="checkbox" name="rel_creator_creators-__prefix__-DELETE" id="id_rel_creator_creators-__prefix__-DELETE"> <label for="id_rel_creator_creators-__prefix__-DELETE" class="form-label small">Elimina</label></div>
-                </div>
             </div>
             <p><a href="#" class="add-formset-link" data-prefix="rel_creator_creators">Aggiungi relazione</a></p>
         </div>

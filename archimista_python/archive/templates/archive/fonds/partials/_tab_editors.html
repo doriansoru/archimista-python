@@ -33,14 +33,15 @@ Required context variables: fond_editor_formset
                         </div>
                         <div class="row">
                             <div class="col-md-11">
-                                {{ form.DELETE }} Elimina
+                                {{ form.id }}{{ form.DELETE }} Elimina
                             </div>
                         </div>
                     </div>
                 </div>
                 {% endfor %}
             </div>
-            <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="add_editor_btn">+ Aggiungi Compilatore</button>
+            <button type="button" class="btn btn-sm btn-outline-primary mt-2 add-formset-btn" data-prefix="fond_editors">+ Aggiungi Compilatore</button>
+            {% include "archive/partials/_new_editor.html" %}
         </div>
     </div>
 </div>

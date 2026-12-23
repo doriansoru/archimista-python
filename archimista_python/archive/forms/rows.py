@@ -6,13 +6,25 @@ titolo, etichette e larghezze; i template sono units/partials/_rows.html e _deta
 from datetime import date
 
 from django import forms
+from django.contrib import messages
 from django.forms import BaseInlineFormSet, inlineformset_factory
+from django_select2.forms import Select2Widget
+
+from archimista_python.archive.languages import CHOICES as LANGUAGE_CHOICES
+from archimista_python.archive.models import Term
+from archimista_python.archive.vocabularies import language_name
 
 
-def keep_value(field, value):
+def keep_value(field, value, label=None):
     """Aggiunge alle scelte un valore fuori elenco (per esempio importato), per non perderlo."""
     if value and value not in [key for key, _ in field.choices]:
-        field.choices = [*field.choices, (value, value)]
+        field.choices = [*field.choices, (value, label or value)]
+
+
+def term_choices(vocabulary):
+    """Voci di un vocabolario per un menu: si registra il valore, si legge l'etichetta."""
+    terms = Term.objects.filter(vocabulary__name=vocabulary).order_by('position')
+    return [('', '-- Seleziona --'), *((term.term_value, str(term)) for term in terms)]
 
 
 class KeepingForm(forms.ModelForm):
@@ -22,8 +34,19 @@ class KeepingForm(forms.ModelForm):
     - TERM_FIELDS: campi 'x_term' (menu del vocabolario) accoppiati al testo 'x'. Il menu parte dal
       termine uguale al testo; un testo fuori vocabolario (per esempio importato) si legge nella
       prima voce e resta finché non si sceglie altro.
+    - VOCABULARIES: campi di testo scelti da un vocabolario, senza collegamento al termine.
     """
     TERM_FIELDS = ()
+    VOCABULARIES = {}  # campo -> vocabolario
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, vocabulary in self.VOCABULARIES.items():
+            old = self.fields[name]
+            self.fields[name] = forms.ChoiceField(
+                required=old.required, label=old.label, choices=term_choices(vocabulary),
+                widget=forms.Select(attrs={'class': 'form-select'}))
+            keep_value(self.fields[name], getattr(self.instance, name))
 
     def prepare_terms(self):
         """Da chiamare in __init__ dopo aver impostato i queryset dei menu."""
@@ -62,6 +85,18 @@ class KeepingForm(forms.ModelForm):
             instance.save()
             self._save_m2m()
         return instance
+
+
+class LanguageForm(KeepingForm):
+    """Riga con il codice di una lingua, scelta per nome."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['code'] = forms.ChoiceField(
+            label='Lingua', widget=Select2Widget(),
+            choices=[('', ''), *((code, f'{name} ({code})') for code, name in LANGUAGE_CHOICES)])
+        code = self.instance.code
+        keep_value(self.fields['code'], code, f'{language_name(code)} ({code})')
 
 
 class RowForm(forms.ModelForm):
@@ -156,10 +191,58 @@ class RowFormSet(BaseInlineFormSet):
                 children.save_rows(form.instance)
 
 
-def row_formset(parent, model, form, title, add_label, children=None):
+def row_formset(parent, model, form, title, add_label, children=None, single=False):
+    """single: una riga sola, senza il pulsante per aggiungerne (se ce ne sono di più restano)."""
     formset = inlineformset_factory(parent, model, form=form, formset=RowFormSet, extra=1, can_delete=True)
-    formset.title, formset.add_label, formset.children = title, add_label, children
+    formset.title, formset.add_label, formset.children, formset.single = title, add_label, children, single
     return formset
+
+
+LABELS = {
+    'name': 'Nome', 'qualifier': 'Qualifica', 'note': 'Note', 'preferred': 'Principale', 'patronymic': 'Patronimico',
+    'nickname': 'Soprannome', 'identifier': 'Identificativo', 'identifier_source': 'Fonte dell\'identificativo',
+    'other_reference_number': 'Altra segnatura', 'code': 'Tipo', 'url': 'URL', 'owner': 'Possessore',
+    'editing_type': 'Tipo di intervento', 'edited_at': 'Data', 'activity': 'Attività',
+    'legal_status': 'Condizione giuridica', 'contact': 'Contatto', 'contact_type': 'Tipo di contatto',
+    'contact_note': 'Note', 'custodian_building_type': 'Tipologia', 'description': 'Descrizione',
+    'address': 'Indirizzo', 'postcode': 'CAP', 'city': 'Comune', 'state': 'Provincia', 'country': 'Nazione',
+    'heading': "Voce d'indice", 'source': 'Fonte', 'pages': 'Pagine', 'document_form': 'Forma documentaria',
+    'anagraphic': 'Scheda anagrafica', 'fond': 'Complesso archivistico', 'institution': 'Istituzione',
+    'related_creator': 'Soggetto produttore', 'association_type': 'Tipo di legame',
+}
+
+
+def label_rows(*formsets):
+    """Etichette italiane per i campi delle righe che non ne dichiarano una."""
+    for formset in formsets:
+        declared = formset.form._meta.labels or {}
+        for name, field in formset.form.base_fields.items():
+            if name in LABELS and name not in declared:
+                field.label = LABELS[name]
+
+
+ERRORS = {'required': 'campo obbligatorio', 'invalid_choice': 'valore fuori elenco', 'max_length': 'testo troppo lungo'}
+
+
+def rows_valid(request, formsets):
+    """Controlla i gruppi di righe e mostra gli errori in cima alla pagina.
+
+    Un gruppo assente dalla richiesta non si legge e non si salva, quindi non conta come errore.
+    """
+    valid = True
+    for formset in formsets:
+        if not formset.is_bound or not formset.management_form.is_valid() or formset.is_valid():
+            continue
+        valid = False
+        for number, form in enumerate(formset.forms, 1):
+            for name, errors in form.errors.as_data().items():
+                label = form.fields[name].label or form[name].label if name in form.fields else ''
+                for error in errors:
+                    text = ERRORS.get(error.code) or ' '.join(error.messages)
+                    messages.error(request, f'{label or "Riga"} (riga {number}): {text}')
+        for error in formset.non_form_errors():
+            messages.error(request, error)
+    return valid
 
 
 def _display(field, value):

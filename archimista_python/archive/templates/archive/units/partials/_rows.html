@@ -7,6 +7,8 @@
     <div class="row-list">
         {% for form in formset %}{% include "archive/units/partials/_row.html" %}{% endfor %}
     </div>
+    {% if not formset.single %}
     <template>{% include "archive/units/partials/_row.html" with form=formset.empty_form %}</template>
     <button type="button" class="btn btn-sm btn-outline-primary row-add">+ {{ formset.add_label }}</button>
+    {% endif %}
 </div>

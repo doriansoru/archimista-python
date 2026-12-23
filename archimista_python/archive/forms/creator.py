@@ -7,7 +7,7 @@ from archimista_python.archive.models import (
     RelCreatorCreator, RelCreatorInstitution, RelCreatorSource, RelCreatorFond,
     Institution, Source, Fond, CreatorAssociationType, Term,
 )
-from archimista_python.archive.forms.rows import keep_value
+from archimista_python.archive.forms.rows import KeepingForm, keep_value, term_choices
 from archimista_python.archive.widgets import (
     TextileArea,
     InstitutionSelect2Widget, SourceSelect2Widget, FondSelect2Widget, CreatorSelect2Widget,
@@ -30,7 +30,7 @@ class CreatorForm(forms.ModelForm):
                 ('', '---'), ('P', 'Persona'), ('F', 'Famiglia'), ('C', 'Ente'),
             ]),
             'creator_corporate_type': forms.Select(attrs={'class': 'form-select'}),
-            'residence': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
+            'residence': forms.TextInput(attrs={'class': 'form-control'}),
             'abstract': TextileArea(3),
             'history': TextileArea(4),
             'note': TextileArea(3),
@@ -45,6 +45,12 @@ class CreatorForm(forms.ModelForm):
             'note': 'Appunti di servizio',
             'published': 'Pubblicato',
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if '\n' in (self.instance.residence or ''):
+            # una casella di una riga sola toglierebbe gli a capo
+            self.fields['residence'].widget = forms.Textarea(attrs={'rows': 2, 'class': 'form-control'})
 
 # Form per il nome preferito (separato dagli altri nomi)
 class CreatorPreferredNameForm(forms.ModelForm):
@@ -74,42 +80,24 @@ class CreatorPreferredNameForm(forms.ModelForm):
         return data
 
 # Form per altri nomi (senza preferred, name, creator_type)
-class CreatorOtherNameForm(forms.ModelForm):
-    qualifier_term = forms.ChoiceField(
-        required=False,
-        widget=forms.Select(attrs={'class': 'form-select'}),
-    )
+class CreatorOtherNameForm(KeepingForm):
+    VOCABULARIES = {'qualifier': 'creator_names.qualifier'}
 
     class Meta:
         model = CreatorName
-        fields = ['name', 'qualifier', 'qualifier_term', 'note']
+        fields = ['name', 'qualifier', 'note']
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
-            'qualifier': forms.HiddenInput(),
             'note': forms.TextInput(attrs={'class': 'form-control'}),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        terms = Term.objects.filter(
-            vocabulary__name='creator_names.qualifier'
-        ).order_by('position')
-        choices = [('', '-- Seleziona --')] + [(t.term_value, t.term_value) for t in terms]
-        self.fields['qualifier_term'].choices = choices
-        if self.instance and self.instance.qualifier:
-            self.fields['qualifier_term'].initial = self.instance.qualifier
+class CreatorLegalStatusForm(KeepingForm):
+    VOCABULARIES = {'legal_status': 'creator_legal_statuses.legal_status'}
 
-    def save(self, commit=True):
-        if self.cleaned_data.get('qualifier_term'):
-            self.instance.qualifier = self.cleaned_data['qualifier_term']
-        return super().save(commit)
-
-class CreatorLegalStatusForm(forms.ModelForm):
     class Meta:
         model = CreatorLegalStatus
         fields = ['legal_status', 'note']
         widgets = {
-            'legal_status': forms.TextInput(attrs={'class': 'form-control'}),
             'note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
         }
 
@@ -159,11 +147,7 @@ class CreatorEditorForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         from archimista_python.archive.models import Term
-        terms = Term.objects.filter(
-            vocabulary__name='editors.editing_type'
-        ).order_by('position')
-        choices = [('', '-- Seleziona --')] + [(t.term_value, t.term_value) for t in terms]
-        self.fields['editing_type'].choices = choices
+        self.fields['editing_type'].choices = term_choices('editors.editing_type')
         keep_value(self.fields['editing_type'], self.instance.editing_type)
 
 def association_type_names(current=None):
@@ -227,18 +211,18 @@ class RelCreatorFondForm(forms.ModelForm):
 # Formset per Creator
 CreatorLegalStatusFormSet = inlineformset_factory(
     Creator, CreatorLegalStatus, form=CreatorLegalStatusForm,
-    extra=0, can_delete=True
+    extra=1, can_delete=True
 )
 CreatorOtherNameFormSet = inlineformset_factory(
     Creator, CreatorName, form=CreatorOtherNameForm,
-    extra=0, can_delete=True,
+    extra=1, can_delete=True,
     fields=['name', 'qualifier', 'note']
 )
-CreatorUrlFormSet = inlineformset_factory(Creator, CreatorUrl, form=CreatorUrlForm, extra=0, can_delete=True)
-CreatorIdentifierFormSet = inlineformset_factory(Creator, CreatorIdentifier, form=CreatorIdentifierForm, extra=0, can_delete=True)
-CreatorActivityFormSet = inlineformset_factory(Creator, CreatorActivity, form=CreatorActivityForm, extra=0, can_delete=True)
-CreatorEditorFormSet = inlineformset_factory(Creator, CreatorEditor, form=CreatorEditorForm, extra=0, can_delete=True)
-RelCreatorCreatorFormSet = inlineformset_factory(Creator, RelCreatorCreator, form=RelCreatorCreatorForm, fk_name='creator', extra=0, can_delete=True)
-RelCreatorInstitutionFormSet = inlineformset_factory(Creator, RelCreatorInstitution, form=RelCreatorInstitutionForm, fk_name='creator', extra=0, can_delete=True)
-RelCreatorSourceFormSet = inlineformset_factory(Creator, RelCreatorSource, form=RelCreatorSourceForm, fk_name='creator', extra=0, can_delete=True)
-RelCreatorFondFormSet = inlineformset_factory(Creator, RelCreatorFond, form=RelCreatorFondForm, fk_name='creator', extra=0, can_delete=True)
+CreatorUrlFormSet = inlineformset_factory(Creator, CreatorUrl, form=CreatorUrlForm, extra=1, can_delete=True)
+CreatorIdentifierFormSet = inlineformset_factory(Creator, CreatorIdentifier, form=CreatorIdentifierForm, extra=1, can_delete=True)
+CreatorActivityFormSet = inlineformset_factory(Creator, CreatorActivity, form=CreatorActivityForm, extra=1, can_delete=True)
+CreatorEditorFormSet = inlineformset_factory(Creator, CreatorEditor, form=CreatorEditorForm, extra=1, can_delete=True)
+RelCreatorCreatorFormSet = inlineformset_factory(Creator, RelCreatorCreator, form=RelCreatorCreatorForm, fk_name='creator', extra=1, can_delete=True)
+RelCreatorInstitutionFormSet = inlineformset_factory(Creator, RelCreatorInstitution, form=RelCreatorInstitutionForm, fk_name='creator', extra=1, can_delete=True)
+RelCreatorSourceFormSet = inlineformset_factory(Creator, RelCreatorSource, form=RelCreatorSourceForm, fk_name='creator', extra=1, can_delete=True)
+RelCreatorFondFormSet = inlineformset_factory(Creator, RelCreatorFond, form=RelCreatorFondForm, fk_name='creator', extra=1, can_delete=True)

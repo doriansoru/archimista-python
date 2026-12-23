@@ -1,3 +1,4 @@
+{% load archive_labels %}
 {% load archive_links archive_textile %}{% comment %}
   Partial: Tab Descrizione del dettaglio unità
   Variabili richieste: unit
@@ -41,7 +42,7 @@
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Identificazione</h6>
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Tipo unità:</div>
-                <div class="col-sm-9">{{ unit.unit_type_term.term_value|default:unit.unit_type|default:"-" }}</div>
+                <div class="col-sm-9">{{ unit.unit_type_term|default:unit.unit_type|default:"-" }}</div>
             </div>
             {% if sc2_type %}
             <div class="row mb-3">
@@ -52,7 +53,7 @@
             {% if unit.file_type %}
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Tipologia fascicolo:</div>
-                <div class="col-sm-9">{{ unit.file_type }}</div>
+                <div class="col-sm-9">{{ unit.file_type|vocab:"units.file_type" }}</div>
             </div>
             {% endif %}
             {% if unit.fsc_name or unit.fsc_surname %}
@@ -152,7 +153,7 @@
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Lingue</h6>
             <ul class="list-unstyled">
                 {% for lang in unit.unit_langs.all %}
-                <li>{{ lang.code }}</li>
+                <li>{{ lang.code|language }}</li>
                 {% endfor %}
             </ul>
             {% endif %}

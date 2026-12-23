@@ -1,6 +1,6 @@
 {% comment %}
 Partial: Tab Fonti del Soggetto Produttore
-Required context variables: relcreatorsource_set_formset, sources_list
+Required context variables: relcreatorsource_set_formset
 {% endcomment %}
 <div class="tab-pane fade" id="sources" role="tabpanel">
     <div class="card shadow">
@@ -18,13 +18,6 @@ Required context variables: relcreatorsource_set_formset, sources_list
                     </div>
                 </div>
                 {% endfor %}
-            </div>
-            <div id="relcreatorsource_set-empty-template" style="display:none">
-                <div class="row mb-2 formset-item" data-index="__prefix__">
-                    <div class="col-md-7"><select name="relcreatorsource_set-__prefix__-source" id="id_relcreatorsource_set-__prefix__-source" class="form-select"><option value="">---------</option>{% for s in sources_list %}<option value="{{ s.pk }}">{{ s }}</option>{% endfor %}</select></div>
-                    <div class="col-md-3"><input type="text" name="relcreatorsource_set-__prefix__-pages" id="id_relcreatorsource_set-__prefix__-pages" class="form-control" placeholder="Pagine"></div>
-                    <div class="col-md-2"><input type="checkbox" name="relcreatorsource_set-__prefix__-DELETE" id="id_relcreatorsource_set-__prefix__-DELETE"> <label for="id_relcreatorsource_set-__prefix__-DELETE" class="form-label small">Elimina</label></div>
-                </div>
             </div>
             <p><a href="#" class="add-formset-link" data-prefix="relcreatorsource_set">Aggiungi fonte</a></p>
         </div>

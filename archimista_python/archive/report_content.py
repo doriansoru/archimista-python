@@ -23,8 +23,9 @@ from archimista_python.archive.forms.fsc import (
 )
 from archimista_python.archive.forms.rows import describe
 from archimista_python.archive.forms.sc2 import SC2_TYPES, sc2_type
-from archimista_python.archive.models import Fond, Term
+from archimista_python.archive.models import Fond
 from archimista_python.archive.textile import blocks
+from archimista_python.archive.vocabularies import entries, language_name
 
 ENTITIES = {
     'project': ('Progetto', 'Progetti'),
@@ -35,17 +36,8 @@ ENTITIES = {
 }
 CREATOR_TYPES = {'C': 'Ente', 'P': 'Persona', 'F': 'Famiglia'}
 LEGAL_STATUSES = {'PU': 'pubblico', 'PR': 'privato', 'EC': 'ecclesiastico', 'NA': 'non definito'}
-NAME_QUALIFIERS = {'AU': '', 'PA': 'denominazione parallela', 'AC': 'acronimo', 'OT': 'altra denominazione'}
-CONTACT_TYPES = {'tel': 'Telefono', 'fax': 'Fax', 'email': 'Email', 'web': 'Sito web'}
-LANGUAGES = {
-    'ita': 'Italiano', 'lat': 'Latino', 'fra': 'Francese', 'fre': 'Francese', 'deu': 'Tedesco',
-    'ger': 'Tedesco', 'eng': 'Inglese', 'spa': 'Spagnolo', 'por': 'Portoghese', 'grc': 'Greco antico',
-    'ell': 'Greco', 'gre': 'Greco', 'heb': 'Ebraico', 'ara': 'Arabo', 'slv': 'Sloveno', 'hrv': 'Croato',
-    'srp': 'Serbo', 'rus': 'Russo', 'pol': 'Polacco', 'nld': 'Olandese', 'dut': 'Olandese',
-    'cat': 'Catalano', 'fur': 'Friulano', 'srd': 'Sardo', 'lld': 'Ladino', 'oci': 'Occitano',
-    'sqi': 'Albanese', 'alb': 'Albanese', 'hun': 'Ungherese', 'ces': 'Ceco', 'cze': 'Ceco',
-    'ron': 'Romeno', 'rum': 'Romeno', 'tur': 'Turco', 'zho': 'Cinese', 'chi': 'Cinese', 'jpn': 'Giapponese',
-}
+NAME_QUALIFIERS = {'AU': '', **{value: label.lower() for value, label in entries('creator_names.qualifier')}}
+CONTACT_TYPES = dict(entries('custodian_contacts.contact_type'))
 
 
 def plural(entity, rows):
@@ -124,8 +116,7 @@ def editor(row):
 
 
 def language(row):
-    code = show(row.code)
-    return LANGUAGES.get(code.lower(), code)
+    return language_name(show(row.code))
 
 
 def name(row):
@@ -211,11 +202,7 @@ def project_dates(project):
 
 
 def project_status(project):
-    if project.status_term:
-        return show(project.status_term.term_value)
-    found = project.status and Term.objects.filter(
-        vocabulary__name='projects.status', position=project.status).first()
-    return show(found.term_value if found else project.status)
+    return show(project.status_label)
 
 
 def people(relation):
@@ -381,7 +368,7 @@ def extras():
 
 PROJECT = [
     F('name', 'Denominazione', text('name')),
-    F('project_type', "Tipologia d'intervento", term('project_type'), default=True),
+    F('project_type', "Tipologia d'intervento", term('project_type', dict(entries('projects.project_type'))), default=True),
     F('display_date', 'Estremi cronologici', lambda p: blocks(project_dates(p)), default=True),
     F('status', 'Status', lambda p: blocks(project_status(p))),
     F('description', 'Descrizione', text('description'), default=True),

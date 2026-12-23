@@ -131,6 +131,7 @@ urlpatterns = [
 
     # Compilatori (Editor)
     path('editors/', views.EditorListView.as_view(), name='editor_list'),
+    path('editors/names/', views.editor_names, name='editor_names'),
     path('editors/new/', views.EditorCreateView.as_view(), name='editor_create'),
     path('editors/<int:pk>/', views.EditorDetailView.as_view(), name='editor_detail'),
     path('editors/<int:pk>/edit/', views.EditorUpdateView.as_view(), name='editor_edit'),

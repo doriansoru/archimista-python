@@ -11,7 +11,7 @@
         <tr>
             <td>
                 {% if fond.fond_type or fond.fond_type_term %}
-                    {{ fond.fond_type_term.term_value|default:fond.fond_type }}
+                    {{ fond.fond_type_term|default:fond.fond_type }}
                 {% else %}
                     <span style="color:#f00;">[non presente]</span>
                 {% endif %}

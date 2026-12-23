@@ -10,7 +10,7 @@
         <div class="card-body">
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Condizione di accesso:</div>
-                <div class="col-sm-9">{{ unit.access_condition_term.term_value|default:unit.access_condition|default:"-" }}</div>
+                <div class="col-sm-9">{{ unit.access_condition_term|default:unit.access_condition|default:"-" }}</div>
             </div>
             {% if unit.access_condition_note %}
             <div class="row mb-3">
@@ -20,7 +20,7 @@
             {% endif %}
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Condizione d'uso:</div>
-                <div class="col-sm-9">{{ unit.use_condition_term.term_value|default:unit.use_condition|default:"-" }}</div>
+                <div class="col-sm-9">{{ unit.use_condition_term|default:unit.use_condition|default:"-" }}</div>
             </div>
             {% if unit.use_condition_note %}
             <div class="row mb-3">
@@ -32,7 +32,7 @@
             {% if unit.preservation_term or unit.preservation %}
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Stato di conservazione:</div>
-                <div class="col-sm-9">{{ unit.preservation_term.term_value|default:unit.preservation|default:"-" }}</div>
+                <div class="col-sm-9">{{ unit.preservation_term|default:unit.preservation|default:"-" }}</div>
             </div>
             {% endif %}
 

@@ -37,14 +37,14 @@ Required context variables: fond_form, fond_owner_formset, fond_url_formset
                                 {{ form.owner }}
                             </div>
                             <div class="col-md-2 mb-2 d-flex align-items-end">
-                                {{ form.DELETE }}
+                                {{ form.id }}{{ form.DELETE }}
                             </div>
                         </div>
                     </div>
                 </div>
                 {% endfor %}
             </div>
-            <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="add_owner_btn">+ Aggiungi Possessore</button>
+            <button type="button" class="btn btn-sm btn-outline-primary mt-2 add-formset-btn" data-prefix="fond_owners">+ Aggiungi Possessore</button>
 
             <!-- URL -->
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">URL</h6>
@@ -67,14 +67,14 @@ Required context variables: fond_form, fond_owner_formset, fond_url_formset
                                 {{ form.note }}
                             </div>
                             <div class="col-md-1 mb-2 d-flex align-items-end">
-                                {{ form.DELETE }}
+                                {{ form.id }}{{ form.DELETE }}
                             </div>
                         </div>
                     </div>
                 </div>
                 {% endfor %}
             </div>
-            <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="add_url_btn">+ Aggiungi URL</button>
+            <button type="button" class="btn btn-sm btn-outline-primary mt-2 add-formset-btn" data-prefix="fond_urls">+ Aggiungi URL</button>
         </div>
     </div>
 </div>

@@ -6,12 +6,12 @@ from archimista_python.archive.models import (
     RelUnitHeading, RelUnitSource, RelUnitAnagraphic,
     Heading, Source, Anagraphic, Term, Classification,
 )
-from archimista_python.archive.forms.rows import KeepingForm, keep_value
+from archimista_python.archive.forms.rows import KeepingForm, LanguageForm, keep_value, term_choices
 from archimista_python.archive.forms.sc2 import SC2_TYPES, sc2_type
 from archimista_python.archive.widgets import (
     TextileArea,
     HeadingSelect2Widget, SourceSelect2Widget, AnagraphicSelect2Widget,
-    FondSelect2Widget, UnitSelect2Widget, ClassificationSelect2Widget, LangSelect2Widget,
+    FondSelect2Widget, UnitSelect2Widget, ClassificationSelect2Widget, 
     auto_select_threshold,
 )
 
@@ -265,28 +265,18 @@ class UnitOtherReferenceNumberForm(forms.ModelForm):
             'note': forms.TextInput(attrs={'class': 'form-control'}),
         }
 
-class UnitLangForm(forms.ModelForm):
+class UnitLangForm(LanguageForm):
     class Meta:
         model = UnitLang
         fields = ['code']
-        widgets = {
-            'code': LangSelect2Widget(),
-        }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'code', threshold=50)
+class UnitDamageForm(KeepingForm):
+    VOCABULARIES = {'code': 'unit_damages.code'}
 
-class UnitDamageForm(forms.ModelForm):
     class Meta:
         model = UnitDamage
         fields = ['code', 'note']
         widgets = {
-            'code': forms.TextInput(attrs={
-                'class': 'form-control',
-                'list': 'damage_code_list',
-                'placeholder': 'Seleziona o inserisci tipo danno'
-            }),
             'note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
         }
 
@@ -316,11 +306,7 @@ class UnitEditorForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        terms = Term.objects.filter(
-            vocabulary__name='editors.editing_type'
-        ).order_by('position')
-        choices = [('', '-- Seleziona --')] + [(t.term_value, t.term_value) for t in terms]
-        self.fields['editing_type'].choices = choices
+        self.fields['editing_type'].choices = term_choices('editors.editing_type')
         keep_value(self.fields['editing_type'], self.instance.editing_type)
 
 class RelUnitHeadingForm(forms.ModelForm):
@@ -366,7 +352,7 @@ UnitOtherReferenceNumberFormSet = inlineformset_factory(Unit, UnitOtherReference
 UnitLangFormSet = inlineformset_factory(Unit, UnitLang, form=UnitLangForm, extra=1, can_delete=True)
 UnitDamageFormSet = inlineformset_factory(Unit, UnitDamage, form=UnitDamageForm, extra=1, can_delete=True)
 UnitUrlFormSet = inlineformset_factory(Unit, UnitUrl, form=UnitUrlForm, extra=1, can_delete=True)
-UnitEditorFormSet = inlineformset_factory(Unit, UnitEditor, form=UnitEditorForm, extra=0, can_delete=True)
+UnitEditorFormSet = inlineformset_factory(Unit, UnitEditor, form=UnitEditorForm, extra=1, can_delete=True)
 RelUnitHeadingFormSet = inlineformset_factory(Unit, RelUnitHeading, form=RelUnitHeadingForm, extra=1, can_delete=True)
 RelUnitSourceFormSet = inlineformset_factory(Unit, RelUnitSource, form=RelUnitSourceForm, extra=1, can_delete=True)
 RelUnitAnagraphicFormSet = inlineformset_factory(Unit, RelUnitAnagraphic, form=RelUnitAnagraphicForm, extra=1, can_delete=True)

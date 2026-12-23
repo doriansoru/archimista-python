@@ -6,11 +6,11 @@ from archimista_python.archive.models import (
     RelFondHeading, RelFondSource, RelFondDocumentForm,
     Heading, Source, DocumentForm, Term,
 )
-from archimista_python.archive.forms.rows import KeepingForm
+from archimista_python.archive.forms.rows import KeepingForm, LanguageForm
 from archimista_python.archive.widgets import (
     TextileArea,
     HeadingSelect2Widget, SourceSelect2Widget, DocumentFormSelect2Widget,
-    FondSelect2Widget, LangSelect2Widget, auto_select_threshold,
+    FondSelect2Widget, auto_select_threshold,
 )
 
 class FondForm(KeepingForm):
@@ -164,6 +164,13 @@ class FondNameForm(forms.ModelForm):
             'nickname': forms.TextInput(attrs={'class': 'form-control'}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['qualifier'].required = False
+
+    def clean_qualifier(self):
+        return self.cleaned_data.get('qualifier') or 'O'  # come Ruby: altra denominazione
+
 class FondIdentifierForm(forms.ModelForm):
     class Meta:
         model = FondIdentifier
@@ -174,17 +181,10 @@ class FondIdentifierForm(forms.ModelForm):
             'note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
         }
 
-class FondLangForm(forms.ModelForm):
+class FondLangForm(LanguageForm):
     class Meta:
         model = FondLang
         fields = ['code']
-        widgets = {
-            'code': LangSelect2Widget(),
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'code', threshold=50)
 
 class FondOwnerForm(forms.ModelForm):
     class Meta:
@@ -211,14 +211,15 @@ class FondUrlForm(forms.ModelForm):
     def clean_position(self):
         return self.cleaned_data.get('position') or 0
 
-class FondEditorForm(forms.ModelForm):
+class FondEditorForm(KeepingForm):
+    VOCABULARIES = {'editing_type': 'editors.editing_type'}
+
     class Meta:
         model = FondEditor
         fields = ['name', 'qualifier', 'editing_type', 'edited_at']
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'qualifier': forms.TextInput(attrs={'class': 'form-control'}),
-            'editing_type': forms.TextInput(attrs={'class': 'form-control'}),
             'edited_at': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
         }
 

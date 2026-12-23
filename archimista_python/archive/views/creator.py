@@ -5,7 +5,7 @@ from django.db import transaction
 from django.db.models import OuterRef, Subquery
 from django.db.models.functions import Lower
 from django.contrib.contenttypes.models import ContentType
-from archimista_python.archive.models import Creator, CreatorName, Fond, Institution, Source, CreatorAssociationType, Event, Term
+from archimista_python.archive.models import Creator, CreatorName, Event
 from archimista_python.archive.forms import (
     CreatorForm, CreatorPreferredNameForm, CreatorOtherNameFormSet,
     CreatorLegalStatusFormSet,
@@ -15,26 +15,8 @@ from archimista_python.archive.forms import (
     RelCreatorSourceFormSet, RelCreatorFondFormSet,
     event_formset, events_valid, save_events,
 )
+from archimista_python.archive.forms.rows import rows_valid
 
-def _get_dropdown_lists():
-    """Restituisce le liste per i dropdown dei formset."""
-    from archimista_python.archive.models import Term
-    from archimista_python.archive.forms.creator import association_type_names
-    return {
-        'fonds_list': Fond.objects.all().order_by('name'),
-        'institutions_list': Institution.objects.all().order_by('name'),
-        'creators_list': Creator.objects.all().order_by('history'),
-        'sources_list': Source.objects.all().order_by('title'),
-        'association_types_list': association_type_names(),
-        'editing_type_terms': Term.objects.filter(
-            vocabulary__name='editors.editing_type'
-        ).order_by('position'),
-        'terms': {
-            'creator_names_qualifier': Term.objects.filter(
-                vocabulary__name='creator_names.qualifier'
-            ).order_by('position'),
-        },
-    }
 
 class CreatorListView(ListView):
     model = Creator
@@ -106,7 +88,6 @@ class CreatorCreateView(View):
             'relcreatorsource_set_formset': relcreatorsource_set_formset,
             'relcreatorfond_set_formset': relcreatorfond_set_formset,
             'event_formset': events,
-            **_get_dropdown_lists(),
         }
         return render(request, self.template_name, context)
 
@@ -173,6 +154,7 @@ class CreatorCreateView(View):
 
             return redirect('archive:creator_detail', pk=creator.pk)
 
+        rows_valid(request, [creator_names_formset, creator_urls_formset, creator_identifiers_formset, creator_activities_formset, creator_legal_statuses_formset, creator_editors_formset, rel_creator_creators_formset, relcreatorinstitution_set_formset, relcreatorsource_set_formset, relcreatorfond_set_formset])
         context = {
             'creator_form': creator_form,
             'preferred_name_form': preferred_name_form,
@@ -187,7 +169,6 @@ class CreatorCreateView(View):
             'relcreatorsource_set_formset': relcreatorsource_set_formset,
             'relcreatorfond_set_formset': relcreatorfond_set_formset,
             'event_formset': events,
-            **_get_dropdown_lists(),
         }
         return render(request, self.template_name, context)
 
@@ -229,7 +210,6 @@ class CreatorUpdateView(View):
             'relcreatorfond_set_formset': relcreatorfond_set_formset,
             'event_formset': events,
             'creator': creator,
-            **_get_dropdown_lists(),
         }
         return render(request, self.template_name, context)
 
@@ -298,6 +278,7 @@ class CreatorUpdateView(View):
 
             return redirect('archive:creator_detail', pk=creator.pk)
 
+        rows_valid(request, [creator_names_formset, creator_urls_formset, creator_identifiers_formset, creator_activities_formset, creator_legal_statuses_formset, creator_editors_formset, rel_creator_creators_formset, relcreatorinstitution_set_formset, relcreatorsource_set_formset, relcreatorfond_set_formset])
         context = {
             'creator_form': creator_form,
             'preferred_name_form': preferred_name_form,
@@ -313,7 +294,6 @@ class CreatorUpdateView(View):
             'relcreatorfond_set_formset': relcreatorfond_set_formset,
             'event_formset': events,
             'creator': creator,
-            **_get_dropdown_lists(),
         }
         return render(request, self.template_name, context)
 

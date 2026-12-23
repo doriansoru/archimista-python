@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 from django.views import View
 from django.views.generic import ListView, DeleteView
 from django.urls import reverse_lazy
@@ -9,6 +9,8 @@ from archimista_python.archive.models import Source, SourceType, SourceUrl
 from archimista_python.archive.forms.source import (
     SourceForm, SourceUrlFormSet,
 )
+from archimista_python.archive.forms.relations import SOURCE_RELATIONS
+from archimista_python.archive.forms.rows import rows_valid
 
 
 class SourceListView(ListView):
@@ -54,99 +56,57 @@ class SourceDetailView(View):
         })
 
 
-class SourceCreateView(View):
+class SourceFormView(View):
+    """Creazione e modifica di una fonte, con le relazioni verso le altre schede."""
     template_name = 'archive/source_form.html'
 
-    def get(self, request):
-        type_code = request.GET.get('type', 1)
-        form = SourceForm(
-            initial={'source_type_code': type_code},
-            source_types=_get_source_types(),
-            source_subtypes=_get_source_subtypes(int(type_code)),
-        )
-        url_formset = SourceUrlFormSet(prefix='url')
-
+    def show(self, request, form, url_formset, relations, type_code):
+        source = form.instance
         return render(request, self.template_name, {
             'form': form,
             'url_formset': url_formset,
-            'action': 'Nuova fonte',
-            'source_type_code': int(type_code),
+            'relation_formsets': relations,
+            'action': 'Modifica fonte' if source.pk else 'Nuova fonte',
+            'source': source if source.pk else None,
+            'source_type_code': type_code,
             'source_subtypes': _get_all_subtypes(),
         })
 
-    def post(self, request):
-        type_code = request.POST.get('source_type_code') or 1
-        form = SourceForm(
-            request.POST,
-            source_types=_get_source_types(),
-            source_subtypes=_get_source_subtypes(int(type_code)),
-        )
-        url_formset = SourceUrlFormSet(request.POST, prefix='url')
+    @staticmethod
+    def form(source, type_code, data=None, **kwargs):
+        return SourceForm(data, instance=source, source_types=_get_source_types(),
+                          source_subtypes=_get_source_subtypes(type_code), **kwargs)
 
-        if form.is_valid() and url_formset.is_valid():
-            with transaction.atomic():
-                source = form.save()
-                url_formset.instance = source
-                url_formset.save()
-            messages.success(request, 'Scheda creata')
-            return redirect('archive:source_edit', pk=source.pk)
+    def get(self, request, pk=None):
+        source = get_object_or_404(Source, pk=pk) if pk else Source()
+        type_code = int(source.source_type_code or request.GET.get('type') or 1)
+        return self.show(request, self.form(source, type_code, initial={} if pk else {'source_type_code': type_code}),
+                         SourceUrlFormSet(instance=source, prefix='url'),
+                         [rows(instance=source) for rows in SOURCE_RELATIONS], type_code)
 
-        return render(request, self.template_name, {
-            'form': form,
-            'url_formset': url_formset,
-            'action': 'Nuova fonte',
-            'source_type_code': int(type_code),
-            'source_subtypes': _get_all_subtypes(),
-        })
-
-
-class SourceUpdateView(View):
-    template_name = 'archive/source_form.html'
-
-    def get(self, request, pk):
-        source = Source.objects.get(pk=pk)
-        type_code = source.source_type_code or 1
-        form = SourceForm(
-            instance=source,
-            source_types=_get_source_types(),
-            source_subtypes=_get_source_subtypes(int(type_code)),
-        )
-        url_formset = SourceUrlFormSet(instance=source, prefix='url')
-
-        return render(request, self.template_name, {
-            'form': form,
-            'url_formset': url_formset,
-            'action': 'Modifica fonte',
-            'source': source,
-            'source_type_code': int(type_code),
-            'source_subtypes': _get_all_subtypes(),
-        })
-
-    def post(self, request, pk):
-        source = Source.objects.get(pk=pk)
-        type_code = request.POST.get('source_type_code') or 1
-        form = SourceForm(
-            request.POST, instance=source,
-            source_types=_get_source_types(),
-            source_subtypes=_get_source_subtypes(int(type_code)),
-        )
+    def post(self, request, pk=None):
+        source = get_object_or_404(Source, pk=pk) if pk else Source()
+        type_code = int(request.POST.get('source_type_code') or 1)
+        form = self.form(source, type_code, request.POST)
         url_formset = SourceUrlFormSet(request.POST, instance=source, prefix='url')
+        relations = [rows(request.POST, instance=source) for rows in SOURCE_RELATIONS]
+        if not all([form.is_valid(), url_formset.is_valid(), rows_valid(request, relations)]):
+            return self.show(request, form, url_formset, relations, type_code)
+        with transaction.atomic():
+            source = form.save()
+            url_formset.save()
+            for rows in relations:
+                rows.save_rows(source)
+        messages.success(request, 'Scheda aggiornata' if pk else 'Scheda creata')
+        return redirect('archive:source_edit', pk=source.pk)
 
-        if form.is_valid() and url_formset.is_valid():
-            with transaction.atomic():
-                form.save()
-                url_formset.save()
-            messages.success(request, 'Scheda aggiornata')
-            return redirect('archive:source_edit', pk=source.pk)
 
-        return render(request, self.template_name, {
-            'form': form,
-            'url_formset': url_formset,
-            'action': 'Modifica fonte',
-            'source': source,
-            'source_type_code': int(type_code),
-            'source_subtypes': _get_all_subtypes(),
-        })
+class SourceCreateView(SourceFormView):
+    pass
+
+
+class SourceUpdateView(SourceFormView):
+    pass
 
 
 class SourceDeleteView(DeleteView):

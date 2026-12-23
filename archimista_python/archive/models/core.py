@@ -321,6 +321,12 @@ class Creator(models.Model):
         return self.creator_names.filter(preferred=True).first()
 
     @property
+    def display_name(self):
+        """Nome principale; per le persone "Nome Cognome"."""
+        pn = self.preferred_name
+        return (f'{pn.first_name or ""} {pn.last_name or ""}'.strip() or pn.name or '') if pn else ''
+
+    @property
     def sources(self):
         from archimista_python.archive.models.relations import RelCreatorSource
         from archimista_python.archive.models.system import Source

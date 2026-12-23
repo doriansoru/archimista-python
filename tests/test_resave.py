@@ -58,7 +58,9 @@ def run():
         resp = client.post(url, browser_data(url))
         assert resp.status_code == 302, f'{path} {obj.pk}: {resp.status_code}'
         after = snapshot(obj)
-        changed = {k: (before.get(k), after.get(k)) for k in {*before, *after} if before.get(k) != after.get(k)}
+        changed = {k: (before.get(k), after.get(k)) for k in {*before, *after} if before.get(k) != after.get(k)
+                   # un testo uguale a una voce del vocabolario viene collegato alla voce
+                   and not (k.endswith('_term_id') and before.get(k) is None)}
         assert not changed, f'{path} {obj.pk}: {changed}'
 
     for path, rows in objects.items():

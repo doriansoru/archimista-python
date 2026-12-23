@@ -16,8 +16,8 @@ from django.db.models import Q
 from django_select2.forms import ModelSelect2Widget
 
 from archimista_python.archive.models import (
-    Fond, Creator, Custodian, Source, Institution,
-    Heading, Anagraphic, DocumentForm, Unit, Classification, Lang,
+    Fond, Creator, Custodian, Project, Source, Institution,
+    Heading, Anagraphic, DocumentForm, Unit, Classification,
 )
 
 
@@ -65,13 +65,29 @@ class TextileArea(forms.Textarea):
         super().__init__(attrs={'rows': rows, 'class': 'form-control textile'})
 
 
+def dated(name, obj):
+    """Nome seguito dalla datazione principale, per distinguere gli omonimi."""
+    event = obj.preferred_event or obj.events.order_by('order_date').first()
+    date = event.full_display_date if event else ''
+    return f'{name} ({date})' if date else name
+
+
 class FondSelect2Widget(ModelSelect2Widget):
     """Widget Select2 per la selezione di Fondi."""
     model = Fond
     search_fields = ['name__icontains']
 
     def label_from_instance(self, obj):
-        return obj.name or f'Fondo #{obj.pk}'
+        return dated(obj.name or f'Fondo #{obj.pk}', obj)
+
+
+class ProjectSelect2Widget(ModelSelect2Widget):
+    """Widget Select2 per la selezione di Progetti."""
+    model = Project
+    search_fields = ['name__icontains']
+
+    def label_from_instance(self, obj):
+        return obj.name or f'Progetto #{obj.pk}'
 
 
 class CreatorSelect2Widget(ModelSelect2Widget):
@@ -86,13 +102,7 @@ class CreatorSelect2Widget(ModelSelect2Widget):
         return qs.prefetch_related('creator_names')
 
     def label_from_instance(self, obj):
-        pn = obj.creator_names.filter(preferred=True).first()
-        if pn:
-            if pn.first_name or pn.last_name:
-                return f'{pn.first_name} {pn.last_name}'.strip()
-            if pn.name:
-                return pn.name
-        return f'Soggetto #{obj.pk}'
+        return dated(obj.display_name or f'Soggetto #{obj.pk}', obj)
 
     def filter_queryset(self, request, term, queryset=None):
         """Override to search through preferred_name as well."""
@@ -142,15 +152,12 @@ class CustodianSelect2Widget(ModelSelect2Widget):
 class SourceSelect2Widget(ModelSelect2Widget):
     """Widget Select2 per la selezione di Fonti."""
     model = Source
-    search_fields = ['title__icontains', 'author__icontains']
+    search_fields = ['short_title__icontains', 'title__icontains', 'author__icontains']
 
     def label_from_instance(self, obj):
-        parts = []
-        if obj.author:
-            parts.append(obj.author)
-        if obj.title:
-            parts.append(f'_{obj.title}_')
-        return ', '.join(parts) if parts else f'Fonte #{obj.pk}'
+        text = ', '.join(part for part in (obj.author, obj.title) if part)
+        # la sigla identifica la fonte, come in Ruby
+        return ' - '.join(part for part in (obj.short_title, text) if part) or f'Fonte #{obj.pk}'
 
 
 class InstitutionSelect2Widget(ModelSelect2Widget):
@@ -215,12 +222,3 @@ class ClassificationSelect2Widget(ModelSelect2Widget):
 
     def label_from_instance(self, obj):
         return f'{obj.code} — {obj.name}' if obj.code else (obj.name or f'Classificazione #{obj.pk}')
-
-
-class LangSelect2Widget(ModelSelect2Widget):
-    """Widget Select2 per la selezione di Lingue."""
-    model = Lang
-    search_fields = ['code__icontains', 'name__icontains']
-
-    def label_from_instance(self, obj):
-        return f'{obj.code} — {obj.name}' if obj.code and obj.name else (obj.name or obj.code or f'Lingua #{obj.pk}')
