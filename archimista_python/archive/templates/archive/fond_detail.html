@@ -376,17 +376,8 @@
     <div class="card-body p-0">
         {% if levels %}
         <div class="card-body bg-light border-bottom">
-            <h6 class="mb-2 fw-bold text-muted"><i class="bi bi-folder2-open"></i> Serie e sottofondi</h6>
-            <ul class="list-unstyled mb-0">
-                {% for level in levels %}
-                <li class="py-1">
-                    <a href="{% url 'archive:fond_detail' level.fond.pk %}" class="text-decoration-none fw-medium">
-                        <i class="bi bi-folder"></i> {{ level.fond.name|default:"Senza nome" }}
-                    </a>
-                    <span class="text-muted small ms-2">({{ level.total }} unità{% if level.direct and level.direct != level.total %}, di cui {{ level.direct }} a questo livello{% endif %})</span>
-                </li>
-                {% endfor %}
-            </ul>
+            <h6 class="mb-2 fw-bold text-muted" id="serie-sottofondi"><i class="bi bi-folder2-open"></i> Serie e sottofondi</h6>
+            {% include 'archive/partials/_levels.html' %}
         </div>
         {% endif %}
         <div class="list-group list-group-flush">
@@ -562,4 +553,4 @@ $(function() {
 </div>
 {% endblock %}
 
-{% block end_scripts %}<script src="{% static 'records.js' %}"></script>{% endblock %}
+{% block end_scripts %}<script src="{% static 'records.js' %}"></script><script src="{% static 'levels.js' %}"></script>{% endblock %}

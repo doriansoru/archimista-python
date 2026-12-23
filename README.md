@@ -130,6 +130,7 @@ METS; per i backup usare l'AEF), refactoring modulare dell'AEF exporter e **inst
 
 ### Navigazione
 
+- **Livelli apribili nella pagina del complesso**: si arriva alle unità senza passare per le schede intermedie
 - **Albero archivistico interattivo** (jsTree): espandi/collassa, apri la scheda (doppio clic), rinomina (pulsante o F2), drag & drop, cestino, ripristino
 - **Classificazione di massa**: seleziona più unità e spostale sotto un fondo o una classificazione
 

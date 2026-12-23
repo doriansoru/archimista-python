@@ -288,3 +288,36 @@ class TestTreeOperations:
         logged_in_page.wait_for_timeout(1000)
 
         assert 'ok' in trash_result or 'success' in trash_result, f'Cestino fallito: {trash_result}'
+
+
+def test_levels_open_in_record_page(logged_in_page, base_url):
+    """Pagina del complesso: freccia per aprire i livelli, nome per la scheda; tornando indietro restano aperti."""
+    page = logged_in_page
+    page.goto(f'{base_url}/tree/', wait_until='networkidle')
+    root, middle, bottom = page.evaluate('''async () => {
+        const ids = [];
+        for (const name of ['Livelli E2E', 'Livello di mezzo', 'Livello in fondo']) {
+            const r = await $.ajax({url: '/api/tree/node/create/', type: 'POST', contentType: 'application/json',
+                                    data: JSON.stringify({name: name, parent_id: ids[ids.length - 1] || null})});
+            ids.push(r.id);
+        }
+        return ids;
+    }''')
+    page.goto(f'{base_url}/fonds/{bottom}/units/edit/', wait_until='networkidle')
+    page.evaluate('''url => $.post(url, {count: 2, title: 'Foto in fondo'})''', f'/fonds/{bottom}/units/create/')
+    page.goto(f'{base_url}/fonds/{root}/', wait_until='networkidle')
+
+    assert page.locator('.levels a', has_text='Livello in fondo').is_visible()  # catena già aperta
+    units = page.locator('.level-unit a', has_text='Foto in fondo')
+    assert units.count() == 0
+    page.locator(f'details[data-level="{bottom}"] > summary').click(position={'x': 5, 'y': 10})
+    units.first.wait_for()
+    assert units.count() == 2 and page.url == f'{base_url}/fonds/{root}/'
+
+    units.first.click()
+    page.wait_for_url('**/units/*/')
+    page.goto(f'{base_url}/fonds/{root}/')
+    units.first.wait_for()
+
+    page.locator('.levels a', has_text='Livello di mezzo').click()
+    page.wait_for_url(f'{base_url}/fonds/{middle}/')

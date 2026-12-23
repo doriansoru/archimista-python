@@ -52,6 +52,26 @@ def unit_rows(fond):
     return rows
 
 
+def level_rows(fond):
+    """Livelli subito sotto, col numero di unità. Se ce n'è uno solo che fa da passaggio
+    (altri livelli dentro, nessuna unità sua) porta con sé anche i suoi, e si vede già aperto."""
+    rows = [
+        {'fond': f, 'total': f.active_descendant_units_count, 'direct': f.units.count(),
+         'has_levels': f.children.filter(trashed=False).exists()}
+        for f in fond.children.filter(trashed=False).order_by('position', 'pk')
+    ]
+    if len(rows) == 1 and rows[0]['has_levels'] and not rows[0]['direct']:
+        rows[0]['levels'] = level_rows(rows[0]['fond'])
+    return rows
+
+
+def fond_levels(request, pk):
+    """Contenuto di un livello, caricato quando lo si apre dalla pagina di un complesso sopra."""
+    fond = get_object_or_404(Fond, pk=pk)
+    return render(request, 'archive/partials/_levels.html',
+                  {'levels': level_rows(fond), 'nested_units': unit_rows(fond)})
+
+
 class FondDetailView(DetailView):
     model = Fond
     template_name = 'archive/fond_detail.html'
@@ -64,10 +84,7 @@ class FondDetailView(DetailView):
             object_id=self.object.pk
         ).order_by('order_date')
         context['unit_rows'] = unit_rows(self.object)
-        context['levels'] = [
-            {'fond': f, 'total': f.active_descendant_units_count, 'direct': f.units.count()}
-            for f in self.object.children.filter(trashed=False).order_by('position', 'pk')
-        ]
+        context['levels'] = level_rows(self.object)
         context['order_criteria'] = CRITERIA.items()
         return context
 

@@ -1,0 +1,25 @@
+{% comment %}
+  Livelli (e unità) dentro un complesso, apribili sul posto (static/levels.js).
+  Variabili: levels (level_rows in views/fond.py); nested_units, le unità, solo per un livello aperto sul posto
+{% endcomment %}
+<ul class="levels list-unstyled mb-0">
+    {% for level in levels %}
+    <li>
+        {% if level.total or level.has_levels %}
+        <details data-level="{{ level.fond.pk }}" data-url="{% url 'archive:fond_levels' level.fond.pk %}"{% if level.levels %} open{% endif %}>
+            <summary>{% include 'archive/partials/_level_name.html' %}</summary>
+            <div class="level-content">{% if level.levels %}{% include 'archive/partials/_levels.html' with levels=level.levels nested_units=None %}{% endif %}</div>
+        </details>
+        {% else %}
+        <div class="level-empty">{% include 'archive/partials/_level_name.html' %}</div>
+        {% endif %}
+    </li>
+    {% endfor %}
+    {% for row in nested_units %}
+    <li class="level-unit" style="padding-left: {{ row.indent }}rem;">
+        <i class="bi bi-file-earmark-text text-muted" aria-hidden="true"></i>
+        <a href="{% url 'archive:unit_detail' row.unit.pk %}" class="text-decoration-none">{{ row.unit.title|default:"Senza titolo" }}</a>
+        {% if row.unit.reference_number %}<span class="text-muted small ms-2">{{ row.unit.reference_number }}</span>{% endif %}
+    </li>
+    {% endfor %}
+</ul>

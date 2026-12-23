@@ -8,6 +8,10 @@ Le fasi iniziali (v0.1 - v0.19) sono nella cronologia di git.
 
 ## Non ancora rilasciato
 
+### Livelli apribili nella pagina del complesso (2026-12-23)
+- "Serie e sottofondi": la freccia apre un livello sul posto, con i suoi livelli e le sue unità; il nome porta alla scheda. Tornando indietro si ritrovano aperti. Solo per consultare: per riorganizzare c'è l'albero.
+- Un livello che contiene solo un altro livello si vede già aperto, fino al primo che ha unità o più rami. Le unità si caricano quando si apre il loro livello.
+
 ### Grafica (2026-12-23)
 - Un solo colore d'accento e fasce grigie (`static/theme.css`). "Elimina" diventa rosso solo quando ci si arriva sopra; restano rosse le pagine di conferma.
 - Schede in lettura: le righe vuote e i titoli rimasti senza righe non si vedono, le linguette senza dati sono in grigio (`static/records.js`). In modifica i campi ci sono tutti.

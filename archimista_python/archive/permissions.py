@@ -28,7 +28,7 @@ ADMIN_VIEWS = {
 READ_VIEWS = {
     'static', 'media', 'django_select2:auto-json',
     'archive:login', 'archive:logout', 'archive:password_change',
-    'archive:fond_list', 'archive:fond_detail', 'archive:unit_list', 'archive:unit_detail',
+    'archive:fond_list', 'archive:fond_detail', 'archive:fond_levels', 'archive:unit_list', 'archive:unit_detail',
     'archive:creator_list', 'archive:creator_detail', 'archive:custodian_list', 'archive:custodian_detail',
     'archive:source_list', 'archive:source_detail', 'archive:institution_list', 'archive:institution_detail',
     'archive:document_form_list', 'archive:document_form_detail', 'archive:project_list', 'archive:project_detail',

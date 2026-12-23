@@ -18,6 +18,7 @@ urlpatterns = [
     path('', views.FondListView.as_view(), name='fond_list'),
     path('fonds/new/', views.FondCreateView.as_view(), name='fond_create'),
     path('fonds/<int:pk>/', views.FondDetailView.as_view(), name='fond_detail'),
+    path('fonds/<int:pk>/levels/', views.fond_levels, name='fond_levels'),
     path('fonds/<int:pk>/edit/', views.FondUpdateView.as_view(), name='fond_update'),
     path('fonds/<int:pk>/delete/', views.FondDeleteView.as_view(), name='fond_delete'),
     path('fonds/<int:pk>/reorder-units/', views.fond_reorder_units, name='fond_reorder_units'),

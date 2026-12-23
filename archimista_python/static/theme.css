@@ -47,3 +47,9 @@ h3 { font-size: 1.35rem; }
 
 /* linguetta senza dati (static/records.js) */
 .nav-tabs .nav-link.is-empty:not(.active) { color: #6c757d; }
+
+/* livelli apribili nella pagina del complesso */
+.levels li { padding: .2rem 0; }
+.levels summary { cursor: pointer; }
+.levels .level-content { margin-left: .45rem; padding-left: 1.1rem; border-left: 1px solid #dee2e6; }
+.levels .level-empty { padding-left: 1.05rem; }

@@ -46,7 +46,7 @@ Lo storico delle modifiche non c'è: di ogni scheda si registrano solo autore e 
 
 | Comando | Contenuto |
 |---------|-----------|
-| `python test_server.py` | 486 test: schede, import ed export, permessi, report |
-| `python -m pytest tests_e2e` | 61 test nel browser, compreso il giro completo di chi scheda |
+| `python test_server.py` | 487 test: schede, import ed export, permessi, report |
+| `python -m pytest tests_e2e` | 62 test nel browser, compreso il giro completo di chi scheda |
 | `python tests/regression/test_ruby_comparison.py` | confronto con i file esportati da Ruby |
 | `python tests_bundle/smoke_bundle.py dist/archimista` | prova del pacchetto |

@@ -262,3 +262,30 @@ def run():
         assert counts(above) == ['3 unità'], counts(above)
 
     test("Complesso: unità contate anche nei livelli sotto", _levels_count_below)
+
+    def _levels_open_in_place():
+        """Livelli apribili dalla pagina del complesso: la catena dei soli passaggi arriva già aperta."""
+        from archimista_python.archive.models import Fond, Unit
+        chain = []
+        for name in ('Vetta', 'Passaggio uno', 'Passaggio due', 'Fondovalle'):
+            chain.append(Fond.objects.create(name=name, parent=chain[-1] if chain else None))
+        first = Unit.objects.create(title='Unità in fondo', fond=chain[-1], reference_number='b. 7')
+        Unit.objects.create(title='Sottounità in fondo', fond=chain[-1], parent=first)
+        Fond.objects.create(name='Vuoto', parent=chain[-1])
+        Fond.objects.create(name='Nel cestino', parent=chain[-1], trashed=True)
+
+        page = client.get(reverse('archive:fond_detail', args=[chain[0].pk])).content.decode()
+        assert all(f.name in page for f in chain) and page.count(' open>') == 2, page.count(' open>')
+        assert 'Unità in fondo' not in page
+
+        inside = client.get(reverse('archive:fond_levels', args=[chain[-1].pk])).content.decode()
+        assert inside.index('Vuoto') < inside.index('Unità in fondo') < inside.index('Sottounità in fondo')
+        assert 'b. 7' in inside and 'Nel cestino' not in inside and '<details' not in inside
+        assert client.get(reverse('archive:fond_levels', args=[999999])).status_code == 404
+
+        # un livello con unità sue non si apre da sé: potrebbero essere molte
+        Unit.objects.create(title='a metà', fond=chain[1])
+        page = client.get(reverse('archive:fond_detail', args=[chain[0].pk])).content.decode()
+        assert ' open>' not in page and 'Passaggio due' not in page
+
+    test("Complesso: livelli apribili sul posto", _levels_open_in_place)
