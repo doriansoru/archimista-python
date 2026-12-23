@@ -6,7 +6,7 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ---
 
-## In sviluppo (dopo v0.56.0)
+## Rilascio v0.57.0 - Dalla v4: ricerca, export e import XML, report, Textile (2026-12-23)
 
 ### Import ICAR-IMPORT, EAD3, EAC-CPF e SCONS2 (2026-12-23)
 - La pagina **Importa** accetta anche XML, da solo o in uno zip con i file degli oggetti digitali. Il formato si riconosce dal contenuto.

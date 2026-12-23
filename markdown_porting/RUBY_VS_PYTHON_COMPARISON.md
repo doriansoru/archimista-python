@@ -479,7 +479,7 @@ Tutti i 26+ campi mancanti sono stati aggiunti. Vedi sotto per il dettaglio stor
 
 ### Priorità BASSA (nice to have)
 6. Pulsante "create reference number" per Unit
-7. ✅ Textile editor sui textarea (dopo v0.56.0)
+7. ✅ Textile editor sui textarea (v0.57.0)
 8. Word counter sui textarea
 9. Convertire city/country TextInput → autocomplete
 
