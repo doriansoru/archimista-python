@@ -2,7 +2,7 @@
 
 Questo documento traccia le release recenti della riscrittura del software "Archimista" da Ruby on Rails a Django.
 
-Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROUGH_LEGACY.md](WALKTHROUGH_LEGACY.md).
+Le fasi iniziali (v0.1 - v0.19) sono nella cronologia di git.
 
 ---
 
