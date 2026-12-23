@@ -8,6 +8,13 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## In sviluppo (dopo v0.56.0)
 
+### Schede e ricerca: ogni campo si vede e si trova (2026-12-23)
+Prove con ogni campo compilato, su tutte le schede.
+- Schede: aggiunti estremi cronologici, proprietà e note storico-biografiche dei conservatori; note biografiche di complessi e produttori; tipo di descrizione dei complessi; collegamenti delle unità, qualifica e nota delle altre segnature; note dei nomi dei produttori; codice identificativo dei profili.
+- Ricerca: si cerca anche in estremi cronologici, fascicolo personale ed edilizia, sedi e contatti dei conservatori, proprietari, collegamenti, attività, danni, autori ICCD. Nuovi gruppi nel filtro "In quali campi": estremi cronologici, fascicolo personale ed edilizia, compilatori.
+- Nuovi tipi di scheda nella ricerca: schede anagrafiche, profili istituzionali, profili documentari. La barra in alto trova anche fonti e progetti; voci d'indice e oggetti digitali hanno ora il collegamento alla scheda.
+- La barra in alto non cerca fra i compilatori (il nome di chi ha schedato restituirebbe ogni scheda): si cercano dalla ricerca avanzata.
+
 ### Formattazione Textile: schede ed editor visuale (2026-12-23)
 - Schede: grassetto, corsivo, elenchi e collegamenti si vedono formattati invece che con i simboli. Elenchi e risultati di ricerca mostrano il testo senza simboli.
 - Maschere: editor visuale nei testi lunghi, ripreso da Archimista 4 della Provincia di Lucca (Quill 2.0.3, copia locale). Il dato resta Textile. Un campo non toccato si salva identico; il pulsante "Textile" mostra i simboli.

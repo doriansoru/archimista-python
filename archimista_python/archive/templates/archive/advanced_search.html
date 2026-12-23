@@ -120,17 +120,13 @@
                             {% elif row.type == 'heading' %}<span class="badge bg-info">Voce indice</span>
                             {% elif row.type == 'source' %}<span class="badge bg-dark">Fonte</span>
                             {% elif row.type == 'project' %}<span class="badge bg-purple">Progetto</span>
+                            {% elif row.type == 'anagraphic' %}<span class="badge bg-info">Anagrafica</span>
+                            {% elif row.type == 'institution' %}<span class="badge bg-dark">Profilo istituzionale</span>
+                            {% elif row.type == 'document_form' %}<span class="badge bg-dark">Profilo documentario</span>
                             {% endif %}
                         </td>
                         <td>
-                            {% if row.type == 'fond' %}{% url 'archive:fond_detail' row.obj.pk as link %}
-                            {% elif row.type == 'unit' %}{% url 'archive:unit_detail' row.obj.pk as link %}
-                            {% elif row.type == 'creator' %}{% url 'archive:creator_detail' row.obj.pk as link %}
-                            {% elif row.type == 'custodian' %}{% url 'archive:custodian_detail' row.obj.pk as link %}
-                            {% elif row.type == 'heading' %}{% url 'archive:heading_detail' row.obj.pk as link %}
-                            {% elif row.type == 'source' %}{% url 'archive:source_detail' row.obj.pk as link %}
-                            {% elif row.type == 'project' %}{% url 'archive:project_detail' row.obj.pk as link %}
-                            {% endif %}
+                            {% url row.url_name row.obj.pk as link %}
                             <a href="{{ link }}">{% for part, hit in row.title %}{% if hit %}<mark class="p-0">{{ part }}</mark>{% else %}{{ part }}{% endif %}{% endfor %}</a>
                             {% if row.type == 'unit' %}
                             {% if row.obj.reference_number %}<small class="text-muted">({{ row.obj.reference_number }})</small>{% endif %}

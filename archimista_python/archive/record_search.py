@@ -12,12 +12,9 @@ from django.db.backends.signals import connection_created
 from django.db.models import BooleanField, F, Func, OuterRef, Q, Subquery, Value
 from django.dispatch import receiver
 
+from archimista_python.archive import models as m
 from archimista_python.archive.models import (
-    Creator, CreatorIdentifier, CreatorName, Custodian, CustodianIdentifier, CustodianName,
-    Fond, FondIdentifier, FondName, Heading, IccdDamage, IccdDescription, IccdSubject, IccdTechSpec,
-    Project, Sc2, Sc2AttributionReason, Sc2Author,
-    Sc2Commission, Sc2CommissionName, Sc2Technique, Sc2TextualElement, Sc2VisualElement,
-    Source, Unit, UnitIdentifier, UnitOtherReferenceNumber,
+    Creator, CreatorName, Custodian, CustodianName, Fond, Heading, Project, Source, Unit,
 )
 
 MAX_WORDS = 10
@@ -32,94 +29,172 @@ FIELD_LABELS = {
     'notes': 'Altri campi e note',
     'sc2': 'Schede speciali SC2',
     'iccd': 'Scheda ICCD',
+    'special': 'Fascicolo personale ed edilizia',
+    'dates': 'Estremi cronologici',
+    'editors': 'Compilatori',
 }
+
+EDITOR = ['name', 'qualifier', 'editing_type']
+URL = ['url', 'note']
+EVENT = ['start_date_display', 'end_date_display', 'legacy_display_date', 'start_date_place', 'end_date_place', 'note']
+BIOGRAPHY = ['abstract', 'body', 'note']
+IDENTIFIER = ['identifier', 'identifier_source', 'note']
 
 # Per ogni tipo e gruppo di campi: (modello, percorso verso la scheda, colonne).
 # Percorso 'pk' = colonne della scheda stessa.
 FIELDS = {
     'fond': {
-        'name': [(Fond, 'pk', ['name']), (FondName, 'fond', ['name'])],
-        'content': [(Fond, 'pk', ['description', 'abstract', 'history'])],
-        'reference': [(FondIdentifier, 'fond', ['identifier', 'note'])],
+        'name': [(Fond, 'pk', ['name']), (m.FondName, 'fond', ['name', 'patronymic', 'nickname'])],
+        'content': [(Fond, 'pk', ['description', 'abstract', 'history']), (m.BiogHist, 'fond', BIOGRAPHY)],
+        'reference': [(m.FondIdentifier, 'fond', IDENTIFIER)],
+        'dates': [(m.Event, 'fond', EVENT)],
         'notes': [
             (Fond, 'pk', ['fond_type', 'extent', 'arrangement_note', 'related_materials',
                           'access_condition', 'access_condition_note', 'use_condition',
                           'use_condition_note', 'type_materials', 'preservation',
-                          'preservation_note', 'note']),
-            (FondName, 'fond', ['note']),
+                          'preservation_note', 'description_type', 'note']),
+            (m.FondName, 'fond', ['note']),
+            (m.FondOwner, 'fond', ['owner']),
+            (m.FondUrl, 'fond', URL),
         ],
+        'editors': [(m.FondEditor, 'fond', EDITOR)],
     },
     'unit': {
         'name': [(Unit, 'pk', ['title'])],
         'content': [(Unit, 'pk', ['content'])],
         'reference': [
-            (Unit, 'pk', ['reference_number', 'tmp_reference_string']),
-            (UnitIdentifier, 'unit', ['identifier', 'note']),
-            (UnitOtherReferenceNumber, 'unit', ['other_reference_number', 'note']),
+            (Unit, 'pk', ['reference_number', 'tmp_reference_string', 'tmp_reference_number',
+                          'folder_number', 'file_number']),
+            (m.UnitIdentifier, 'unit', IDENTIFIER),
+            (m.UnitOtherReferenceNumber, 'unit', ['other_reference_number', 'qualifier', 'note']),
         ],
-        'notes': [(Unit, 'pk', [
-            'unit_type', 'extent', 'medium', 'physical_type', 'physical_description',
-            'physical_container_type', 'physical_container_title', 'physical_container_number',
-            'arrangement_note', 'related_materials', 'preservation', 'preservation_note',
-            'restoration', 'access_condition', 'access_condition_note', 'use_condition',
-            'use_condition_note', 'note', 'fsc_name', 'fsc_surname'])],
+        'dates': [(m.Event, 'unit', EVENT)],
+        'notes': [
+            (Unit, 'pk', [
+                'unit_type', 'extent', 'medium', 'physical_type', 'physical_description',
+                'physical_container_type', 'physical_container_title', 'physical_container_number',
+                'arrangement_note', 'related_materials', 'preservation', 'preservation_note',
+                'restoration', 'access_condition', 'access_condition_note', 'use_condition',
+                'use_condition_note', 'note']),
+            (m.UnitDamage, 'unit', ['code', 'note']),
+            (m.UnitUrl, 'unit', URL),
+        ],
         'sc2': [
-            (Sc2, 'unit', ['sgti', 'cmmr', 'lrc', 'lrd', 'mtce', 'sdtt', 'sdts', 'dpgf', 'ort']),
-            (Sc2TextualElement, 'unit', ['isri']),
-            (Sc2VisualElement, 'unit', ['stmd']),
-            (Sc2Author, 'unit', ['autn', 'autr', 'auta']),
-            (Sc2AttributionReason, 'sc2_author__unit', ['autm']),
-            (Sc2Technique, 'unit', ['mtct']),
-            (Sc2Commission, 'unit', ['cmmc']),
-            (Sc2CommissionName, 'sc2_commission__unit', ['cmmn']),
+            (m.Sc2, 'unit', ['sgti', 'cmmr', 'lrc', 'lrd', 'mtce', 'sdtt', 'sdts', 'dpgf', 'ort', 'sca']),
+            (m.Sc2TextualElement, 'unit', ['isri']),
+            (m.Sc2VisualElement, 'unit', ['stmd']),
+            (m.Sc2Author, 'unit', ['autn', 'autr', 'auta']),
+            (m.Sc2AttributionReason, 'sc2_author__unit', ['autm']),
+            (m.Sc2Technique, 'unit', ['mtct']),
+            (m.Sc2Scale, 'unit', ['sca']),
+            (m.Sc2Commission, 'unit', ['cmmc']),
+            (m.Sc2CommissionName, 'sc2_commission__unit', ['cmmn']),
         ],
         'iccd': [
-            (IccdDescription, 'unit', ['denomination', 'object_type', 'category', 'age_century', 'esc', 'sgtd',
-                                       'utf', 'uto', 'pvc', 'ldcn', 'ldcu', 'ldcm']),
-            (IccdTechSpec, 'unit', ['mtcm', 'mtct', 'mtc', 'mtx']),
-            (IccdSubject, 'iccd_description__unit', ['subject']),
-            (IccdDamage, 'unit', ['code', 'description']),
+            (m.IccdDescription, 'unit', ['denomination', 'object_type', 'category', 'age_century', 'esc', 'sgtd',
+                                         'utf', 'uto', 'pvc', 'ldcn', 'ldcu', 'ldcm']),
+            (m.IccdTechSpec, 'unit', ['mtcm', 'mtct', 'mtc', 'mtx']),
+            (m.IccdSubject, 'iccd_description__unit', ['subject', 'subject_type']),
+            (m.IccdAuthor, 'iccddescription__unit', ['name', 'role', 'autm', 'biography']),
+            (m.IccdDamage, 'unit', ['code', 'description']),
         ],
+        'special': [
+            (Unit, 'pk', ['fsc_name', 'fsc_surname']),
+            (m.FscOrganization, 'unit', ['organization']),
+            (m.FscNationality, 'unit', ['nationality']),
+            (m.FscCode, 'unit', ['code', 'note']),
+            (m.FscOpen, 'unit', ['open', 'note']),
+            (m.FscClose, 'unit', ['close', 'note']),
+            (m.FeIdentification, 'unit', ['code', 'file_year', 'category', 'identification_class']),
+            (m.FeContext, 'unit', ['number', 'sub_number', 'classification', 'applicant', 'request',
+                                   'license_number', 'license_year', 'protocol_number',
+                                   'habitability_number', 'habitability_year']),
+            (m.FeOpera, 'unit', ['status', 'building_name', 'building_type', 'place_name', 'place_type',
+                                 'house_number', 'district']),
+            (m.FeDesigner, 'unit', ['designer_name', 'designer_role']),
+            (m.FeCadastral, 'unit', ['way_code', 'cadastral_municipality', 'municipality_code', 'paper_code']),
+            (m.FeLandParcel, 'unit', ['land_parcel_number']),
+            (m.FeFractLandParcel, 'unit', ['fract_land_parcel_number', 'edil_parcel_number']),
+            (m.FeFractEdilParcel, 'unit', ['fract_edil_parcel_number', 'material_portion']),
+        ],
+        'editors': [(m.UnitEditor, 'unit', EDITOR)],
     },
     'creator': {
         'name': [(CreatorName, 'creator', ['name', 'first_name', 'last_name', 'patronymic', 'nickname'])],
-        'content': [(Creator, 'pk', ['abstract', 'history'])],
-        'reference': [(CreatorIdentifier, 'creator', ['identifier', 'note'])],
-        'notes': [(Creator, 'pk', ['residence', 'legal_status', 'note']),
-                  (CreatorName, 'creator', ['note'])],
+        'content': [(Creator, 'pk', ['abstract', 'history']), (m.BiogHist, 'creator', BIOGRAPHY)],
+        'reference': [(m.CreatorIdentifier, 'creator', IDENTIFIER)],
+        'dates': [(m.Event, 'creator', EVENT)],
+        'notes': [
+            (Creator, 'pk', ['residence', 'legal_status', 'note']),
+            (CreatorName, 'creator', ['note', 'note_p', 'note_cf']),
+            (m.CreatorLegalStatus, 'creator', ['legal_status', 'note']),
+            (m.CreatorActivity, 'creator', ['activity', 'note']),
+            (m.CreatorUrl, 'creator', URL),
+        ],
+        'editors': [(m.CreatorEditor, 'creator', EDITOR)],
     },
     'custodian': {
         'name': [(CustodianName, 'custodian', ['name'])],
-        'content': [(Custodian, 'pk', ['history', 'holdings'])],
-        'reference': [(CustodianIdentifier, 'custodian', ['identifier', 'note'])],
+        'content': [(Custodian, 'pk', ['history', 'holdings']), (m.BiogHist, 'custodian', BIOGRAPHY)],
+        'reference': [(m.CustodianIdentifier, 'custodian', IDENTIFIER)],
+        'dates': [(m.Event, 'custodian', EVENT)],
         'notes': [
             (Custodian, 'pk', ['legal_status', 'owner', 'contact_person', 'administrative_structure',
                                'collecting_policies', 'accessibility', 'services']),
             (CustodianName, 'custodian', ['note']),
+            (m.CustodianOwner, 'custodian', ['owner']),
+            (m.CustodianBuilding, 'custodian', ['name', 'custodian_building_type', 'description', 'address',
+                                                'postcode', 'city', 'state', 'country']),
+            (m.CustodianContact, 'custodian', ['contact', 'contact_note']),
+            (m.CustodianUrl, 'custodian', URL),
         ],
+        'editors': [(m.CustodianEditor, 'custodian', EDITOR)],
     },
     'heading': {
         'name': [(Heading, 'pk', ['name'])],
-        'notes': [(Heading, 'pk', ['dates', 'qualifier'])],
+        'notes': [(Heading, 'pk', ['dates', 'qualifier', 'heading_type'])],
+    },
+    'anagraphic': {
+        'name': [(m.Anagraphic, 'pk', ['surname', 'name'])],
+        'reference': [(m.AnagIdentifier, 'anagraphic', ['identifier', 'qualifier'])],
+        'notes': [(m.Anagraphic, 'pk', ['anagraphic_type', 'start_date_place', 'end_date_place'])],
     },
     'source': {
         'name': [(Source, 'pk', ['title', 'short_title', 'author'])],
         'content': [(Source, 'pk', ['abstract'])],
         'notes': [(Source, 'pk', ['editor', 'publisher', 'place', 'date_string', 'related_item',
-                                  'related_item_specs', 'institution', 'volume', 'book_title',
-                                  'legacy_description', 'legacy_authors', 'periodical']),
-                  ],
+                                  'related_item_specs', 'institution', 'volume', 'book_title', 'issue',
+                                  'pages', 'legacy_description', 'legacy_authors', 'periodical']),
+                  (m.SourceUrl, 'source', URL)],
         'reference': [(Source, 'pk', ['identifier'])],
+    },
+    'institution': {
+        'name': [(m.Institution, 'pk', ['name'])],
+        'content': [(m.Institution, 'pk', ['description'])],
+        'reference': [(m.Institution, 'pk', ['identifier', 'identifier_source'])],
+        'notes': [(m.Institution, 'pk', ['note'])],
+        'editors': [(m.InstitutionEditor, 'institution', EDITOR)],
+    },
+    'document_form': {
+        'name': [(m.DocumentForm, 'pk', ['name'])],
+        'content': [(m.DocumentForm, 'pk', ['description'])],
+        'reference': [(m.DocumentForm, 'pk', ['identifier', 'identifier_source'])],
+        'notes': [(m.DocumentForm, 'pk', ['note'])],
+        'editors': [(m.DocumentFormEditor, 'document_form', EDITOR)],
     },
     'project': {
         'name': [(Project, 'pk', ['name'])],
         'content': [(Project, 'pk', ['description'])],
-        'notes': [(Project, 'pk', ['project_type', 'note'])],
+        'notes': [(Project, 'pk', ['project_type', 'note']),
+                  (m.ProjectManager, 'project', ['name', 'qualifier']),
+                  (m.ProjectStakeholder, 'project', ['name', 'qualifier']),
+                  (m.ProjectUrl, 'project', URL)],
     },
 }
 TYPES = list(FIELDS)
 MODELS = {'fond': Fond, 'unit': Unit, 'creator': Creator, 'custodian': Custodian,
-          'heading': Heading, 'source': Source, 'project': Project}
+          'heading': Heading, 'anagraphic': m.Anagraphic, 'source': Source, 'institution': m.Institution,
+          'document_form': m.DocumentForm, 'project': Project}
 
 # Come ogni tipo di scheda si collega ai complessi, per il filtro per complesso
 FOND_PATHS = {
@@ -130,6 +205,9 @@ FOND_PATHS = {
     'heading': ['rel_fond_headings__fond_id', 'rel_unit_headings__unit__fond_id'],
     'source': ['rel_fond_sources__fond_id', 'rel_unit_sources__unit__fond_id'],
     'project': ['rel_project_fonds__fond_id'],
+    'anagraphic': ['rel_unit_anagraphics__unit__fond_id'],
+    'institution': ['rel_creator_institutions__creator__rel_creator_fonds__fond_id'],
+    'document_form': ['rel_fond_document_forms__fond_id'],
 }
 CREATOR_TYPES = ('P', 'F', 'C')
 
@@ -255,10 +333,12 @@ def _subtree(tree, fond_id):
 
 class RecordSearch:
     def __init__(self, text='', mode='all', field='', types=None, fond_id=None,
-                 unit_type='', creator_type='', published_only=False):
+                 unit_type='', creator_type='', published_only=False, skip=()):
+        """skip: gruppi di campi da non cercare, se non richiesti con field."""
         self.text = ' '.join(str(text or '').split())[:MAX_TEXT]
         self.mode = mode if mode in MODES else 'all'
         self.field = field if field in FIELD_LABELS else ''
+        self.skip = skip
         self.types = [t for t in TYPES if types is None or t in types]
         self.fond_id = fond_id
         self.unit_type = unit_type
@@ -273,7 +353,7 @@ class RecordSearch:
         self._ids = {}
 
     def _groups(self, kind):
-        return {k: v for k, v in FIELDS[kind].items() if not self.field or k == self.field}
+        return {k: v for k, v in FIELDS[kind].items() if k == self.field or not self.field and k not in self.skip}
 
     def _text_condition(self, kind):
         """'all': ogni parola in almeno un campo; 'any': almeno una; 'phrase': una sola, intera."""
@@ -327,6 +407,8 @@ class RecordSearch:
             names = model.objects.filter(**{kind: OuterRef('pk')}).order_by('-preferred', 'pk')
             qs = qs.annotate(**{f'_sort_{c}': Subquery(names.values(c)[:1]) for c in columns})
             return qs.order_by(*[f'_sort_{c}' for c in columns], 'pk')
+        if kind == 'anagraphic':
+            return qs.order_by('surname', 'name', 'pk')
         return qs.order_by('title' if kind == 'source' else 'name', 'pk')
 
     def ids(self, kind):
@@ -359,6 +441,7 @@ class RecordSearch:
                 rows[(kind, obj.pk)] = {
                     'type': kind,
                     'obj': obj,
+                    'url_name': f'archive:{kind}_detail',
                     'title': highlight(display_name(kind, obj), self.words),
                     'field': label,
                     'snippet': highlight(text, self.words, snippet=True),
@@ -396,4 +479,6 @@ def display_name(kind, obj):
         return obj.title or 'Senza titolo'
     if kind == 'source':
         return obj.title or obj.short_title or obj.author or 'Senza titolo'
+    if kind == 'anagraphic':
+        return ' '.join(filter(None, [obj.surname, obj.name])) or 'Senza nome'
     return obj.name or 'Senza nome'

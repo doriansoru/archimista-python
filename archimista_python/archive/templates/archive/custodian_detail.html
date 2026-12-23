@@ -93,6 +93,18 @@
                 <th>Cenni storico istituzionali</th>
                 <td>{{ custodian.history|textile|default:"-" }}</td>
             </tr>
+            {% with events=custodian.events.all %}{% if events %}
+            <tr>
+                <th>Estremi cronologici</th>
+                <td>{% include 'archive/partials/_event_list.html' %}</td>
+            </tr>
+            {% endif %}{% endwith %}
+            {% if custodian.biog_hists.exists %}
+            <tr>
+                <th></th>
+                <td>{% include 'archive/partials/_biog_hists.html' with record=custodian %}</td>
+            </tr>
+            {% endif %}
             <tr>
                 <th>Contatti</th>
                 <td>
@@ -118,8 +130,9 @@
             <tr>
                 <th>Enti titolari</th>
                 <td>
-                    {% if custodian.custodian_owners.exists %}
+                    {% if custodian.owner or custodian.custodian_owners.exists %}
                         <ul>
+                            {% if custodian.owner %}<li>{{ custodian.owner }}</li>{% endif %}
                             {% for owner in custodian.custodian_owners.all %}
                                 <li>{{ owner.owner }}</li>
                             {% endfor %}

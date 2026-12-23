@@ -10,7 +10,8 @@ from archimista_python.archive.record_search import FIELD_LABELS, MODES, TYPES, 
 TYPE_LABELS = {
     'fond': 'Fondi', 'unit': 'Unità archivistiche', 'creator': 'Soggetti produttori',
     'custodian': 'Soggetti conservatori', 'heading': 'Voci di indice', 'source': 'Fonti',
-    'project': 'Progetti',
+    'project': 'Progetti', 'anagraphic': 'Schede anagrafiche', 'institution': 'Profili istituzionali',
+    'document_form': 'Profili documentari',
 }
 
 

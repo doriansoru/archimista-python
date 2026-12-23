@@ -1,0 +1,5 @@
+{% load archive_textile %}{# Note storico-biografiche importate da vecchie versioni; richiede: record #}
+{% for row in record.biog_hists.all %}{% if row.abstract or row.body or row.note %}
+<h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Nota storico-biografica</h6>
+<div class="p-3 bg-light rounded">{{ row.abstract|textile }}{{ row.body|textile }}{{ row.note|textile }}</div>
+{% endif %}{% endfor %}

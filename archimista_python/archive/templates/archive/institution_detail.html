@@ -12,6 +12,9 @@
     <div class="card-body">
         <table class="table">
             <tr><th style="width:200px">Denominazione</th><td>{{ institution.name|default:"—" }}</td></tr>
+            {% if institution.identifier %}
+            <tr><th>Codice identificativo</th><td>{{ institution.identifier }}{% if institution.identifier_source %} ({{ institution.identifier_source }}){% endif %}</td></tr>
+            {% endif %}
             <tr><th>Descrizione</th><td>{{ institution.description|textile|default:"—" }}</td></tr>
             <tr><th>Annotazioni</th><td>{{ institution.note|default:"—" }}</td></tr>
         </table>

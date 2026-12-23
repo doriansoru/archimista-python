@@ -1,4 +1,4 @@
-{% load archive_textile %}{% comment %}
+{% load archive_links archive_textile %}{% comment %}
   Partial: Tab Descrizione del dettaglio unità
   Variabili richieste: unit
 {% endcomment %}
@@ -132,7 +132,17 @@
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Altre segnature</h6>
             <ul class="list-unstyled">
                 {% for ref in unit.unit_other_reference_numbers.all %}
-                <li>{{ ref.other_reference_number }}</li>
+                <li>{{ ref.other_reference_number }}{% if ref.qualifier %} ({{ ref.qualifier }}){% endif %}{% if ref.note %} - {{ ref.note }}{% endif %}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            <!-- Collegamenti -->
+            {% if unit.unit_urls.exists %}
+            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Collegamenti</h6>
+            <ul class="list-unstyled">
+                {% for u in unit.unit_urls.all %}
+                <li>{{ u.url|external_link }}{% if u.note %} - {{ u.note }}{% endif %}</li>
                 {% endfor %}
             </ul>
             {% endif %}

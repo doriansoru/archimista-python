@@ -10,7 +10,7 @@ Confronto con https://github.com/francesco74/archimista (copia in `../v4/archimi
      - ogni campo di ogni scheda compilato, partendo da `Filler` e `full_archive` in `tests/test_xml_export.py`;
      - ✅ AEF andata e ritorno in un database vuoto, confronto campo per campo (2026-12-23, vedi CHANGELOG);
      - ✅ maschere: salvare senza modifiche non cambia nulla (2026-12-23, `tests/test_resave.py`);
-     - ⬜ schede: tutto visibile; ricerca;
+     - ✅ schede: tutto visibile; ricerca: ogni campo si trova (2026-12-23, `tests/test_visible_searchable.py`);
      - ✅ report PDF e RTF (2026-12-23);
      - ✅ (2026-12-23: AEF e ICAR verso la v4, AEF dalla v4) Archimista 4 in container con Podman (Docker non è installato): immagine dal `Dockerfile` di `../v4/archimista` e MySQL 8.4 vuoto. Non usare `docker/docker-compose.yml`, che avvia le immagini del 2021 con MySQL 5.7. Importare lì AEF e ICAR, confrontare, poi AEF dalla v4 a Python.
    - ✅ Campi che aveva solo la v4 (ICCD, pagine e dati delle fonti) e tipo di legame fra produttori (2026-12-23, vedi CHANGELOG).

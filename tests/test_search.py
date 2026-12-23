@@ -253,10 +253,10 @@ def run():
             resp = _search_client.get(reverse('archive:search'), {'q': q})
             assert resp.status_code == 200
             return resp
-        ctx = go('niccolo').context['results']
-        assert [pk for pk, _name in ctx['creators']] == [person.pk]
-        ctx = go('universita zqarchivio').context['results']
-        assert [pk for pk, _name in ctx['custodians']] == [cust.pk]
+        def urls(q):
+            return [url for _label, rows in go(q).context['others'] for url, _name, _details in rows]
+        assert urls('niccolo') == [f'/creators/{person.pk}/']
+        assert urls('universita zqarchivio') == [f'/custodians/{cust.pk}/']
         assert [f.pk for f in go('zqstoria CITTA').context['results']['fonds']] == [root.pk]
         assert {u.pk for u in go('zqlettere').context['results']['units']} == {u2.pk, u3.pk}
         assert go('').context['total_count'] == 0

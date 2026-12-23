@@ -47,51 +47,17 @@
         </div>
         {% endif %}
 
-        {% if results.creators %}
-        <h3 class="border-bottom pb-2 mb-3 mt-4">Soggetti produttori ({{ results.creators|length }})</h3>
+        {% for label, rows in others %}{% if rows %}
+        <h3 class="border-bottom pb-2 mb-3 mt-4">{{ label }} ({{ rows|length }})</h3>
         <div class="list-group shadow-sm mb-4">
-            {% for pk, name in results.creators %}
-            <a href="{% url 'archive:creator_detail' pk %}" class="list-group-item list-group-item-action">
+            {% for url, name, details in rows %}
+            <a href="{{ url }}" class="list-group-item list-group-item-action">
                 <h5 class="mb-1 text-primary">{{ name }}</h5>
+                {% if details %}<small class="text-muted">{{ details }}</small>{% endif %}
             </a>
             {% endfor %}
         </div>
-        {% endif %}
-
-        {% if results.custodians %}
-        <h3 class="border-bottom pb-2 mb-3 mt-4">Soggetti conservatori ({{ results.custodians|length }})</h3>
-        <div class="list-group shadow-sm mb-4">
-            {% for pk, name in results.custodians %}
-            <a href="{% url 'archive:custodian_detail' pk %}" class="list-group-item list-group-item-action">
-                <h5 class="mb-1 text-primary">{{ name }}</h5>
-            </a>
-            {% endfor %}
-        </div>
-        {% endif %}
-
-        {% if results.headings %}
-        <h3 class="border-bottom pb-2 mb-3 mt-4">Voci di indice ({{ results.headings|length }})</h3>
-        <div class="list-group shadow-sm mb-4">
-            {% for heading in results.headings %}
-            <div class="list-group-item">
-                <h5 class="mb-1 text-info">{{ heading.name }}</h5>
-                <small class="text-muted">{{ heading.heading_type }} - {{ heading.dates }}</small>
-            </div>
-            {% endfor %}
-        </div>
-        {% endif %}
-
-        {% if results.digital_objects %}
-        <h3 class="border-bottom pb-2 mb-3 mt-4">Oggetti digitali ({{ results.digital_objects|length }})</h3>
-        <div class="list-group shadow-sm mb-4">
-            {% for dobj in results.digital_objects %}
-            <div class="list-group-item">
-                <h5 class="mb-1 text-warning">{{ dobj.title|default:"Senza Titolo" }}</h5>
-                <small class="text-muted">File: {{ dobj.asset_file_name }} ({{ dobj.asset_content_type }})</small>
-            </div>
-            {% endfor %}
-        </div>
-        {% endif %}
+        {% endif %}{% endfor %}
 
         {% else %}
         <div class="alert alert-info shadow-sm p-5 text-center">

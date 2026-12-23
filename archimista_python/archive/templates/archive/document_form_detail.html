@@ -19,6 +19,12 @@
                     <th style="width:200px">Denominazione</th>
                     <td>{{ document_form.name|default:"—" }}</td>
                 </tr>
+                {% if document_form.identifier %}
+                <tr>
+                    <th>Codice identificativo</th>
+                    <td>{{ document_form.identifier }}{% if document_form.identifier_source %} ({{ document_form.identifier_source }}){% endif %}</td>
+                </tr>
+                {% endif %}
                 <tr>
                     <th>Descrizione</th>
                     <td>{{ document_form.description|textile|default:"—" }}</td>

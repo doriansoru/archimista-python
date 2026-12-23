@@ -90,6 +90,13 @@
                     </div>
                 </div>
 
+                {% if fond.description_type_term or fond.description_type %}
+                <div class="row mb-3">
+                    <div class="col-sm-3 fw-bold">Tipo descrizione:</div>
+                    <div class="col-sm-9">{{ fond.description_type_term.term_value|default:fond.description_type }}</div>
+                </div>
+                {% endif %}
+
                 <!-- Identificazione -->
                 <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Identificazione</h6>
                 {% if fond.length %}
@@ -165,6 +172,7 @@
                 <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Nota dell'archivista</h6>
                 <div class="p-3 bg-light rounded">{{ fond.arrangement_note|textile }}</div>
                 {% endif %}
+                {% include 'archive/partials/_biog_hists.html' with record=fond %}
             </div>
         </div>
     </div>
@@ -327,36 +335,7 @@
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-primary text-white"><h5 class="mb-0">Estremi cronologici</h5></div>
             <div class="card-body">
-                {% for event in events %}
-                <div class="mb-3 pb-2 {% if not forloop.last %}border-bottom{% endif %}">
-                    <div class="d-flex justify-content-between">
-                        <strong>
-                            {{ event.full_display_date|default:"Data non specificata" }}
-                        </strong>
-                        {% if event.preferred %}<span class="badge bg-success">Preferito</span>{% endif %}
-                    </div>
-                    {% if event.event_type %}
-                    <div class="text-muted small">Tipo: {{ event.event_type }}</div>
-                    {% endif %}
-                    {% if event.start_date_spec or event.start_date_valid %}
-                    <div class="small">
-                        {% if event.start_date_spec %}<span class="badge bg-secondary me-1">{{ event.start_date_spec }}</span>{% endif %}
-                        {% if event.start_date_valid %}<span class="badge bg-info me-1">{{ event.start_date_valid }}</span>{% endif %}
-                        {% if event.end_date_spec %}<span class="badge bg-secondary me-1">{{ event.end_date_spec }}</span>{% endif %}
-                        {% if event.end_date_valid %}<span class="badge bg-info me-1">{{ event.end_date_valid }}</span>{% endif %}
-                    </div>
-                    {% endif %}
-                    {% if event.start_date_place or event.end_date_place %}
-                    <div class="small text-muted">
-                        {% if event.start_date_place %}Luogo inizio: {{ event.start_date_place }}{% endif %}
-                        {% if event.end_date_place %}{% if event.start_date_place %} | {% endif %}Luogo fine: {{ event.end_date_place }}{% endif %}
-                    </div>
-                    {% endif %}
-                    {% if event.note %}
-                    <div class="small text-muted">Nota: {{ event.note }}</div>
-                    {% endif %}
-                </div>
-                {% endfor %}
+                {% include 'archive/partials/_event_list.html' %}
             </div>
         </div>
     </div>
