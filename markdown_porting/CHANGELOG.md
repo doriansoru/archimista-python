@@ -8,6 +8,20 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## In sviluppo (dopo v0.56.0)
 
+### Schede speciali delle unità: SC2, fascicolo personale, edilizia (2026-12-23)
+**Prima di usare questa versione: `python manage.py migrate`** (migrazione `0030`).
+- Righe: si aggiungono, modificano e tolgono in tutti i gruppi. Prima quasi tutti i pulsanti "Aggiungi" non facevano nulla, e le righe del fascicolo personale non si vedevano mai.
+- Nella maschera ci sono anche motivi dell'attribuzione (autori) e nomi (committenza), prima assenti.
+- Edilizia: tutti i campi. **Prima, salvando, si perdevano quelli non mostrati**: oggetto, sub, protocollo, numero e data della licenza, abitabilità, luogo, civico, quartiere.
+- Un valore sbagliato (testo in un numero, codice mancante) dà un messaggio; prima la riga era scartata senza avviso.
+- Una scheda SC2 vuota non si crea più a ogni salvataggio. La scala singola della scheda non si perde più.
+- Cambiando tipo di unità o di scheda i gruppi nascosti si svuotano al salvataggio, come in Ruby; tornando indietro prima di salvare i dati ricompaiono. All'apertura i dati già presenti si vedono anche se il tipo non è indicato (prima venivano cancellati).
+- Tipo di fascicolo e stato dell'opera con i valori di Ruby (`fascicolo personale`, `fascicolo di edilizia`, `approved`, `rejected`). Quelli vecchi del tipo si convertono, anche dagli AEF.
+- I valori fuori elenco si conservano: tipo di unità, di scheda, di fascicolo, tipologia fisica, conservazione, condizioni di accesso e riproduzione, tipo di compilazione.
+- Etichette di Ruby ("Dati anagrafici", "Elementi figurati", "Committenza"; FSC è il fascicolo personale, non "sanitario").
+- Dettaglio dell'unità: tutti i dati delle tre schede.
+- Codice: `forms/rows.py` (un solo meccanismo per maschera, salvataggio e dettaglio), `units/partials/_rows.html`, `_row.html`, `_detail_rows.html`. Test: `tests/test_special_cards.py`, `tests_e2e/test_special_cards.py`.
+
 ### AEF: archivio completo e scambio con Archimista 4 (2026-12-23)
 Prove con ogni campo compilato, in un database vuoto e nella 4.0 Ruby in container. **I backup AEF fatti con la 0.56 o precedenti sono incompleti: conviene rifarli.**
 - L'AEF non conteneva: note biografiche, estremi cronologici di unità, produttori e conservatori, tipo di conservatore, tipo di legame fra produttori, autori ICCD, schede anagrafiche delle unità, indirizzi, responsabili e committenti dei progetti, allegati delle fonti. Ora andata e ritorno non perde nessun campo.

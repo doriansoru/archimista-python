@@ -452,9 +452,8 @@ def seed_vocabularies():
     # units.file_type - Tipo file (per FSC)
     vocab_file_type = create_vocabulary("units.file_type", "Tipo file")
     file_types = [
-        ("units.file_type.personal", "Personale"),
-        ("units.file_type.family", "Famiglia"),
-        ("units.file_type.corporate", "Aziendale"),
+        ("personal_file", "fascicolo personale"),
+        ("building_file", "fascicolo di edilizia"),
     ]
     for i, (key, value) in enumerate(file_types, 1):
         create_term(vocab_file_type, key, value, i)
@@ -471,9 +470,8 @@ def seed_vocabularies():
     # fe_operas.status - Stato opera FE
     vocab_fe_status = create_vocabulary("fe_operas.status", "Stato opera edilizia")
     fe_statuses = [
-        ("fe_operas.status.new", "Nuovo"),
-        ("fe_operas.status.existing", "Esistente"),
-        ("fe_operas.status.demolished", "Demolito"),
+        ("approved", "approved"),
+        ("rejected", "rejected"),
     ]
     for i, (key, value) in enumerate(fe_statuses, 1):
         create_term(vocab_fe_status, key, value, i)

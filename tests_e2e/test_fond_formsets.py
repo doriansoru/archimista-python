@@ -29,9 +29,9 @@ def _count_formset_rows(page, prefix):
         'fond_langs': 'fond_lang_formset',
         'unit_identifiers': 'unit_identifier_formset',
         'unit_langs': 'unit_lang_formset',
-        'sc2_textual_elements': 'sc2-textual-formset',
-        'sc2_visual_elements': 'sc2-visual-formset',
-        'sc2_authors': 'sc2-author-formset',
+        'sc2_textual_elements': 'unit_sc2_textual_elements',
+        'sc2_visual_elements': 'unit_sc2_visual_elements',
+        'sc2_authors': 'unit_sc2_authors',
     }
     container_id = mapping.get(prefix, prefix + '_formset')
 

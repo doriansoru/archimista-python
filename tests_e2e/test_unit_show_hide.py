@@ -104,8 +104,9 @@ class TestUnitShowHide:
         assert 'selected' in result, f'sc2_tsk non selezionato: {result}'
         logged_in_page.wait_for_timeout(500)
 
-        lrc_label = logged_in_page.locator('label:has-text("Luogo ripresa")')
-        assert lrc_label.count() > 0, 'Campo "Luogo ripresa" non trovato'
+        lrc_label = logged_in_page.locator('label:has-text("Luogo della ripresa")')
+        assert lrc_label.is_visible(), 'Campo "Luogo della ripresa" non visibile'
+        assert not logged_in_page.locator('[name="cmmr"]').is_visible(), 'campo dei disegni tecnici visibile'
 
     def test_sc2_type_cars_shows_cartography(self, logged_in_page, base_url, unit_pk):
         """SC2 tipo "CARS" → mostra container Cartografia."""
@@ -148,12 +149,13 @@ class TestUnitShowHide:
         _select_unit_type(logged_in_page, 'fascicolo')
         logged_in_page.wait_for_timeout(500)
 
-        result = _select_fsc_type(logged_in_page, 'personale')
+        result = _select_fsc_type(logged_in_page, 'fascicolo personale')
         assert 'selected' in result, f'file_type non selezionato: {result}'
         logged_in_page.wait_for_timeout(500)
 
         fsc_label = logged_in_page.locator('#lbl_unit_fsc')
         assert fsc_label.is_visible(), 'FSC label non visibile con tipo personale'
+        assert logged_in_page.locator('#unit_fsc_codes').is_visible(), 'righe del fascicolo nascoste'
 
     def test_fsc_edilizia_shows_fe(self, logged_in_page, base_url, unit_pk):
         """Fascicolo "Edilizia" → FE visibili, FSC nascosti."""
@@ -163,12 +165,14 @@ class TestUnitShowHide:
         _select_unit_type(logged_in_page, 'fascicolo')
         logged_in_page.wait_for_timeout(500)
 
-        result = _select_fsc_type(logged_in_page, 'edilizia')
+        result = _select_fsc_type(logged_in_page, 'fascicolo di edilizia')
         assert 'selected' in result
         logged_in_page.wait_for_timeout(500)
 
         fe_container = logged_in_page.locator('.fe_container')
         assert fe_container.count() > 0, 'Container FE non trovato nel DOM'
+        assert logged_in_page.locator('#unit_fe_contexts').is_visible()
+        assert not logged_in_page.locator('#unit_fsc_codes').is_visible()
 
     def test_sc2_formset_present(self, logged_in_page, base_url, unit_pk):
         """Il formset SC2 Authors è presente nel DOM con tipo documentaria."""
@@ -180,9 +184,9 @@ class TestUnitShowHide:
 
         # Verifica container
         container_exists = logged_in_page.evaluate('''() => {
-            return document.getElementById('sc2-author-formset') !== null;
+            return document.getElementById('unit_sc2_authors') !== null;
         }''')
-        assert container_exists, 'Container sc2-author-formset non trovato'
+        assert container_exists, 'Container unit_sc2_authors non trovato'
 
         # Verifica TOTAL_FORMS
         total_exists = logged_in_page.evaluate('''() => {

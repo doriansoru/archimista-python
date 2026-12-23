@@ -1,0 +1,12 @@
+{% comment %}
+  Gruppo di righe ripetibili (forms/rows.py). Variabile richiesta: formset
+{% endcomment %}
+<div class="row-group mb-3" data-prefix="{{ formset.prefix }}">
+    <h6 class="fw-bold mb-2">{{ formset.title }}</h6>
+    {{ formset.management_form }}{{ formset.non_form_errors }}
+    <div class="row-list">
+        {% for form in formset %}{% include "archive/units/partials/_row.html" %}{% endfor %}
+    </div>
+    <template>{% include "archive/units/partials/_row.html" with form=formset.empty_form %}</template>
+    <button type="button" class="btn btn-sm btn-outline-primary row-add">+ {{ formset.add_label }}</button>
+</div>

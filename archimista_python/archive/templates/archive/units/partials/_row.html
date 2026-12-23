@@ -1,0 +1,21 @@
+{% comment %}
+  Una riga di _rows.html. Variabile richiesta: form
+{% endcomment %}
+<div class="formset-item mb-2 p-2">
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}{{ form.non_field_errors }}
+    <div class="row">
+        {% for field in form.row_fields %}
+        <div class="col-md-{{ field.field.width }} mb-2">
+            <label class="form-label small mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="col-md-2 mb-2 ms-auto align-self-end">
+            <label class="small text-nowrap">{{ form.DELETE }} Elimina</label>
+        </div>
+    </div>
+    {% if form.children %}
+    <div class="ms-4">{% include "archive/units/partials/_rows.html" with formset=form.children %}</div>
+    {% endif %}
+</div>

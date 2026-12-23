@@ -1,5 +1,5 @@
 from django import forms
-from django.forms import inlineformset_factory
+from archimista_python.archive.forms.rows import RowForm, row_formset
 from archimista_python.archive.models import (
     Unit, Sc2, Sc2TextualElement, Sc2VisualElement, Sc2Author,
     Sc2AttributionReason,
@@ -7,114 +7,126 @@ from archimista_python.archive.models import (
 )
 
 # =============================================================================
-# SCHEDE SC2 (Disegni Tecnici e Fotografie)
+# SCHEDE SPECIALI SC2 (cartografia, disegni, fotografie, stampe)
 # =============================================================================
 
+
+SC2_TYPES = [
+    ('CARS', 'CARS - Cartografia storica'), ('D', 'D - Disegno artistico'), ('DT', 'DT - Disegno Tecnico'),
+    ('F', 'F - Fotografia'), ('S', 'S - Stampa'),
+]
+
+
+def sc2_type(unit):
+    """Tipo di scheda speciale; può essere solo nella scheda (SC3 = fotografia, "SC2" non dice quale)."""
+    card = getattr(unit, 'sc2_card', None)
+    if unit.sc2_tsk or not card:
+        return unit.sc2_tsk or ''
+    return {'SC3': 'F', 'SC2': ''}.get(card.card_type, card.card_type)
+
+
 class Sc2Form(forms.ModelForm):
+    """Dati singoli. Tipo di scheda e scala non sono qui: vengono da sc2_tsk e dalle righe "Scala"."""
     class Meta:
         model = Sc2
-        fields = ['card_type', 'mtce', 'sdtt', 'sdts', 'misa', 'misl', 'lrc', 'lrd', 'dpgf', 'sgti', 'sca', 'cmmr', 'ort']
-        widgets = {
-            'card_type': forms.Select(attrs={'class': 'form-select sc2_field'}),
-            'mtce': forms.TextInput(attrs={'class': 'form-control sc2_field', 'placeholder': 'Esecuzione'}),
-            'sdtt': forms.TextInput(attrs={'class': 'form-control sc2_field', 'placeholder': 'Tipo rappresentazione'}),
-            'sdts': forms.TextInput(attrs={'class': 'form-control sc2_field', 'placeholder': 'Rappresentazione tematica'}),
-            'misa': forms.TextInput(attrs={'class': 'form-control sc2_field', 'placeholder': 'Altezza'}),
-            'misl': forms.TextInput(attrs={'class': 'form-control sc2_field', 'placeholder': 'Larghezza'}),
-            'lrc': forms.TextInput(attrs={'class': 'form-control sc2_field', 'placeholder': 'Luogo ripresa'}),
-            'lrd': forms.TextInput(attrs={'class': 'form-control sc2_field', 'placeholder': 'Data ripresa'}),
-            'dpgf': forms.TextInput(attrs={'class': 'form-control sc2_field', 'placeholder': 'Numero tavola'}),
-            'sgti': forms.Textarea(attrs={'rows': 2, 'class': 'form-control sc2_field', 'placeholder': 'Soggetto iconografico'}),
-            'sca': forms.TextInput(attrs={'class': 'form-control sc2_field', 'placeholder': 'Scala'}),
-            'cmmr': forms.TextInput(attrs={'class': 'form-control sc2_field', 'placeholder': 'Numero commessa'}),
-            'ort': forms.TextInput(attrs={'class': 'form-control sc2_field', 'placeholder': 'Orientamento'}),
-        }
+        fields = ['mtce', 'sdtt', 'sdts', 'misa', 'misl', 'lrc', 'lrd', 'dpgf', 'sgti', 'cmmr', 'ort']
+        labels = {'sgti': 'Soggetto', 'lrc': 'Luogo della ripresa'}
+        widgets = {'lrc': forms.Textarea(attrs={'rows': 1}), 'sgti': forms.Textarea(attrs={'rows': 2})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # card_type è impostato dalla view da sc2_tsk, non richiesto nel form
-        self.fields['card_type'].required = False
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control sc2_field'
 
 
-class Sc2TextualElementForm(forms.ModelForm):
+class Sc2TextualElementForm(RowForm):
+    WIDTHS = {'isri': 10}
+
     class Meta:
         model = Sc2TextualElement
         fields = ['isri']
-        widgets = {
-            'isri': forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'placeholder': 'Iscrizione sul retro'})
-        }
+        labels = {'isri': 'Iscrizione'}
+        widgets = {'isri': forms.Textarea(attrs={'rows': 1})}
 
 
-class Sc2VisualElementForm(forms.ModelForm):
+class Sc2VisualElementForm(RowForm):
+    WIDTHS = {'stmd': 10}
+
     class Meta:
         model = Sc2VisualElement
         fields = ['stmd']
-        widgets = {
-            'stmd': forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'placeholder': 'Stato di conservazione'})
-        }
+        labels = {'stmd': 'Descrizione'}
+        widgets = {'stmd': forms.Textarea(attrs={'rows': 1})}
 
 
-class Sc2AuthorForm(forms.ModelForm):
-    class Meta:
-        model = Sc2Author
-        fields = ['autr', 'autn', 'auta']
-        widgets = {
-            'autr': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ruolo'}),
-            'autn': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome autore'}),
-            'auta': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Datazione'}),
-        }
+class Sc2AttributionReasonForm(RowForm):
+    WIDTHS = {'autm': 10}
 
-
-class Sc2CommissionForm(forms.ModelForm):
-    class Meta:
-        model = Sc2Commission
-        fields = ['cmmc']
-        widgets = {
-            'cmmc': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ente committente'})
-        }
-
-
-class Sc2TechniqueForm(forms.ModelForm):
-    class Meta:
-        model = Sc2Technique
-        fields = ['mtct']
-        widgets = {
-            'mtct': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Tecnica'})
-        }
-
-
-class Sc2ScaleForm(forms.ModelForm):
-    class Meta:
-        model = Sc2Scale
-        fields = ['sca']
-        widgets = {
-            'sca': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Scala'})
-        }
-
-
-class Sc2AttributionReasonForm(forms.ModelForm):
     class Meta:
         model = Sc2AttributionReason
         fields = ['autm']
-        widgets = {
-            'autm': forms.TextInput(attrs={'class': 'form-control sc2_field sc2_voc'}),
-        }
+        labels = {'autm': 'Motivo'}
 
 
-class Sc2CommissionNameForm(forms.ModelForm):
+class Sc2AuthorForm(RowForm):
+    WIDTHS = {'autr': 3, 'auta': 3}
+
+    class Meta:
+        model = Sc2Author
+        fields = ['autr', 'autn', 'auta']
+        labels = {'autr': 'Ruolo', 'autn': 'Nome', 'auta': 'Dati anagrafici'}
+        widgets = {'auta': forms.Textarea(attrs={'rows': 1})}
+
+
+class Sc2CommissionNameForm(RowForm):
+    WIDTHS = {'cmmn': 10}
+
     class Meta:
         model = Sc2CommissionName
         fields = ['cmmn']
-        widgets = {
-            'cmmn': forms.TextInput(attrs={'class': 'form-control sc2_field'}),
-        }
+        labels = {'cmmn': 'Nome'}
 
 
-# Formset per elementi multipli - tutti collegati a Unit
-Sc2AuthorFormSet = inlineformset_factory(Unit, Sc2Author, form=Sc2AuthorForm, extra=1, can_delete=True)
-Sc2TextualElementFormSet = inlineformset_factory(Unit, Sc2TextualElement, form=Sc2TextualElementForm, extra=1, can_delete=True)
-Sc2VisualElementFormSet = inlineformset_factory(Unit, Sc2VisualElement, form=Sc2VisualElementForm, extra=1, can_delete=True)
-Sc2TechniqueFormSet = inlineformset_factory(Unit, Sc2Technique, form=Sc2TechniqueForm, extra=1, can_delete=True)
-Sc2ScaleFormSet = inlineformset_factory(Unit, Sc2Scale, form=Sc2ScaleForm, extra=1, can_delete=True)
-Sc2CommissionFormSet = inlineformset_factory(Unit, Sc2Commission, form=Sc2CommissionForm, extra=1, can_delete=True)
+class Sc2CommissionForm(RowForm):
+    WIDTHS = {'cmmc': 10}
 
+    class Meta:
+        model = Sc2Commission
+        fields = ['cmmc']
+        labels = {'cmmc': 'Note'}
+
+
+class Sc2TechniqueForm(RowForm):
+    WIDTHS = {'mtct': 10}
+
+    class Meta:
+        model = Sc2Technique
+        fields = ['mtct']
+        labels = {'mtct': 'Tecnica'}
+
+
+class Sc2ScaleForm(RowForm):
+    WIDTHS = {'sca': 10}
+
+    class Meta:
+        model = Sc2Scale
+        fields = ['sca']
+        labels = {'sca': 'Scala'}
+
+
+Sc2AttributionReasonFormSet = row_formset(
+    Sc2Author, Sc2AttributionReason, Sc2AttributionReasonForm, "Motivo dell'attribuzione",
+    "Aggiungi motivo dell'attribuzione")
+Sc2CommissionNameFormSet = row_formset(
+    Sc2Commission, Sc2CommissionName, Sc2CommissionNameForm, 'Nome', 'Aggiungi nome')
+
+Sc2TextualElementFormSet = row_formset(
+    Unit, Sc2TextualElement, Sc2TextualElementForm, 'Elementi testuali', 'Aggiungi elemento testuale')
+Sc2VisualElementFormSet = row_formset(
+    Unit, Sc2VisualElement, Sc2VisualElementForm, 'Elementi figurati', 'Aggiungi elemento figurato')
+Sc2AuthorFormSet = row_formset(
+    Unit, Sc2Author, Sc2AuthorForm, 'Autori', 'Aggiungi autore', Sc2AttributionReasonFormSet)
+Sc2CommissionFormSet = row_formset(
+    Unit, Sc2Commission, Sc2CommissionForm, 'Committenza', 'Aggiungi committenza', Sc2CommissionNameFormSet)
+Sc2TechniqueFormSet = row_formset(Unit, Sc2Technique, Sc2TechniqueForm, 'Tecniche', 'Aggiungi tecnica')
+Sc2ScaleFormSet = row_formset(Unit, Sc2Scale, Sc2ScaleForm, 'Scala', 'Aggiungi scala')

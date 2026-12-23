@@ -1,64 +1,76 @@
+from datetime import date
+
 from django import forms
-from django.forms import inlineformset_factory
+from archimista_python.archive.forms.rows import RowForm, row_formset
 from archimista_python.archive.models import (
     Unit, FscCode, FscOrganization, FscNationality, FscOpen, FscClose,
 )
 
 # =============================================================================
-# SCHEDE FSC (Fascicoli Sanitari Edilizia)
+# FASCICOLO PERSONALE (FSC)
 # =============================================================================
 
-class FscCodeForm(forms.ModelForm):
+NOTE = forms.Textarea(attrs={'rows': 1})
+
+
+class FscCodeForm(RowForm):
     class Meta:
         model = FscCode
         fields = ['code', 'note']
-        widgets = {
-            'code': forms.TextInput(attrs={'class': 'form-control'}),
-            'note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-        }
+        labels = {'code': 'Codice', 'note': 'Note'}
+        widgets = {'note': NOTE}
 
 
-class FscOrganizationForm(forms.ModelForm):
+class FscOrganizationForm(RowForm):
+    WIDTHS = {'organization': 10}
+
     class Meta:
         model = FscOrganization
         fields = ['organization']
-        widgets = {
-            'organization': forms.TextInput(attrs={'class': 'form-control'}),
-        }
+        labels = {'organization': 'Organizzazione di appartenenza'}
 
 
-class FscNationalityForm(forms.ModelForm):
+class FscNationalityForm(RowForm):
+    WIDTHS = {'nationality': 10}
+
     class Meta:
         model = FscNationality
         fields = ['nationality']
-        widgets = {
-            'nationality': forms.TextInput(attrs={'class': 'form-control'}),
-        }
+        labels = {'nationality': 'Nazionalità'}
 
 
-class FscOpenForm(forms.ModelForm):
+class FscDateForm(RowForm):
+    """Date come in Ruby; il testo libero già presente resta modificabile come testo."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        name = self._meta.fields[0]
+        try:
+            date.fromisoformat(getattr(self.instance, name) or '2000-01-01')
+            self.fields[name].widget.input_type = 'date'
+        except ValueError:
+            pass
+
+
+class FscOpenForm(FscDateForm):
     class Meta:
         model = FscOpen
         fields = ['open', 'note']
-        widgets = {
-            'open': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-        }
+        labels = {'open': 'Data apertura fascicolo', 'note': 'Note'}
+        widgets = {'note': NOTE}
 
 
-class FscCloseForm(forms.ModelForm):
+class FscCloseForm(FscDateForm):
     class Meta:
         model = FscClose
         fields = ['close', 'note']
-        widgets = {
-            'close': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'note': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-        }
+        labels = {'close': 'Data chiusura fascicolo', 'note': 'Note'}
+        widgets = {'note': NOTE}
 
 
-FscCodeFormSet = inlineformset_factory(Unit, FscCode, form=FscCodeForm, extra=1, can_delete=True)
-FscOrganizationFormSet = inlineformset_factory(Unit, FscOrganization, form=FscOrganizationForm, extra=1, can_delete=True)
-FscNationalityFormSet = inlineformset_factory(Unit, FscNationality, form=FscNationalityForm, extra=1, can_delete=True)
-FscOpenFormSet = inlineformset_factory(Unit, FscOpen, form=FscOpenForm, extra=1, can_delete=True)
-FscCloseFormSet = inlineformset_factory(Unit, FscClose, form=FscCloseForm, extra=1, can_delete=True)
-
+FscOrganizationFormSet = row_formset(
+    Unit, FscOrganization, FscOrganizationForm, 'Organizzazione di appartenenza', 'Aggiungi organizzazione')
+FscNationalityFormSet = row_formset(Unit, FscNationality, FscNationalityForm, 'Nazionalità', 'Aggiungi nazionalità')
+FscCodeFormSet = row_formset(Unit, FscCode, FscCodeForm, 'Codice', 'Aggiungi codice')
+FscOpenFormSet = row_formset(Unit, FscOpen, FscOpenForm, 'Apertura', 'Aggiungi data apertura')
+FscCloseFormSet = row_formset(Unit, FscClose, FscCloseForm, 'Chiusura', 'Aggiungi data chiusura')

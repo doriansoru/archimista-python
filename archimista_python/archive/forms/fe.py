@@ -1,124 +1,135 @@
 from django import forms
-from django.forms import inlineformset_factory
+from archimista_python.archive.forms.rows import RowForm, keep_value, row_formset
 from archimista_python.archive.models import (
     Unit, FeIdentification, FeContext, FeOpera, FeDesigner, FeCadastral, FeLandParcel,
     FeFractLandParcel, FeFractEdilParcel,
 )
 
 # =============================================================================
-# SCHEDE FE (Fabbricati Edilizia)
+# FASCICOLO DI EDILIZIA (FE)
 # =============================================================================
 
-class FeIdentificationForm(forms.ModelForm):
+
+def text(*names):
+    """Campi di testo su una riga; textarea, perché un input toglierebbe gli a capo già presenti."""
+    return {name: forms.Textarea(attrs={'rows': 1}) for name in names}
+
+
+def day(*names):
+    # senza il formato ISO il browser non mostra la data già presente
+    return {name: forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d') for name in names}
+
+
+class FeIdentificationForm(RowForm):
+    WIDTHS = {'code': 3, 'file_year': 2, 'category': 3, 'identification_class': 3}
+
     class Meta:
         model = FeIdentification
         fields = ['code', 'file_year', 'category', 'identification_class']
-        widgets = {
-            'code': forms.TextInput(attrs={'class': 'form-control'}),
-            'file_year': forms.NumberInput(attrs={'class': 'form-control'}),
-            'category': forms.TextInput(attrs={'class': 'form-control'}),
-            'identification_class': forms.TextInput(attrs={'class': 'form-control'}),
-        }
+        labels = {'code': 'Codice', 'file_year': 'Anno fascicolo', 'category': 'Categoria',
+                  'identification_class': 'Classe'}
+        widgets = text('code', 'category', 'identification_class')
 
 
-class FeContextForm(forms.ModelForm):
+class FeContextForm(RowForm):
+    WIDTHS = {'number': 3, 'sub_number': 3, 'classification': 6, 'request': 8}
+
     class Meta:
         model = FeContext
-        fields = [
-            'number', 'sub_number', 'classification', 'applicant', 'request',
-            'license_number', 'license_year', 'license_date',
-            'habitability_number', 'habitability_year', 'habitability_date'
-        ]
-        widgets = {
-            'number': forms.NumberInput(attrs={'class': 'form-control'}),
-            'sub_number': forms.NumberInput(attrs={'class': 'form-control'}),
-            'classification': forms.TextInput(attrs={'class': 'form-control'}),
-            'applicant': forms.TextInput(attrs={'class': 'form-control'}),
-            'request': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
-            'license_number': forms.NumberInput(attrs={'class': 'form-control'}),
-            'license_year': forms.NumberInput(attrs={'class': 'form-control'}),
-            'license_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'habitability_number': forms.NumberInput(attrs={'class': 'form-control'}),
-            'habitability_year': forms.NumberInput(attrs={'class': 'form-control'}),
-            'habitability_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+        fields = ['number', 'sub_number', 'classification', 'applicant', 'request',
+                  'license_number', 'license_year', 'license_date', 'protocol_number',
+                  'habitability_number', 'habitability_year', 'habitability_date']
+        labels = {
+            'number': 'Numero (pratica/fascicolo)', 'sub_number': 'Numero fascicolo sub',
+            'classification': 'Classificazione', 'applicant': 'Richiedente', 'request': 'Oggetto',
+            'license_number': 'Numero licenza', 'license_year': 'Anno licenza', 'license_date': 'Data licenza',
+            'protocol_number': 'Numero protocollo sezionale', 'habitability_number': 'Numero abitabilità',
+            'habitability_year': 'Anno abitabilità', 'habitability_date': 'Data abitabilità',
         }
+        widgets = {**text('classification', 'applicant', 'request'), **day('license_date', 'habitability_date')}
 
 
-class FeOperaForm(forms.ModelForm):
+class FeOperaForm(RowForm):
+    WIDTHS = {'house_number': 2}
+    STATUSES = [('', '---'), ('approved', 'Approvato'), ('rejected', 'Rifiutato')]
+
     class Meta:
         model = FeOpera
-        fields = ['is_present', 'status', 'building_name', 'building_type', 'place_name', 'place_type', 'house_number', 'district']
-        widgets = {
-            'is_present': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-            'status': forms.Select(attrs={'class': 'form-select'}, choices=[
-                ('', '---'), ('nuovo', 'Nuovo'), ('esistente', 'Esistente'), ('demolito', 'Demolito'),
-            ]),
-            'building_name': forms.TextInput(attrs={'class': 'form-control'}),
-            'building_type': forms.TextInput(attrs={'class': 'form-control'}),
-            'place_name': forms.TextInput(attrs={'class': 'form-control'}),
-            'place_type': forms.TextInput(attrs={'class': 'form-control'}),
-            'house_number': forms.TextInput(attrs={'class': 'form-control'}),
-            'district': forms.TextInput(attrs={'class': 'form-control'}),
+        fields = ['is_present', 'status', 'building_name', 'building_type', 'place_name', 'place_type',
+                  'house_number', 'district']
+        labels = {
+            'is_present': 'Fascicolo presente', 'status': 'Status', 'building_name': 'Denominazione edificio',
+            'building_type': 'Tipo edificio', 'place_name': 'Nome luogo', 'place_type': 'Tipo luogo',
+            'house_number': 'Civico', 'district': 'Quartiere',
         }
+        widgets = {'status': forms.Select(),
+                   **text('building_name', 'building_type', 'place_name', 'place_type', 'district')}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['status'].widget.choices = self.STATUSES
+        keep_value(self.fields['status'].widget, self.instance.status)
+        self.fields['status'].choices = self.fields['status'].widget.choices
 
 
-class FeDesignerForm(forms.ModelForm):
+class FeDesignerForm(RowForm):
+    WIDTHS = {'designer_name': 6}
+
     class Meta:
         model = FeDesigner
         fields = ['designer_name', 'designer_role']
-        widgets = {
-            'designer_name': forms.TextInput(attrs={'class': 'form-control'}),
-            'designer_role': forms.TextInput(attrs={'class': 'form-control'}),
-        }
+        labels = {'designer_name': 'Nome progettista', 'designer_role': 'Ruolo progettista'}
+        widgets = text('designer_name', 'designer_role')
 
 
-class FeCadastralForm(forms.ModelForm):
+class FeCadastralForm(RowForm):
+    WIDTHS = {'way_code': 2, 'municipality_code': 3, 'paper_code': 2}
+
     class Meta:
         model = FeCadastral
         fields = ['way_code', 'cadastral_municipality', 'municipality_code', 'paper_code']
-        widgets = {
-            'way_code': forms.NumberInput(attrs={'class': 'form-control'}),
-            'cadastral_municipality': forms.TextInput(attrs={'class': 'form-control'}),
-            'municipality_code': forms.NumberInput(attrs={'class': 'form-control'}),
-            'paper_code': forms.NumberInput(attrs={'class': 'form-control'}),
-        }
+        labels = {'way_code': 'Codice via', 'cadastral_municipality': 'Comune catastale',
+                  'municipality_code': 'N.ro comune catastale', 'paper_code': 'Foglio'}
+        widgets = text('cadastral_municipality')
 
 
-class FeLandParcelForm(forms.ModelForm):
+class FeLandParcelForm(RowForm):
     class Meta:
         model = FeLandParcel
         fields = ['land_parcel_number']
-        widgets = {
-            'land_parcel_number': forms.TextInput(attrs={'class': 'form-control'}),
-        }
+        labels = {'land_parcel_number': 'Numero particella fondiaria'}
+        widgets = text('land_parcel_number')
 
 
-class FeFractLandParcelForm(forms.ModelForm):
+class FeFractLandParcelForm(RowForm):
     class Meta:
         model = FeFractLandParcel
         fields = ['fract_land_parcel_number', 'edil_parcel_number']
-        widgets = {
-            'fract_land_parcel_number': forms.NumberInput(attrs={'class': 'form-control fe_field'}),
-            'edil_parcel_number': forms.NumberInput(attrs={'class': 'form-control fe_field'}),
-        }
+        labels = {'fract_land_parcel_number': 'N.ro frazionamento particella fondiaria',
+                  'edil_parcel_number': 'Numero particella edilizia'}
 
 
-class FeFractEdilParcelForm(forms.ModelForm):
+class FeFractEdilParcelForm(RowForm):
     class Meta:
         model = FeFractEdilParcel
         fields = ['fract_edil_parcel_number', 'material_portion']
-        widgets = {
-            'fract_edil_parcel_number': forms.NumberInput(attrs={'class': 'form-control fe_field'}),
-            'material_portion': forms.NumberInput(attrs={'class': 'form-control fe_field'}),
-        }
+        labels = {'fract_edil_parcel_number': 'Numero frazionamento particella edilizia',
+                  'material_portion': 'Porzione materiale'}
 
 
-FeIdentificationFormSet = inlineformset_factory(Unit, FeIdentification, form=FeIdentificationForm, extra=1, can_delete=True)
-FeContextFormSet = inlineformset_factory(Unit, FeContext, form=FeContextForm, extra=1, can_delete=True)
-FeOperaFormSet = inlineformset_factory(Unit, FeOpera, form=FeOperaForm, extra=1, can_delete=True)
-FeDesignerFormSet = inlineformset_factory(Unit, FeDesigner, form=FeDesignerForm, extra=1, can_delete=True)
-FeCadastralFormSet = inlineformset_factory(Unit, FeCadastral, form=FeCadastralForm, extra=1, can_delete=True)
-FeLandParcelFormSet = inlineformset_factory(Unit, FeLandParcel, form=FeLandParcelForm, extra=1, can_delete=True)
-FeFractLandParcelFormSet = inlineformset_factory(Unit, FeFractLandParcel, form=FeFractLandParcelForm, extra=1, can_delete=True)
-FeFractEdilParcelFormSet = inlineformset_factory(Unit, FeFractEdilParcel, form=FeFractEdilParcelForm, extra=1, can_delete=True)
-
+FeIdentificationFormSet = row_formset(
+    Unit, FeIdentification, FeIdentificationForm, 'Area identificazione', 'Aggiungi identificazione')
+FeContextFormSet = row_formset(Unit, FeContext, FeContextForm, 'Area dati di contesto', 'Aggiungi contesto')
+FeOperaFormSet = row_formset(
+    Unit, FeOpera, FeOperaForm, "Area dati relativi all'opera e alla localizzazione", 'Aggiungi opera')
+FeDesignerFormSet = row_formset(Unit, FeDesigner, FeDesignerForm, 'Progettista', 'Aggiungi progettista')
+FeCadastralFormSet = row_formset(
+    Unit, FeCadastral, FeCadastralForm, 'Area dati catastali', 'Aggiungi dati catastali')
+FeLandParcelFormSet = row_formset(
+    Unit, FeLandParcel, FeLandParcelForm, 'Particella', 'Aggiungi particella fondiaria')
+FeFractLandParcelFormSet = row_formset(
+    Unit, FeFractLandParcel, FeFractLandParcelForm, 'Frazionamento particella fondiaria',
+    'Aggiungi frazionamento particella fondiaria')
+FeFractEdilParcelFormSet = row_formset(
+    Unit, FeFractEdilParcel, FeFractEdilParcelForm, 'Frazionamento particella edilizia',
+    'Aggiungi frazionamento particella edilizia')

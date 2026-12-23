@@ -25,13 +25,16 @@ from archimista_python.archive.forms.unit import (
     RelUnitHeadingFormSet, RelUnitSourceFormSet, RelUnitAnagraphicFormSet,
 )
 
+from archimista_python.archive.forms.rows import describe, keep_value
+
 from archimista_python.archive.forms.sc2 import (
-    Sc2Form,
+    SC2_TYPES, sc2_type, Sc2Form,
     Sc2TextualElementForm, Sc2VisualElementForm, Sc2AuthorForm,
     Sc2AttributionReasonForm,
     Sc2CommissionForm, Sc2CommissionNameForm, Sc2TechniqueForm, Sc2ScaleForm,
     Sc2AuthorFormSet, Sc2TextualElementFormSet, Sc2VisualElementFormSet,
     Sc2TechniqueFormSet, Sc2ScaleFormSet, Sc2CommissionFormSet,
+    Sc2AttributionReasonFormSet, Sc2CommissionNameFormSet,
 )
 
 from archimista_python.archive.forms.iccd import (

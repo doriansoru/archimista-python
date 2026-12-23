@@ -78,8 +78,8 @@ class TestUnitFormsets:
         }''')
         logged_in_page.wait_for_timeout(500)
 
-        assert _formset_container_exists(logged_in_page, 'sc2-textual-formset'), (
-            'Container sc2-textual-formset non trovato nel DOM dopo aver selezionato documentaria'
+        assert _formset_container_exists(logged_in_page, 'unit_sc2_textual_elements'), (
+            'Container unit_sc2_textual_elements non trovato nel DOM dopo aver selezionato documentaria'
         )
         assert _total_forms_exists(logged_in_page, 'sc2_textual_elements'), (
             'TOTAL_FORMS per sc2_textual_elements non trovato'
@@ -105,8 +105,8 @@ class TestUnitFormsets:
         }''')
         logged_in_page.wait_for_timeout(500)
 
-        assert _formset_container_exists(logged_in_page, 'sc2-visual-formset'), (
-            'Container sc2-visual-formset non trovato nel DOM dopo aver selezionato documentaria'
+        assert _formset_container_exists(logged_in_page, 'unit_sc2_visual_elements'), (
+            'Container unit_sc2_visual_elements non trovato nel DOM dopo aver selezionato documentaria'
         )
         assert _total_forms_exists(logged_in_page, 'sc2_visual_elements'), (
             'TOTAL_FORMS per sc2_visual_elements non trovato'

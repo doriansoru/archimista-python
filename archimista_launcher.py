@@ -361,18 +361,16 @@ def _run_seed_vocabularies():
             ('coordinamento_operativo', 'Coordinamento operativo'),
         ]),
         'units.file_type': ('Tipo file', [
-            ('units.file_type.personal', 'Personale'),
-            ('units.file_type.family', 'Famiglia'),
-            ('units.file_type.corporate', 'Aziendale'),
+            ('personal_file', 'fascicolo personale'),
+            ('building_file', 'fascicolo di edilizia'),
         ]),
         'anagraphics.anagraphic_type': ('Tipo anagrafica', [
             ('anagraphics.anagraphic_type.person', 'Persona'),
             ('anagraphics.anagraphic_type.family', 'Famiglia'),
         ]),
         'fe_operas.status': ('Stato opera edilizia', [
-            ('fe_operas.status.new', 'Nuovo'),
-            ('fe_operas.status.existing', 'Esistente'),
-            ('fe_operas.status.demolished', 'Demolito'),
+            ('approved', 'approved'),
+            ('rejected', 'rejected'),
         ]),
     }
     for vocab_name, (desc, terms) in more.items():

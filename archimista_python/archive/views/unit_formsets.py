@@ -1,10 +1,8 @@
 """
 Handler per i formset delle viste Unit.
 
-Questo modulo estrae la logica di gestione dei 37 form/formset
+Questo modulo estrae la logica di gestione dei form e formset
 dalle viste UnitCreateView/UnitUpdateView, riducendole a semplici orchestratori.
-
-Inventario: 4 form singoli + 33 formset = 37 oggetti form
 """
 
 from django.db import transaction
@@ -17,14 +15,13 @@ from archimista_python.archive.forms import (
     UnitDamageFormSet, UnitUrlFormSet, UnitEditorFormSet,
     RelUnitHeadingFormSet, RelUnitSourceFormSet, RelUnitAnagraphicFormSet,
     FeFractLandParcelFormSet, FeFractEdilParcelFormSet,
-    Sc2Form, Sc2CommissionForm, Sc2AuthorFormSet, Sc2TextualElementFormSet,
+    SC2_TYPES, sc2_type, Sc2Form, Sc2AuthorFormSet, Sc2TextualElementFormSet,
     Sc2VisualElementFormSet, Sc2TechniqueFormSet, Sc2ScaleFormSet, Sc2CommissionFormSet,
-    Sc2AttributionReasonForm, Sc2CommissionNameForm,
     IccdDescriptionForm, IccdTechSpecForm, IccdSubjectFormSet, IccdDamageFormSet, IccdAuthorFormSet,
     FscCodeFormSet, FscOrganizationFormSet, FscNationalityFormSet, FscOpenFormSet, FscCloseFormSet,
     FeIdentificationFormSet, FeContextFormSet, FeOperaFormSet, FeDesignerFormSet,
     FeCadastralFormSet, FeLandParcelFormSet,
-    event_formset, save_events,
+    describe, event_formset, save_events,
 )
 
 
@@ -74,7 +71,6 @@ class UnitExtensionsHandler:
     - UnitIdentifier, UnitOtherReferenceNumber, UnitLang
     - UnitDamage, UnitUrl, UnitEditor
     - RelUnitHeading, RelUnitSource, RelUnitAnagraphic
-    - FeFractLandParcel, FeFractEdilParcel (FE frazionamenti)
     """
 
     EXTENSION_FORMSETS = [
@@ -87,8 +83,6 @@ class UnitExtensionsHandler:
         'rel_unit_heading_formset',
         'rel_unit_source_formset',
         'rel_unit_anagraphic_formset',
-        'fe_fract_land_formset',
-        'fe_fract_edil_formset',
     ]
 
     @staticmethod
@@ -114,8 +108,6 @@ class UnitExtensionsHandler:
             'rel_unit_anagraphic_formset': RelUnitAnagraphicFormSet(
                 prefix='rel_unit_anagraphic', **kwargs
             ),
-            'fe_fract_land_formset': FeFractLandParcelFormSet(**kwargs),
-            'fe_fract_edil_formset': FeFractEdilParcelFormSet(**kwargs),
         }
 
     @staticmethod
@@ -142,71 +134,69 @@ class EventHandler:
 
 
 # =============================================================================
-# Handler: Scheda SC2 (1 form + 6 formset + 2 nested)
+# Handler: schede speciali (SC2, fascicolo personale, edilizia)
 # =============================================================================
 
-class SC2Handler:
-    """Gestisce la scheda SC2 (disegni tecnici e fotografie).
+class SpecialCardsHandler:
+    """Dati singoli della scheda SC2 e righe ripetibili (vedi forms/rows.py)."""
 
-    Form/Formset gestiti (9):
-    - Sc2Form (singolo)
-    - Sc2Author, Sc2TextualElement, Sc2VisualElement
-    - Sc2Technique, Sc2Scale, Sc2Commission
-    - Sc2AttributionReason (nested), Sc2CommissionName (nested)
-    """
-
-    FORMSET_NAMES = [
-        'sc2_author_formset', 'sc2_textual_formset', 'sc2_visual_formset',
-        'sc2_technique_formset', 'sc2_scale_formset', 'sc2_commission_formset',
-    ]
-
-    @staticmethod
-    def build_form(post_data=None, instance=None):
-        kwargs = {'instance': instance} if instance else {}
-        if post_data:
-            kwargs['data'] = post_data
-        return Sc2Form(**kwargs)
+    SC2 = {
+        'sc2_textual_formset': Sc2TextualElementFormSet, 'sc2_visual_formset': Sc2VisualElementFormSet,
+        'sc2_author_formset': Sc2AuthorFormSet, 'sc2_commission_formset': Sc2CommissionFormSet,
+        'sc2_technique_formset': Sc2TechniqueFormSet, 'sc2_scale_formset': Sc2ScaleFormSet,
+    }
+    FSC = {
+        'fsc_org_formset': FscOrganizationFormSet, 'fsc_nationality_formset': FscNationalityFormSet,
+        'fsc_code_formset': FscCodeFormSet, 'fsc_open_formset': FscOpenFormSet,
+        'fsc_close_formset': FscCloseFormSet,
+    }
+    FE = {
+        'fe_id_formset': FeIdentificationFormSet, 'fe_context_formset': FeContextFormSet,
+        'fe_opera_formset': FeOperaFormSet, 'fe_designer_formset': FeDesignerFormSet,
+        'fe_cadastral_formset': FeCadastralFormSet, 'fe_land_formset': FeLandParcelFormSet,
+        'fe_fract_land_formset': FeFractLandParcelFormSet, 'fe_fract_edil_formset': FeFractEdilParcelFormSet,
+    }
 
     @staticmethod
-    def build_formsets(post_data=None, instance=None):
-        kwargs = {'instance': instance} if instance else {}
-        if post_data:
-            kwargs['data'] = post_data
+    def build(post_data=None, instance=None):
+        """Il form SC2 e i gruppi di righe, con i nomi usati nel template."""
+        cls = SpecialCardsHandler
+        sent = post_data if post_data and 'sgti' in post_data else None
         return {
-            'sc2_author_formset': Sc2AuthorFormSet(**kwargs),
-            'sc2_textual_formset': Sc2TextualElementFormSet(**kwargs),
-            'sc2_visual_formset': Sc2VisualElementFormSet(**kwargs),
-            'sc2_technique_formset': Sc2TechniqueFormSet(**kwargs),
-            'sc2_scale_formset': Sc2ScaleFormSet(**kwargs),
-            'sc2_commission_formset': Sc2CommissionFormSet(**kwargs),
+            'sc2_form': Sc2Form(sent, instance=getattr(instance, 'sc2_card', None)),
+            **{name: formset(post_data, instance=instance)
+               for name, formset in {**cls.SC2, **cls.FSC, **cls.FE}.items()},
         }
 
     @staticmethod
-    def build_nested_forms(post_data=None):
-        kwargs = {'data': post_data} if post_data else {}
-        return {
-            'sc2_attribution_reason_form': Sc2AttributionReasonForm(**kwargs),
-            'sc2_commission_name_form': Sc2CommissionNameForm(**kwargs),
-        }
+    def is_valid(cards):
+        return all([part.is_valid() for part in cards.values() if part.is_bound])
 
     @staticmethod
-    def save_main(sc2_form, unit, form_data):
-        """Salva il form principale SC2 e sincronizza card_type."""
-        if sc2_form.is_valid():
-            sc2 = sc2_form.save(commit=False)
-            sc2.unit = unit
-            sc2_tsk_value = form_data.get('sc2_tsk', '')
-            if sc2_tsk_value:
-                sc2.card_type = sc2_tsk_value
-            sc2.save()
-            return sc2
-        return None
+    def save_all(unit, cards, type_changed):
+        """type_changed: il tipo di scheda speciale è stato modificato nella maschera."""
+        for name, part in cards.items():
+            if name != 'sc2_form':
+                part.save_rows(unit)
+        form = cards['sc2_form']
+        if not form.is_bound:
+            return
+        card, filled = form.instance, any(form.cleaned_data.values())
+        if type_changed and not unit.sc2_tsk and not filled and card.pk:
+            card.delete()
+        elif card.pk or unit.sc2_tsk or filled:
+            if unit.sc2_tsk and (type_changed or not card.pk):
+                card.card_type = unit.sc2_tsk
+            card.unit = unit
+            card.save()
 
     @staticmethod
-    def save_formsets(unit, formsets_dict):
-        """Salva tutti i formset SC2."""
-        formsets = [formsets_dict[name] for name in SC2Handler.FORMSET_NAMES]
-        save_formset_group(formsets, instance=unit, link_field='unit')
+    def describe(unit):
+        """I gruppi con almeno una riga, per la scheda di dettaglio."""
+        cls, kind = SpecialCardsHandler, sc2_type(unit)
+        groups = {f'{key}_groups': [group for group in (describe(f, unit) for f in formsets.values()) if group]
+                for key, formsets in (('sc2', cls.SC2), ('fsc', cls.FSC), ('fe', cls.FE))}
+        return {'sc2_type': dict(SC2_TYPES).get(kind, kind), **groups}
 
 
 # =============================================================================
@@ -295,80 +285,6 @@ class ICCDHandler:
 
 
 # =============================================================================
-# Handler: FSC (5 formset)
-# =============================================================================
-
-class FSCHandler:
-    """Gestisce i formset FSC (fascicoli sanitari edilizia).
-
-    Formset gestiti (5):
-    - FscCode, FscOrganization, FscNationality, FscOpen, FscClose
-    """
-
-    FORMSET_NAMES = [
-        'fsc_code_formset', 'fsc_org_formset', 'fsc_nationality_formset',
-        'fsc_open_formset', 'fsc_close_formset',
-    ]
-
-    @staticmethod
-    def build_formsets(post_data=None, instance=None):
-        kwargs = {'instance': instance} if instance else {}
-        if post_data:
-            kwargs['data'] = post_data
-        return {
-            'fsc_code_formset': FscCodeFormSet(**kwargs),
-            'fsc_org_formset': FscOrganizationFormSet(**kwargs),
-            'fsc_nationality_formset': FscNationalityFormSet(**kwargs),
-            'fsc_open_formset': FscOpenFormSet(**kwargs),
-            'fsc_close_formset': FscCloseFormSet(**kwargs),
-        }
-
-    @staticmethod
-    def save_all(unit, formsets_dict):
-        """Salva tutti i formset FSC."""
-        formsets = [formsets_dict[name] for name in FSCHandler.FORMSET_NAMES]
-        save_formset_group(formsets, instance=unit, link_field='unit')
-
-
-# =============================================================================
-# Handler: FE (8 formset)
-# =============================================================================
-
-class FEHandler:
-    """Gestisce i formset FE (fabbricati edilizia).
-
-    Formset gestiti (8):
-    - FeIdentification, FeContext, FeOpera, FeDesigner
-    - FeCadastral, FeLandParcel, FeFractLandParcel, FeFractEdilParcel
-    """
-
-    FORMSET_NAMES = [
-        'fe_id_formset', 'fe_context_formset', 'fe_opera_formset',
-        'fe_designer_formset', 'fe_cadastral_formset', 'fe_land_formset',
-    ]
-
-    @staticmethod
-    def build_formsets(post_data=None, instance=None):
-        kwargs = {'instance': instance} if instance else {}
-        if post_data:
-            kwargs['data'] = post_data
-        return {
-            'fe_id_formset': FeIdentificationFormSet(**kwargs),
-            'fe_context_formset': FeContextFormSet(**kwargs),
-            'fe_opera_formset': FeOperaFormSet(**kwargs),
-            'fe_designer_formset': FeDesignerFormSet(**kwargs),
-            'fe_cadastral_formset': FeCadastralFormSet(**kwargs),
-            'fe_land_formset': FeLandParcelFormSet(**kwargs),
-        }
-
-    @staticmethod
-    def save_main(unit, formsets_dict):
-        """Salva i formset FE principali (esclusi frazionamenti)."""
-        formsets = [formsets_dict[name] for name in FEHandler.FORMSET_NAMES]
-        save_formset_group(formsets, instance=unit, link_field='unit')
-
-
-# =============================================================================
 # Builder del context per il template
 # =============================================================================
 
@@ -385,70 +301,17 @@ def get_editing_type_terms():
     return Term.objects.filter(vocabulary__name='editors.editing_type').order_by('position')
 
 
-def build_unit_context(unit=None, unit_form=None,
-                     extensions=None, event_formset=None,
-                     sc2_form=None, sc2_formsets=None, sc2_nested=None,
-                     iccd_form=None, iccd_tech_form=None, iccd_formsets=None,
-                     fsc_formsets=None, fe_formsets=None):
-    """Costruisce il context dictionary per il template unit_form.html.
-
-    Questo sostituisce i ~50 righe di context duplicati in GET e POST error.
-
-    Args:
-        unit: istanza Unit (None per create view)
-        unit_form: istanza UnitForm
-        extensions: dict di formset estensioni (da UnitExtensionsHandler.build_formsets)
-        event_formset: istanza EventFormSet
-        sc2_form: istanza Sc2Form
-        sc2_formsets: dict di formset SC2
-        sc2_nested: dict di form nested SC2
-        iccd_form: istanza IccdDescriptionForm
-        iccd_tech_form: istanza IccdTechSpecForm
-        iccd_formsets: dict di formset ICCD
-        fsc_formsets: dict di formset FSC
-        fe_formsets: dict di formset FE
-
-    Returns:
-        dict pronto per render()
-    """
-    context = {
+def build_unit_context(unit, unit_form, extensions, event_formset, cards,
+                       iccd_form, iccd_tech_form, iccd_formsets):
+    """Costruisce il context di unit_form.html; i dizionari sono quelli degli handler."""
+    return {
         'unit_form': unit_form,
         'form': unit_form,
         'terms': get_vocabulary_terms(),
         'editing_type_terms': get_editing_type_terms(),
         'unit': unit,
+        'event_formset': event_formset,
+        'iccd_form': iccd_form,
+        'iccd_tech_form': iccd_tech_form,
+        **extensions, **cards, **iccd_formsets,
     }
-
-    # Estensioni Unit
-    if extensions:
-        context.update(extensions)
-
-    # Eventi
-    if event_formset:
-        context['event_formset'] = event_formset
-
-    # SC2
-    if sc2_form:
-        context['sc2_form'] = sc2_form
-    if sc2_formsets:
-        context.update(sc2_formsets)
-    if sc2_nested:
-        context.update(sc2_nested)
-
-    # ICCD
-    if iccd_form:
-        context['iccd_form'] = iccd_form
-    if iccd_tech_form:
-        context['iccd_tech_form'] = iccd_tech_form
-    if iccd_formsets:
-        context.update(iccd_formsets)
-
-    # FSC
-    if fsc_formsets:
-        context.update(fsc_formsets)
-
-    # FE
-    if fe_formsets:
-        context.update(fe_formsets)
-
-    return context

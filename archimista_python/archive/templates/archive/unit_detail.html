@@ -55,9 +55,9 @@
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="detail-editors-tab" data-bs-toggle="tab" data-bs-target="#detail-editors" type="button" role="tab">5. Compilatori</button>
             </li>
-            {% if unit.sc2_card %}
+            {% if unit.sc2_card or sc2_groups %}
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="detail-sc2-tab" data-bs-toggle="tab" data-bs-target="#detail-sc2" type="button" role="tab">Scheda SC2/SC3</button>
+                <button class="nav-link" id="detail-sc2-tab" data-bs-toggle="tab" data-bs-target="#detail-sc2" type="button" role="tab">Scheda speciale</button>
             </li>
             {% endif %}
             {% if unit.iccd_card or unit.iccd_tech_spec or unit.iccd_damages.exists %}
@@ -65,14 +65,14 @@
                 <button class="nav-link" id="detail-iccd-tab" data-bs-toggle="tab" data-bs-target="#detail-iccd" type="button" role="tab">Scheda ICCD</button>
             </li>
             {% endif %}
-            {% if unit.fsc_codes.exists or unit.fsc_organizations.exists %}
+            {% if fsc_groups %}
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="detail-fsc-tab" data-bs-toggle="tab" data-bs-target="#detail-fsc" type="button" role="tab">FSC</button>
+                <button class="nav-link" id="detail-fsc-tab" data-bs-toggle="tab" data-bs-target="#detail-fsc" type="button" role="tab">Fascicolo personale</button>
             </li>
             {% endif %}
-            {% if unit.fe_identifications.exists %}
+            {% if fe_groups %}
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="detail-fe-tab" data-bs-toggle="tab" data-bs-target="#detail-fe" type="button" role="tab">FE</button>
+                <button class="nav-link" id="detail-fe-tab" data-bs-toggle="tab" data-bs-target="#detail-fe" type="button" role="tab">Edilizia</button>
             </li>
             {% endif %}
             {% if events %}

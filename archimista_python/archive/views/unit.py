@@ -11,10 +11,8 @@ from archimista_python.archive.forms import UnitForm
 from archimista_python.archive.views.unit_formsets import (
     UnitExtensionsHandler,
     EventHandler,
-    SC2Handler,
+    SpecialCardsHandler,
     ICCDHandler,
-    FSCHandler,
-    FEHandler,
     build_unit_context,
 )
 
@@ -22,7 +20,7 @@ from archimista_python.archive.views.unit_formsets import (
 class UnitCreateView(View):
     """Vista per creare nuova unità con tutte le schede specialistiche.
 
-    Orchestratore: delega la gestione dei 37 form/formset agli handler.
+    Orchestratore: delega la gestione dei form e formset agli handler.
     """
     template_name = 'archive/unit_form.html'
 
@@ -40,27 +38,19 @@ class UnitCreateView(View):
         # Build all formsets via handlers
         extensions = UnitExtensionsHandler.build_formsets()
         event_formset = EventHandler.build_formset()
-        sc2_form = SC2Handler.build_form()
-        sc2_formsets = SC2Handler.build_formsets()
-        sc2_nested = SC2Handler.build_nested_forms()
+        cards = SpecialCardsHandler.build()
         iccd_form, iccd_tech_form = ICCDHandler.build_forms()
         iccd_formsets = ICCDHandler.build_formsets()
-        fsc_formsets = FSCHandler.build_formsets()
-        fe_formsets = FEHandler.build_formsets()
 
         context = build_unit_context(
             unit=None,
             unit_form=unit_form,
             extensions=extensions,
             event_formset=event_formset,
-            sc2_form=sc2_form,
-            sc2_formsets=sc2_formsets,
-            sc2_nested=sc2_nested,
+            cards=cards,
             iccd_form=iccd_form,
             iccd_tech_form=iccd_tech_form,
             iccd_formsets=iccd_formsets,
-            fsc_formsets=fsc_formsets,
-            fe_formsets=fe_formsets,
         )
 
         return render(request, self.template_name, context)
@@ -72,27 +62,21 @@ class UnitCreateView(View):
         # Build all formsets from POST data
         extensions = UnitExtensionsHandler.build_formsets(post_data=request.POST)
         event_formset = EventHandler.build_formset(post_data=request.POST)
-        sc2_form = SC2Handler.build_form(post_data=request.POST)
-        sc2_formsets = SC2Handler.build_formsets(post_data=request.POST)
-        sc2_nested = SC2Handler.build_nested_forms(post_data=request.POST)
+        cards = SpecialCardsHandler.build(post_data=request.POST)
         iccd_form, iccd_tech_form = ICCDHandler.build_forms(post_data=request.POST)
         iccd_formsets = ICCDHandler.build_formsets(post_data=request.POST)
-        fsc_formsets = FSCHandler.build_formsets(post_data=request.POST)
-        fe_formsets = FEHandler.build_formsets(post_data=request.POST)
 
         iccd_valid = ICCDHandler.is_valid(iccd_form, iccd_tech_form, iccd_formsets)
         dates_valid = events_valid(request, event_formset)
-        if unit_form.is_valid() and iccd_valid and dates_valid:
+        cards_valid = SpecialCardsHandler.is_valid(cards)
+        if unit_form.is_valid() and iccd_valid and dates_valid and cards_valid:
             unit = unit_form.save()
 
             # Delegate saving to handlers
             UnitExtensionsHandler.save_all(unit, extensions)
             EventHandler.save_all(unit, event_formset)
-            SC2Handler.save_main(sc2_form, unit, unit_form.data)
-            SC2Handler.save_formsets(unit, sc2_formsets)
+            SpecialCardsHandler.save_all(unit, cards, 'sc2_tsk' in unit_form.changed_data)
             ICCDHandler.save_all(unit, iccd_form, iccd_tech_form, iccd_formsets)
-            FSCHandler.save_all(unit, fsc_formsets)
-            FEHandler.save_main(unit, fe_formsets)
 
             if unit.fond:
                 return redirect('archive:fond_detail', pk=unit.fond.pk)
@@ -104,14 +88,10 @@ class UnitCreateView(View):
             unit_form=unit_form,
             extensions=extensions,
             event_formset=event_formset,
-            sc2_form=sc2_form,
-            sc2_formsets=sc2_formsets,
-            sc2_nested=sc2_nested,
+            cards=cards,
             iccd_form=iccd_form,
             iccd_tech_form=iccd_tech_form,
             iccd_formsets=iccd_formsets,
-            fsc_formsets=fsc_formsets,
-            fe_formsets=fe_formsets,
         )
         return render(request, self.template_name, context)
 
@@ -119,7 +99,7 @@ class UnitCreateView(View):
 class UnitUpdateView(View):
     """Vista per modificare unità con tutte le schede specialistiche.
 
-    Orchestratore: delega la gestione dei 37 form/formset agli handler.
+    Orchestratore: delega la gestione dei form e formset agli handler.
     """
     template_name = 'archive/unit_form.html'
 
@@ -127,21 +107,10 @@ class UnitUpdateView(View):
         unit = get_object_or_404(Unit, pk=pk)
         unit_form = UnitForm(instance=unit)
 
-        # Pre-fill sc2_tsk from existing SC2 card
-        sc2 = getattr(unit, 'sc2_card', None)
-        if sc2:
-            card_type_map = {
-                'SC3': 'F', 'F': 'F',
-                'CARS': 'CARS', 'D': 'D', 'DT': 'DT', 'S': 'S',
-            }
-            unit_form.initial['sc2_tsk'] = card_type_map.get(sc2.card_type, '')
-
         # Build all formsets with existing instance
         extensions = UnitExtensionsHandler.build_formsets(instance=unit)
         event_formset = EventHandler.build_formset(instance=unit)
-        sc2_form = SC2Handler.build_form(instance=sc2)
-        sc2_formsets = SC2Handler.build_formsets(instance=unit)
-        sc2_nested = SC2Handler.build_nested_forms()
+        cards = SpecialCardsHandler.build(instance=unit)
         iccd_form, iccd_tech_form = ICCDHandler.build_forms(
             iccd_instance=getattr(unit, 'iccd_card', None),
             iccd_tech_instance=getattr(unit, 'iccd_tech_spec', None),
@@ -150,22 +119,16 @@ class UnitUpdateView(View):
             iccd_instance=getattr(unit, 'iccd_card', None),
             unit_instance=unit,
         )
-        fsc_formsets = FSCHandler.build_formsets(instance=unit)
-        fe_formsets = FEHandler.build_formsets(instance=unit)
 
         context = build_unit_context(
             unit=unit,
             unit_form=unit_form,
             extensions=extensions,
             event_formset=event_formset,
-            sc2_form=sc2_form,
-            sc2_formsets=sc2_formsets,
-            sc2_nested=sc2_nested,
+            cards=cards,
             iccd_form=iccd_form,
             iccd_tech_form=iccd_tech_form,
             iccd_formsets=iccd_formsets,
-            fsc_formsets=fsc_formsets,
-            fe_formsets=fe_formsets,
         )
 
         return render(request, self.template_name, context)
@@ -176,14 +139,11 @@ class UnitUpdateView(View):
         unit_form = UnitForm(request.POST, instance=unit)
 
         # Build all formsets from POST data with instance
-        sc2 = getattr(unit, 'sc2_card', None)
         iccd = getattr(unit, 'iccd_card', None)
 
         extensions = UnitExtensionsHandler.build_formsets(post_data=request.POST, instance=unit)
         event_formset = EventHandler.build_formset(post_data=request.POST, instance=unit)
-        sc2_form = SC2Handler.build_form(post_data=request.POST, instance=sc2)
-        sc2_formsets = SC2Handler.build_formsets(post_data=request.POST, instance=unit)
-        sc2_nested = SC2Handler.build_nested_forms(post_data=request.POST)
+        cards = SpecialCardsHandler.build(post_data=request.POST, instance=unit)
         iccd_form, iccd_tech_form = ICCDHandler.build_forms(
             post_data=request.POST,
             iccd_instance=iccd,
@@ -194,22 +154,18 @@ class UnitUpdateView(View):
             iccd_instance=iccd,
             unit_instance=unit,
         )
-        fsc_formsets = FSCHandler.build_formsets(post_data=request.POST, instance=unit)
-        fe_formsets = FEHandler.build_formsets(post_data=request.POST, instance=unit)
 
         iccd_valid = ICCDHandler.is_valid(iccd_form, iccd_tech_form, iccd_formsets)
         dates_valid = events_valid(request, event_formset)
-        if unit_form.is_valid() and iccd_valid and dates_valid:
+        cards_valid = SpecialCardsHandler.is_valid(cards)
+        if unit_form.is_valid() and iccd_valid and dates_valid and cards_valid:
             unit = unit_form.save()
 
             # Delegate saving to handlers
             UnitExtensionsHandler.save_all(unit, extensions)
             EventHandler.save_all(unit, event_formset)
-            SC2Handler.save_main(sc2_form, unit, unit_form.data)
-            SC2Handler.save_formsets(unit, sc2_formsets)
+            SpecialCardsHandler.save_all(unit, cards, 'sc2_tsk' in unit_form.changed_data)
             ICCDHandler.save_all(unit, iccd_form, iccd_tech_form, iccd_formsets)
-            FSCHandler.save_all(unit, fsc_formsets)
-            FEHandler.save_main(unit, fe_formsets)
 
             if unit.fond:
                 return redirect('archive:fond_detail', pk=unit.fond.pk)
@@ -221,14 +177,10 @@ class UnitUpdateView(View):
             unit_form=unit_form,
             extensions=extensions,
             event_formset=event_formset,
-            sc2_form=sc2_form,
-            sc2_formsets=sc2_formsets,
-            sc2_nested=sc2_nested,
+            cards=cards,
             iccd_form=iccd_form,
             iccd_tech_form=iccd_tech_form,
             iccd_formsets=iccd_formsets,
-            fsc_formsets=fsc_formsets,
-            fe_formsets=fe_formsets,
         )
         return render(request, self.template_name, context)
 
@@ -244,6 +196,7 @@ class UnitDetailView(DetailView):
             content_type=ContentType.objects.get_for_model(self.object),
             object_id=self.object.pk
         ).order_by('order_date')
+        context.update(SpecialCardsHandler.describe(self.object))
         return context
 
 class UnitDeleteView(DeleteView):

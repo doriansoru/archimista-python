@@ -33,6 +33,9 @@ FIELD_ALIASES = {
                'volume': 'x_volume', 'pages': 'x_pages', 'periodical': 'x_periodical', 'issue': 'x_issue'},
 }
 
+# Tipi di fascicolo scritti dalle versioni Python fino alla 0.56
+OLD_FILE_TYPES = {'personale': 'fascicolo personale', 'edilizia': 'fascicolo di edilizia'}
+
 # Ruby riconosce la denominazione principale (e le altre dei complessi) solo con questa
 # qualifica; quella scritta in Python resta in 'python_qualifier'.
 NAME_QUALIFIERS = {'creator_name': 'A', 'custodian_name': 'OT', 'fond_name': 'O'}
@@ -67,4 +70,6 @@ def add_python_fields(name, fields):
             fields[python_name] = fields[ruby_column]
     if 'python_qualifier' in fields:
         fields['qualifier'] = fields['python_qualifier']
+    if name == 'unit' and fields.get('file_type') in OLD_FILE_TYPES:
+        fields['file_type'] = OLD_FILE_TYPES[fields['file_type']]
     return fields

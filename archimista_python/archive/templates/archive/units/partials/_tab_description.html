@@ -1,11 +1,7 @@
 {% comment %}
   Partial: Tab Descrizione del form unità
-  Variabili richieste: form, unit_identifier_formset, unit_other_reference_number_formset,
-                       unit_lang_formset, sc2_textual_formset, sc2_visual_formset,
-                       sc2_author_formset, sc2_commission_formset, sc2_form,
-                       fsc_org_formset, fsc_nationality_formset, fsc_code_formset,
-                       fsc_open_formset, fsc_close_formset,
-                       fe_id_formset, fe_context_formset
+  Variabili richieste: form, unit_identifier_formset, unit_other_reference_number_formset, unit_lang_formset,
+                       sc2_form e i gruppi di righe di SpecialCardsHandler (views/unit_formsets.py)
 {% endcomment %}
 <div class="tab-pane fade show active" id="description" role="tabpanel">
     <div class="card shadow-sm mb-4">
@@ -48,12 +44,12 @@
                     {% if form.unit_type_term.errors %}<div class="text-danger small">{{ form.unit_type_term.errors }}</div>{% endif %}
                     <input type="hidden" id="id_unit_type_text" name="unit_type" value="{{ form.instance.unit_type|default:'' }}">
                 </div>
-                <div class="col-md-3 fsc_container">
+                <div class="col-md-3" id="file_type_wrapper">
                     <label for="id_unit_file_type" class="form-label fsc_field_label" id="lbl_unit_fsc">Tipologia fascicolo</label>
                     {{ form.file_type }}
                     {% if form.file_type.errors %}<div class="text-danger small">{{ form.file_type.errors }}</div>{% endif %}
                 </div>
-                <div class="col-md-3 sc2_container">
+                <div class="col-md-3" id="sc2_tsk_wrapper">
                     <label for="id_unit_sc2_tsk" class="form-label sc2_field_label" id="lbl_unit_sc2_tsk">Scheda speciale</label>
                     {{ form.sc2_tsk }}
                     {% if form.sc2_tsk.errors %}<div class="text-danger small">{{ form.sc2_tsk.errors }}</div>{% endif %}
@@ -142,212 +138,48 @@
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Estremi cronologici</h6>
             {% include "archive/partials/_archidates.html" with places=True %}
 
-            <!-- Elementi testuali SC2 -->
-            <div id="unit_sc2_textual_elements" class="row sc2_container sc2_multi_instance sc2_all mt-3">
-                <div class="col-md-12">
-                    <h6 class="fw-bold mb-2">Elementi testuali</h6>
-                    {{ sc2_textual_formset.management_form }}
-                    <div id="sc2-textual-formset">
-                        {% for form_item in sc2_textual_formset %}
-                        <div class="card mb-2 formset-item">
-                            <div class="card-body py-2">
-                                <div class="row">
-                                    <div class="col-md-10">{{ form_item.isri }}</div>
-                                    <div class="col-md-2 d-flex align-items-end">{{ form_item.DELETE }} Elimina</div>
-                                </div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Elementi visivi SC2 -->
-            <div id="unit_sc2_visual_elements" class="row sc2_container sc2_multi_instance sc2_all mt-3">
-                <div class="col-md-12">
-                    <h6 class="fw-bold mb-2">Elementi visivi</h6>
-                    {{ sc2_visual_formset.management_form }}
-                    <div id="sc2-visual-formset">
-                        {% for form_item in sc2_visual_formset %}
-                        <div class="card mb-2 formset-item">
-                            <div class="card-body py-2">
-                                <div class="row">
-                                    <div class="col-md-10">{{ form_item.stmd }}</div>
-                                    <div class="col-md-2 d-flex align-items-end">{{ form_item.DELETE }} Elimina</div>
-                                </div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Soggetto iconografico -->
+            <!-- Schede speciali: SC2 -->
+            <div id="unit_sc2_textual_elements" class="sc2_container sc2_all mt-3">{% include "archive/units/partials/_rows.html" with formset=sc2_textual_formset %}</div>
+            <div id="unit_sc2_visual_elements" class="sc2_container sc2_all mt-3">{% include "archive/units/partials/_rows.html" with formset=sc2_visual_formset %}</div>
             <div class="row sc2_container sc2_all mt-3">
                 <div class="col-md-12">
-                    <label class="form-label">Soggetto iconografico (sgti)</label>
-                    {{ sc2_form.sgti }}
+                    <label class="form-label" for="{{ sc2_form.sgti.id_for_label }}">Soggetto</label>
+                    {{ sc2_form.sgti }}{{ sc2_form.sgti.errors }}
                 </div>
             </div>
-
-            <!-- Autori SC2 -->
-            <div id="unit_sc2_authors" class="sc2_container sc2_multi_instance sc2_all mt-3">
-                <div class="col-md-12">
-                    <h6 class="fw-bold mb-2">Autori</h6>
-                    {{ sc2_author_formset.management_form }}
-                    <div id="sc2-author-formset">
-                        {% for form_item in sc2_author_formset %}
-                        <div class="card mb-2 formset-item">
-                            <div class="card-body py-2">
-                                <div class="row">
-                                    <div class="col-md-4">{{ form_item.autn }}</div>
-                                    <div class="col-md-3">{{ form_item.autr }}</div>
-                                    <div class="col-md-3">{{ form_item.auta }}</div>
-                                    <div class="col-md-2">{{ form_item.DELETE }} Elimina</div>
-                                </div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Commissioni SC2 -->
-            <div id="unit_sc2_commissions" class="sc2_container sc2_multi_instance sc2_all mt-3">
-                <div class="col-md-12">
-                    <h6 class="fw-bold mb-2">Commissioni</h6>
-                    {{ sc2_commission_formset.management_form }}
-                    <div id="sc2-commission-formset">
-                        {% for form_item in sc2_commission_formset %}
-                        <div class="card mb-2 formset-item">
-                            <div class="card-body py-2">
-                                <div class="row">
-                                    <div class="col-md-10">{{ form_item.cmmc }}</div>
-                                    <div class="col-md-2">{{ form_item.DELETE }} Elimina</div>
-                                </div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Numero commessa (cmmr) - sc2_dt -->
+            <div id="unit_sc2_authors" class="sc2_container sc2_all mt-3">{% include "archive/units/partials/_rows.html" with formset=sc2_author_formset %}</div>
+            <div id="unit_sc2_commissions" class="sc2_container sc2_all mt-3">{% include "archive/units/partials/_rows.html" with formset=sc2_commission_formset %}</div>
             <div class="row sc2_container sc2_dt mt-3">
                 <div class="col-md-6">
-                    <label class="form-label">Numero commessa (cmmr)</label>
-                    {{ sc2_form.cmmr }}
+                    <label class="form-label" for="{{ sc2_form.cmmr.id_for_label }}">Numero di commessa</label>
+                    {{ sc2_form.cmmr }}{{ sc2_form.cmmr.errors }}
                 </div>
             </div>
-
-            <!-- Luogo ripresa (lrc) - sc2_f -->
             <div class="row sc2_container sc2_f mt-3">
                 <div class="col-md-6">
-                    <label class="form-label">Luogo ripresa (lrc)</label>
-                    {{ sc2_form.lrc }}
+                    <label class="form-label" for="{{ sc2_form.lrc.id_for_label }}">Luogo della ripresa</label>
+                    {{ sc2_form.lrc }}{{ sc2_form.lrc.errors }}
                 </div>
             </div>
-
-            <!-- Data ripresa (lrd) - sc2_f -->
             <div class="row sc2_container sc2_f mt-3">
                 <div class="col-md-6">
-                    <label class="form-label">Data ripresa (lrd)</label>
-                    {{ sc2_form.lrd }}
+                    <label class="form-label" for="{{ sc2_form.lrd.id_for_label }}">Data della ripresa</label>
+                    {{ sc2_form.lrd }}{{ sc2_form.lrd.errors }}
                 </div>
             </div>
 
-            <!-- FSC -->
-            <div class="fsc_container mt-4">
-                <h6 class="fw-bold mb-3 border-bottom pb-2">Fascicolo sanitario (FSC)</h6>
+            <!-- Fascicolo personale -->
+            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4 fsc_container">Fascicolo personale</h6>
+            <div id="unit_fsc_organizations" class="fsc_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fsc_org_formset %}</div>
+            <div id="unit_fsc_nationalities" class="fsc_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fsc_nationality_formset %}</div>
+            <div id="unit_fsc_codes" class="fsc_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fsc_code_formset %}</div>
+            <div id="unit_fsc_opens" class="fsc_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fsc_open_formset %}</div>
+            <div id="unit_fsc_closes" class="fsc_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fsc_close_formset %}</div>
 
-                <div id="unit_fsc_organizations" class="row fsc_organization">
-                    <div class="col-md-12">
-                        <h6 class="fw-bold mb-2">Organizzazioni</h6>
-                        {{ fsc_org_formset.management_form }}
-                        {% for form_item in fsc_org_formset %}
-                        <div class="mb-2">{{ form_item.organization }} {{ form_item.DELETE }}</div>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <div id="unit_fsc_nationalities" class="row fsc_nationality">
-                    <div class="col-md-12">
-                        <h6 class="fw-bold mb-2">Nazionalità</h6>
-                        {{ fsc_nationality_formset.management_form }}
-                        {% for form_item in fsc_nationality_formset %}
-                        <div class="mb-2">{{ form_item.nationality }} {{ form_item.DELETE }}</div>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <div id="unit_fsc_codes" class="row fsc_code">
-                    <div class="col-md-12">
-                        <h6 class="fw-bold mb-2">Codici</h6>
-                        {{ fsc_code_formset.management_form }}
-                        {% for form_item in fsc_code_formset %}
-                        <div class="row mb-2">
-                            <div class="col-md-4">{{ form_item.code }}</div>
-                            <div class="col-md-6">{{ form_item.note }}</div>
-                            <div class="col-md-2">{{ form_item.DELETE }}</div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <div id="unit_fsc_opens" class="row fsc_open">
-                    <div class="col-md-12">
-                        <h6 class="fw-bold mb-2">Aperture</h6>
-                        {{ fsc_open_formset.management_form }}
-                        {% for form_item in fsc_open_formset %}
-                        <div class="mb-2">{{ form_item.open }} {{ form_item.note }} {{ form_item.DELETE }}</div>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <div id="unit_fsc_closes" class="row fsc_close">
-                    <div class="col-md-12">
-                        <h6 class="fw-bold mb-2">Chiusure</h6>
-                        {{ fsc_close_formset.management_form }}
-                        {% for form_item in fsc_close_formset %}
-                        <div class="mb-2">{{ form_item.close }} {{ form_item.note }} {{ form_item.DELETE }}</div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- FE Identificazione -->
-            <div id="unit_fe_identification" class="row fe_container mt-4">
-                <div class="col-md-12">
-                    <h6 class="fw-bold mb-3 border-bottom pb-2">Identificazione fabbricato (FE)</h6>
-                    {{ fe_id_formset.management_form }}
-                    {% for form_item in fe_id_formset %}
-                    <div class="row mb-2">
-                        <div class="col-md-3">{{ form_item.code }}</div>
-                        <div class="col-md-2">{{ form_item.file_year }}</div>
-                        <div class="col-md-3">{{ form_item.category }}</div>
-                        <div class="col-md-3">{{ form_item.identification_class }}</div>
-                        <div class="col-md-1">{{ form_item.DELETE }}</div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- FE Contesti -->
-            <div id="unit_fe_contexts" class="row fe_container mt-3">
-                <div class="col-md-12">
-                    <h6 class="fw-bold mb-2">Contesto</h6>
-                    {{ fe_context_formset.management_form }}
-                    {% for form_item in fe_context_formset %}
-                    <div class="row mb-2">
-                        <div class="col-md-2">{{ form_item.number }}</div>
-                        <div class="col-md-2">{{ form_item.classification }}</div>
-                        <div class="col-md-3">{{ form_item.applicant }}</div>
-                        <div class="col-md-2">{{ form_item.license_year }}</div>
-                        <div class="col-md-2">{{ form_item.DELETE }}</div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
+            <!-- Fascicolo di edilizia -->
+            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4 fe_container">Fascicolo di edilizia</h6>
+            <div id="unit_fe_identification" class="fe_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fe_id_formset %}</div>
+            <div id="unit_fe_contexts" class="fe_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fe_context_formset %}</div>
 
             <!-- Identificativi alternativi -->
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Identificativi alternativi</h6>
@@ -424,36 +256,6 @@
                     </div>
                 </div>
                 {% endfor %}
-            </div>
-
-            <!-- FE Frazionamenti particelle fondiarie -->
-            <div id="unit_fe_fract_land_parcels" class="row fe_container mt-3">
-                <div class="col-md-12">
-                    <h6 class="fw-bold mb-2">Frazionamenti particelle fondiarie</h6>
-                    {{ fe_fract_land_formset.management_form }}
-                    {% for form_item in fe_fract_land_formset %}
-                    <div class="row mb-2">
-                        <div class="col-md-4">{{ form_item.fract_land_parcel_number }}</div>
-                        <div class="col-md-4">{{ form_item.edil_parcel_number }}</div>
-                        <div class="col-md-2">{{ form_item.DELETE }}</div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- FE Frazionamenti particelle edilizie -->
-            <div id="unit_fe_fract_edil_parcels" class="row fe_container mt-3">
-                <div class="col-md-12">
-                    <h6 class="fw-bold mb-2">Frazionamenti particelle edilizie</h6>
-                    {{ fe_fract_edil_formset.management_form }}
-                    {% for form_item in fe_fract_edil_formset %}
-                    <div class="row mb-2">
-                        <div class="col-md-4">{{ form_item.fract_edil_parcel_number }}</div>
-                        <div class="col-md-4">{{ form_item.material_portion }}</div>
-                        <div class="col-md-2">{{ form_item.DELETE }}</div>
-                    </div>
-                    {% endfor %}
-                </div>
             </div>
 
             <!-- Lingue -->

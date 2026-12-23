@@ -43,10 +43,10 @@
                 <div class="col-sm-3 fw-bold">Tipo unità:</div>
                 <div class="col-sm-9">{{ unit.unit_type_term.term_value|default:unit.unit_type|default:"-" }}</div>
             </div>
-            {% if unit.sc2_card %}
+            {% if sc2_type %}
             <div class="row mb-3">
                 <div class="col-sm-3 fw-bold">Scheda speciale:</div>
-                <div class="col-sm-9"><span class="badge bg-warning text-dark">{{ unit.sc2_card.card_type }}</span></div>
+                <div class="col-sm-9">{{ sc2_type }}</div>
             </div>
             {% endif %}
             {% if unit.file_type %}

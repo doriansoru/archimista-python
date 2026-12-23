@@ -1,7 +1,6 @@
 {% comment %}
   Partial: Tab Descrizione fisica del form unità
-  Variabili richieste: form, unit_damage_formset,
-                       sc2_technique_formset, sc2_scale_formset, sc2_form
+  Variabili richieste: form, unit_damage_formset, sc2_form e i gruppi di righe di SpecialCardsHandler
 {% endcomment %}
 <div class="tab-pane fade" id="physical" role="tabpanel">
     <div class="card shadow-sm mb-4">
@@ -26,7 +25,7 @@
                 </div>
             </div>
 
-            <!-- Tipo fisico + FE (nascosti se SC2 selezionato) -->
+            <!-- Tipo fisico (nascosto se SC2 selezionato) -->
             <div id="div_physical_type_wrapper">
                 <div class="row mb-3">
                     <div class="col-md-6 mb-3">
@@ -35,144 +34,57 @@
                         {% if form.physical_type_term.errors %}<div class="text-danger small">{{ form.physical_type_term.errors }}</div>{% endif %}
                     </div>
                 </div>
-
-                <div id="unit_fe_operas" class="row fe_container">
-                    <div class="col-md-12">
-                        <h6 class="fw-bold mb-3 border-bottom pb-2">Opera</h6>
-                        {{ fe_opera_formset.management_form }}
-                        {% for form_item in fe_opera_formset %}
-                        <div class="row mb-2">
-                            <div class="col-md-2">{{ form_item.is_present }} Presente</div>
-                            <div class="col-md-2">{{ form_item.status }}</div>
-                            <div class="col-md-3">{{ form_item.building_name }}</div>
-                            <div class="col-md-3">{{ form_item.building_type }}</div>
-                            <div class="col-md-2">{{ form_item.DELETE }}</div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <div id="unit_fe_designers" class="row fe_container">
-                    <div class="col-md-12">
-                        <h6 class="fw-bold mb-2">Progettisti</h6>
-                        {{ fe_designer_formset.management_form }}
-                        {% for form_item in fe_designer_formset %}
-                        <div class="row mb-2">
-                            <div class="col-md-5">{{ form_item.designer_name }}</div>
-                            <div class="col-md-5">{{ form_item.designer_role }}</div>
-                            <div class="col-md-2">{{ form_item.DELETE }}</div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <div id="unit_fe_cadastrals" class="row fe_container">
-                    <div class="col-md-12">
-                        <h6 class="fw-bold mb-2">Dati catastali</h6>
-                        {{ fe_cadastral_formset.management_form }}
-                        {% for form_item in fe_cadastral_formset %}
-                        <div class="row mb-2">
-                            <div class="col-md-3">{{ form_item.cadastral_municipality }}</div>
-                            <div class="col-md-2">{{ form_item.way_code }}</div>
-                            <div class="col-md-2">{{ form_item.municipality_code }}</div>
-                            <div class="col-md-3">{{ form_item.paper_code }}</div>
-                            <div class="col-md-2">{{ form_item.DELETE }}</div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <div id="unit_fe_land_parcels" class="row fe_container">
-                    <div class="col-md-12">
-                        <h6 class="fw-bold mb-2">Particelle fondiarie</h6>
-                        {{ fe_land_formset.management_form }}
-                        {% for form_item in fe_land_formset %}
-                        <div class="mb-2">{{ form_item.land_parcel_number }} {{ form_item.DELETE }}</div>
-                        {% endfor %}
-                    </div>
-                </div>
             </div>
 
-            <!-- Tecniche SC2 -->
-            <div id="unit_sc2_techniques" class="row sc2_container sc2_multi_instance sc2_cars sc2_d sc2_dt sc2_s mt-3">
-                <div class="col-md-12">
-                    <h6 class="fw-bold mb-2">Tecniche</h6>
-                    {{ sc2_technique_formset.management_form }}
-                    <div id="sc2-technique-formset">
-                        {% for form_item in sc2_technique_formset %}
-                        <div class="card mb-2 formset-item">
-                            <div class="card-body py-2">
-                                <div class="row">
-                                    <div class="col-md-10">{{ form_item.mtct }}</div>
-                                    <div class="col-md-2">{{ form_item.DELETE }} Elimina</div>
-                                </div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
+            <!-- Fascicolo di edilizia -->
+            <div id="unit_fe_operas" class="fe_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fe_opera_formset %}</div>
+            <div id="unit_fe_designers" class="fe_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fe_designer_formset %}</div>
+            <div id="unit_fe_cadastrals" class="fe_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fe_cadastral_formset %}</div>
+            <div id="unit_fe_land_parcels" class="fe_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fe_land_formset %}</div>
+            <div id="unit_fe_fract_land_parcels" class="fe_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fe_fract_land_formset %}</div>
+            <div id="unit_fe_fract_edil_parcels" class="fe_container mt-3">{% include "archive/units/partials/_rows.html" with formset=fe_fract_edil_formset %}</div>
 
-            <!-- Esecuzione (mtce) - sc2_dt -->
-            <div class="row sc2_container sc2_voc_ref_container sc2_dt mt-3">
-                <div class="col-md-6">
-                    <label class="form-label">Esecuzione (mtce)</label>
-                    {{ sc2_form.mtce }}
-                </div>
-            </div>
-
-            <!-- Scale SC2 -->
-            <div id="unit_sc2_scales" class="row sc2_container sc2_multi_instance sc2_cars sc2_dt mt-3">
-                <div class="col-md-12">
-                    <h6 class="fw-bold mb-2">Scale</h6>
-                    {{ sc2_scale_formset.management_form }}
-                    {% for form_item in sc2_scale_formset %}
-                    <div class="mb-2">{{ form_item.sca }} {{ form_item.DELETE }}</div>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- Tipo rappresentazione (sdtt) -->
-            <div class="row sc2_container sc2_voc_ref_container sc2_cars sc2_dt mt-3">
-                <div class="col-md-6">
-                    <label class="form-label">Tipo rappresentazione (sdtt)</label>
-                    {{ sc2_form.sdtt }}
-                </div>
-            </div>
-
-            <!-- Rappresentazione tematica (sdts) - sc2_cars -->
-            <div class="row sc2_container sc2_voc_ref_container sc2_cars mt-3">
-                <div class="col-md-6">
-                    <label class="form-label">Rappresentazione tematica (sdts)</label>
-                    {{ sc2_form.sdts }}
-                </div>
-            </div>
-
-            <!-- Numero tavola (dpgf) - sc2_dt -->
+            <!-- Schede speciali: SC2 -->
+            <div id="unit_sc2_techniques" class="sc2_container sc2_cars sc2_d sc2_dt sc2_s mt-3">{% include "archive/units/partials/_rows.html" with formset=sc2_technique_formset %}</div>
             <div class="row sc2_container sc2_dt mt-3">
                 <div class="col-md-6">
-                    <label class="form-label">Numero tavola (dpgf)</label>
-                    {{ sc2_form.dpgf }}
+                    <label class="form-label" for="{{ sc2_form.mtce.id_for_label }}">Esecuzione</label>
+                    {{ sc2_form.mtce }}{{ sc2_form.mtce.errors }}
                 </div>
             </div>
-
-            <!-- Misure -->
-            <div class="row sc2_container sc2_all mt-3">
+            <div id="unit_sc2_scales" class="sc2_container sc2_cars sc2_dt mt-3">{% include "archive/units/partials/_rows.html" with formset=sc2_scale_formset %}</div>
+            <div class="row sc2_container sc2_cars sc2_dt mt-3">
                 <div class="col-md-6">
-                    <label class="form-label">Altezza (misa)</label>
-                    {{ sc2_form.misa }}
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">Larghezza (misl)</label>
-                    {{ sc2_form.misl }}
+                    <label class="form-label" for="{{ sc2_form.sdtt.id_for_label }}">Tipo di rappresentazione</label>
+                    {{ sc2_form.sdtt }}{{ sc2_form.sdtt.errors }}
                 </div>
             </div>
-
-            <!-- Orientamento (ort) - sc2_cars -->
             <div class="row sc2_container sc2_cars mt-3">
                 <div class="col-md-6">
-                    <label class="form-label">Orientamento (ort)</label>
-                    {{ sc2_form.ort }}
+                    <label class="form-label" for="{{ sc2_form.sdts.id_for_label }}">Rappresentazione tematica</label>
+                    {{ sc2_form.sdts }}{{ sc2_form.sdts.errors }}
+                </div>
+            </div>
+            <div class="row sc2_container sc2_dt mt-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ sc2_form.dpgf.id_for_label }}">Numero tavola</label>
+                    {{ sc2_form.dpgf }}{{ sc2_form.dpgf.errors }}
+                </div>
+            </div>
+            <div class="row sc2_container sc2_all mt-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ sc2_form.misa.id_for_label }}">Altezza</label>
+                    {{ sc2_form.misa }}{{ sc2_form.misa.errors }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ sc2_form.misl.id_for_label }}">Larghezza</label>
+                    {{ sc2_form.misl }}{{ sc2_form.misl.errors }}
+                </div>
+            </div>
+            <div class="row sc2_container sc2_cars mt-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ sc2_form.ort.id_for_label }}">Orientamento</label>
+                    {{ sc2_form.ort }}{{ sc2_form.ort.errors }}
                 </div>
             </div>
 

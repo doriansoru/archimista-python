@@ -14,8 +14,11 @@ Confronto con https://github.com/francesco74/archimista (copia in `../v4/archimi
    - ✅ Campi che aveva solo la v4 (ICCD, pagine e dati delle fonti) e tipo di legame fra produttori (2026-12-23, vedi CHANGELOG).
    - ⬜ Da controllare nelle maschere (trovato salvando senza modifiche, con valori artificiali: va riprovato nel browser):
      - ✅ estremi cronologici (2026-12-23, vedi CHANGELOG);
-     - unità: `physical_type`, `preservation`, tipo di compilazione, tipo di scheda SC2 e `sca` si perdono se il valore non è nel vocabolario;
-     - fascicoli FSC, edilizia FE e SC2: non si possono aggiungere righe; controllare che le modifiche alle righe esistenti si salvino.
+     - ✅ unità: valori fuori vocabolario (2026-12-23, vedi CHANGELOG);
+     - ✅ righe SC2, fascicolo personale, edilizia (2026-12-23, vedi CHANGELOG).
+   - ⬜ Report PDF e RTF con l'archivio completo: prossimo passo.
+   - ⬜ Elenchi di suggerimenti SC2 di Ruby (`sc2_terms.json`: ruoli, motivi, tecniche, esecuzione, scale, rappresentazione): nella maschera c'è solo quello dei supporti.
+   - ⬜ `test_server.py` con tutti i moduli insieme: 3 test falliscono per i dati lasciati dai moduli precedenti (elenco unità, produttori, esportazione ICAR); un modulo alla volta passano tutti.
 3. ⬜ **Formattazione Textile**: mostrarla in schede e report, editor visuale (`public/javascripts/textile-editor.js`). Il riconoscimento c'è già (`archive/textile.py`, usato dall'export).
 4. ⬜ **Import ICAR/EAD** (`app/models/import.rb`): dopo i punti 2 e 3, così si può provare andata e ritorno.
 

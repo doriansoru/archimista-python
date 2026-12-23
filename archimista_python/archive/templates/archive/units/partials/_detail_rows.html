@@ -1,0 +1,18 @@
+{% comment %}
+  Gruppi di righe nella scheda di dettaglio. Variabile richiesta: groups (vedi forms/rows.py, describe)
+{% endcomment %}
+{% for group in groups %}
+<h6 class="fw-bold mb-2 border-bottom pb-2 mt-4">{{ group.title }}</h6>
+<ul class="list-unstyled">
+    {% for row in group.rows %}
+    <li class="mb-2">
+        {% for label, value in row.fields %}<span class="me-3"><span class="text-muted">{{ label }}:</span> {{ value|linebreaksbr }}</span>{% endfor %}
+        {% if row.children %}
+        <div class="ms-4"><span class="text-muted">{{ row.children.title }}:</span>
+            {% for child in row.children.rows %}{% for label, value in child.fields %}{{ value }}{% endfor %}{% if not forloop.last %}; {% endif %}{% endfor %}
+        </div>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% endfor %}

@@ -6,6 +6,8 @@ from archimista_python.archive.models import (
     RelUnitHeading, RelUnitSource, RelUnitAnagraphic,
     Heading, Source, Anagraphic, Term, Classification,
 )
+from archimista_python.archive.forms.rows import keep_value
+from archimista_python.archive.forms.sc2 import SC2_TYPES, sc2_type
 from archimista_python.archive.widgets import (
     HeadingSelect2Widget, SourceSelect2Widget, AnagraphicSelect2Widget,
     FondSelect2Widget, UnitSelect2Widget, ClassificationSelect2Widget, LangSelect2Widget,
@@ -146,8 +148,12 @@ class UnitForm(forms.ModelForm):
             'medium': 'Supporto',
         }
 
+    TERM_FIELDS = ('unit_type_term', 'access_condition_term', 'use_condition_term',
+                   'preservation_term', 'physical_type_term')
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.off_list = {}
         # Set Select2 minimum-input-length=0 if few items
         auto_select_threshold(self, 'parent', threshold=20)
         auto_select_threshold(self, 'fond', threshold=20)
@@ -170,74 +176,31 @@ class UnitForm(forms.ModelForm):
             vocabulary__name='units.physical_type'
         ).order_by('position')
 
-        # sc2_tsk choices (from Ruby: CARS, D, DT, F, S)
-        self.fields['sc2_tsk'].choices = [
-            ('', '---'),
-            ('CARS', 'CARS - Cartografia storica'),
-            ('D', 'D - Disegno artistico'),
-            ('DT', 'DT - Disegno Tecnico'),
-            ('F', 'F - Fotografia'),
-            ('S', 'S - Stampa'),
-        ]
+        self.fields['sc2_tsk'].choices = [('', '---'), *SC2_TYPES]
+        if self.instance.pk:
+            self.initial['sc2_tsk'] = sc2_type(self.instance)
+            keep_value(self.fields['sc2_tsk'], self.initial['sc2_tsk'])
 
-        # file_type choices (from Ruby: personale, edilizia)
+        # file_type: valori di Ruby
         self.fields['file_type'].choices = [
             ('', '---'),
-            ('personale', 'Fascicolo personale'),
-            ('edilizia', 'Fascicolo edilizia'),
+            ('fascicolo personale', 'Fascicolo personale'),
+            ('fascicolo di edilizia', 'Fascicolo di edilizia'),
         ]
+        keep_value(self.fields['file_type'], self.instance.file_type)
 
-        # Sincronizza unit_type_term con unit_type per pre-selezione corretta
-        # Quando si modifica un'unità esistente, se unit_type_term non è impostato
-        # ma unit_type sì, trova il termine corrispondente
-        if self.instance and self.instance.pk and not self.instance.unit_type_term_id and self.instance.unit_type:
-            matching_term = Term.objects.filter(
-                vocabulary__name='units.unit_type',
-                term_value=self.instance.unit_type
-            ).first()
-            if matching_term:
-                self.instance.unit_type_term_id = matching_term.pk
-                self.initial['unit_type_term'] = matching_term.pk
-
-        # Stessa logica per access_condition_term
-        if self.instance and self.instance.pk and not self.instance.access_condition_term_id and self.instance.access_condition:
-            matching_term = Term.objects.filter(
-                vocabulary__name='units.access_condition',
-                term_value=self.instance.access_condition
-            ).first()
-            if matching_term:
-                self.instance.access_condition_term_id = matching_term.pk
-                self.initial['access_condition_term'] = matching_term.pk
-
-        # Stessa logica per use_condition_term
-        if self.instance and self.instance.pk and not self.instance.use_condition_term_id and self.instance.use_condition:
-            matching_term = Term.objects.filter(
-                vocabulary__name='units.use_condition',
-                term_value=self.instance.use_condition
-            ).first()
-            if matching_term:
-                self.instance.use_condition_term_id = matching_term.pk
-                self.initial['use_condition_term'] = matching_term.pk
-
-        # Stessa logica per preservation_term
-        if self.instance and self.instance.pk and not self.instance.preservation_term_id and self.instance.preservation:
-            matching_term = Term.objects.filter(
-                vocabulary__name='units.preservation',
-                term_value=self.instance.preservation
-            ).first()
-            if matching_term:
-                self.instance.preservation_term_id = matching_term.pk
-                self.initial['preservation_term'] = matching_term.pk
-
-        # Stessa logica per physical_type_term
-        if self.instance and self.instance.pk and not self.instance.physical_type_term_id and self.instance.physical_type:
-            matching_term = Term.objects.filter(
-                vocabulary__name='units.physical_type',
-                term_value=self.instance.physical_type
-            ).first()
-            if matching_term:
-                self.instance.physical_type_term_id = matching_term.pk
-                self.initial['physical_type_term'] = matching_term.pk
+        # Preseleziona il termine che corrisponde al testo; un testo fuori vocabolario
+        # (per esempio importato) si vede nella prima voce e resta finché non si sceglie altro
+        for name in self.TERM_FIELDS if self.instance.pk else []:
+            text = getattr(self.instance, name.removesuffix('_term'))
+            if text and not getattr(self.instance, f'{name}_id'):
+                term = self.fields[name].queryset.filter(term_value=text).first()
+                if term:
+                    setattr(self.instance, f'{name}_id', term.pk)
+                    self.initial[name] = term.pk
+                else:
+                    self.fields[name].empty_label = f'{text} (fuori elenco)'
+                    self.off_list[name] = text
 
     def clean(self):
         """Coerenza della gerarchia: stesso fondo del padre, niente cicli, max 3 livelli."""
@@ -288,13 +251,14 @@ class UnitForm(forms.ModelForm):
         """Sincronizza i campi term con i campi testo al salvataggio."""
         instance = super().save(commit=False)
         # Sincronizza ogni campo term → campo testo
-        for field_name in ['unit_type_term', 'access_condition_term', 'use_condition_term',
-                           'preservation_term', 'physical_type_term']:
-            text_field = field_name.replace('_term', '')
-            if self.cleaned_data.get(field_name):
-                setattr(instance, text_field, self.cleaned_data[field_name].term_value)
+        for name in self.TERM_FIELDS:
+            text_field = name.removesuffix('_term')
+            if self.cleaned_data.get(name):
+                setattr(instance, text_field, self.cleaned_data[name].term_value)
             elif self.cleaned_data.get(text_field):
-                setattr(instance, field_name, None)
+                setattr(instance, name, None)
+            elif name in self.off_list:
+                setattr(instance, text_field, self.off_list[name])
         if commit:
             instance.save()
         return instance
@@ -381,6 +345,7 @@ class UnitEditorForm(forms.ModelForm):
         ).order_by('position')
         choices = [('', '-- Seleziona --')] + [(t.term_value, t.term_value) for t in terms]
         self.fields['editing_type'].choices = choices
+        keep_value(self.fields['editing_type'], self.instance.editing_type)
 
 class RelUnitHeadingForm(forms.ModelForm):
     class Meta:

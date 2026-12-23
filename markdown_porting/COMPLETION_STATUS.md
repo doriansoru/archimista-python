@@ -87,10 +87,10 @@ Tutti i modelli di Archimista Ruby sono stati portati in Django:
 #### Schede ICCD (Beni Culturali)
 - ✅ `IccdDescription`, `IccdTechSpec`, `IccdSubject`, `IccdDamage`, `IccdAuthor`
 
-#### FSC (Fascicoli Sanitari Edilizia)
+#### FSC (Fascicolo personale)
 - ✅ `FscCode`, `FscOrganization`, `FscNationality`, `FscOpen`, `FscClose`
 
-#### FE (Fabbricati Edilizia)
+#### FE (Fascicolo di edilizia)
 - ✅ `FeIdentification`, `FeContext`, `FeOpera`, `FeDesigner`, `FeCadastral`, `FeLandParcel`, `FeFractLandParcel`, `FeFractEdilParcel`
 
 #### Modelli Relazionali
@@ -369,8 +369,8 @@ archive/models/
 ├── extensions.py        # Estensioni per Fond, Unit, Creator, Custodian
 ├── sc2.py               # Schede SC2 (disegni tecnici e fotografie)
 ├── iccd.py              # Schede ICCD (beni culturali)
-├── fsc.py               # FSC (fascicoli sanitari edilizia)
-├── fe.py                # FE (fabbricati edilizia)
+├── fsc.py               # FSC (fascicolo personale)
+├── fe.py                # FE (fascicolo di edilizia)
 ├── vocabulary.py        # Term, Vocabulary (vocabolari controllati)
 └── system.py            # Modelli di sistema: Institution, Source, BiogHist, Event, Project, ecc.
 ```
@@ -428,8 +428,8 @@ archive/models/
 6. **Schede Speciali** ✅
    - Scheda SC2 (Disegni Tecnici e Fotografie)
    - Scheda ICCD (Beni Culturali)
-   - FSC (Fascicoli Sanitari Edilizia)
-   - FE (Fabbricati Edilizia)
+   - FSC (Fascicolo personale)
+   - FE (Fascicolo di edilizia)
 
 #### B. Form Fondi - Riorganizzazione completata
 

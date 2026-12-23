@@ -445,10 +445,11 @@ archimista-python/
         │   ├── core.py                # Group, Fond, Unit, Creator, Custodian...
         │   ├── extensions.py          # Estensioni per Fond, Unit, Creator, Custodian
         │   ├── relations.py           # Modelli relazionali (Rel*)
+        │   ├── rows.py               # Righe ripetibili (SC2/FSC/FE)
         │   ├── sc2.py                 # Schede SC2 (disegni/foto)
         │   ├── iccd.py                # Schede ICCD (beni culturali)
-        │   ├── fsc.py                 # FSC (fascicoli sanitari edilizia)
-        │   ├── fe.py                  # FE (fabbricati edilizia)
+        │   ├── fsc.py                 # FSC (fascicolo personale)
+        │   ├── fe.py                  # FE (fascicolo di edilizia)
         │   ├── vocabulary.py          # Term, Vocabulary
         │   └── system.py             # Institution, Source, Project, Event...
         │

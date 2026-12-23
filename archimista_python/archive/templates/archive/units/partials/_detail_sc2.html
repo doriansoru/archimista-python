@@ -1,124 +1,87 @@
 {% comment %}
-  Partial: Scheda SC2/SC3 del dettaglio unità
-  Variabili richieste: unit
+  Partial: scheda speciale (SC2) nel dettaglio unità
+  Variabili richieste: unit, sc2_type, sc2_groups (SpecialCardsHandler.describe)
 {% endcomment %}
-{% if unit.sc2_card %}
+{% if unit.sc2_card or sc2_groups %}
 <div class="tab-pane fade" id="detail-sc2" role="tabpanel">
     <div class="card shadow-sm mb-4 border-warning">
-        <div class="card-header {% if unit.sc2_card.card_type in 'F,SC3' %}bg-info text-white{% else %}bg-warning text-dark{% endif %}">
-            <h5 class="mb-0">
-                {% if unit.sc2_card.card_type in 'F,SC3' %}Scheda fotografia (SC3)
-                {% elif unit.sc2_card.card_type == 'CARS' %}Cartografia storica (CARS)
-                {% elif unit.sc2_card.card_type == 'D' %}Disegno artistico (D)
-                {% elif unit.sc2_card.card_type == 'DT' %}Disegno tecnico (DT)
-                {% elif unit.sc2_card.card_type == 'S' %}Stampa (S)
-                {% else %}Scheda tecnica (SC2){% endif %}
-            </h5>
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">Scheda speciale{% if sc2_type %}: {{ sc2_type }}{% endif %}</h5>
         </div>
         <div class="card-body">
+            {% if unit.sc2_card.sgti %}
             <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Tipo scheda:</div>
-                <div class="col-sm-9"><span class="badge bg-warning text-dark">{{ unit.sc2_card.card_type }}</span></div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Esecuzione (mtce):</div>
-                <div class="col-sm-9">{{ unit.sc2_card.mtce|default:"-" }}</div>
-            </div>
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Tipo rappresentazione (sdtt):</div>
-                <div class="col-sm-9">{{ unit.sc2_card.sdtt|default:"-" }}</div>
-            </div>
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Soggetto iconografico (sgti):</div>
-                <div class="col-sm-9">{{ unit.sc2_card.sgti|default:"-" }}</div>
-            </div>
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Dimensioni:</div>
-                <div class="col-sm-9">{{ unit.sc2_card.misa|default:"-" }} x {{ unit.sc2_card.misl|default:"-" }} cm</div>
-            </div>
-
-            {% if unit.sc2_card.card_type == 'CARS' %}
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Rappresentazione tematica (sdts):</div>
-                <div class="col-sm-9">{{ unit.sc2_card.sdts|default:"-" }}</div>
-            </div>
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Orientamento (ort):</div>
-                <div class="col-sm-9">{{ unit.sc2_card.ort|default:"-" }}</div>
+                <div class="col-sm-3 fw-bold">Soggetto:</div>
+                <div class="col-sm-9">{{ unit.sc2_card.sgti|linebreaksbr }}</div>
             </div>
             {% endif %}
-
-            {% if unit.sc2_card.card_type == 'DT' %}
+            {% if unit.sc2_card.cmmr %}
             <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Numero commessa (cmmr):</div>
-                <div class="col-sm-9">{{ unit.sc2_card.cmmr|default:"-" }}</div>
-            </div>
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Numero tavola (dpgf):</div>
-                <div class="col-sm-9">{{ unit.sc2_card.dpgf|default:"-" }}</div>
+                <div class="col-sm-3 fw-bold">Numero di commessa:</div>
+                <div class="col-sm-9">{{ unit.sc2_card.cmmr|linebreaksbr }}</div>
             </div>
             {% endif %}
-
-            {% if unit.sc2_card.card_type in 'F,SC3' %}
+            {% if unit.sc2_card.lrc %}
             <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Luogo ripresa (lrc):</div>
-                <div class="col-sm-9">{{ unit.sc2_card.lrc|default:"-" }}</div>
-            </div>
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Data ripresa (lrd):</div>
-                <div class="col-sm-9">{{ unit.sc2_card.lrd|default:"-" }}</div>
+                <div class="col-sm-3 fw-bold">Luogo della ripresa:</div>
+                <div class="col-sm-9">{{ unit.sc2_card.lrc|linebreaksbr }}</div>
             </div>
             {% endif %}
-
-            {% if unit.sc2_card.card_type == 'CARS' or unit.sc2_card.card_type == 'DT' %}
-            {% if unit.sc2_scales.exists %}
-            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Scale</h6>
-            <ul class="list-unstyled">
-                {% for scale in unit.sc2_scales.all %}<li>{{ scale.sca }}</li>{% endfor %}
-            </ul>
+            {% if unit.sc2_card.lrd %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Data della ripresa:</div>
+                <div class="col-sm-9">{{ unit.sc2_card.lrd|linebreaksbr }}</div>
+            </div>
             {% endif %}
+            {% if unit.sc2_card.mtce %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Esecuzione:</div>
+                <div class="col-sm-9">{{ unit.sc2_card.mtce|linebreaksbr }}</div>
+            </div>
             {% endif %}
-
-            {% if unit.sc2_techniques.exists %}
-            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Tecniche</h6>
-            <ul class="list-unstyled">
-                {% for tech in unit.sc2_techniques.all %}<li>{{ tech.mtct }}</li>{% endfor %}
-            </ul>
+            {% if unit.sc2_card.sca %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Scala:</div>
+                <div class="col-sm-9">{{ unit.sc2_card.sca|linebreaksbr }}</div>
+            </div>
             {% endif %}
-
-            {% if unit.sc2_authors.exists %}
-            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Autori</h6>
-            <table class="table table-sm">
-                <thead><tr><th>Nome</th><th>Ruolo</th><th>Attribuzione</th></tr></thead>
-                <tbody>
-                    {% for author in unit.sc2_authors.all %}
-                    <tr><td>{{ author.autn|default:"-" }}</td><td>{{ author.autr|default:"-" }}</td><td>{{ author.auta|default:"-" }}</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            {% if unit.sc2_card.sdtt %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Tipo di rappresentazione:</div>
+                <div class="col-sm-9">{{ unit.sc2_card.sdtt|linebreaksbr }}</div>
+            </div>
             {% endif %}
-
-            {% if unit.sc2_commissions.exists %}
-            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Commissioni</h6>
-            <ul class="list-unstyled">
-                {% for comm in unit.sc2_commissions.all %}<li>{{ comm.cmmc }}</li>{% endfor %}
-            </ul>
+            {% if unit.sc2_card.sdts %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Rappresentazione tematica:</div>
+                <div class="col-sm-9">{{ unit.sc2_card.sdts|linebreaksbr }}</div>
+            </div>
             {% endif %}
-
-            {% if unit.sc2_textual_elements.exists %}
-            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Elementi testuali</h6>
-            <ul class="list-unstyled">
-                {% for el in unit.sc2_textual_elements.all %}<li>{{ el.isri }}</li>{% endfor %}
-            </ul>
+            {% if unit.sc2_card.dpgf %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Numero tavola:</div>
+                <div class="col-sm-9">{{ unit.sc2_card.dpgf|linebreaksbr }}</div>
+            </div>
             {% endif %}
-
-            {% if unit.sc2_visual_elements.exists %}
-            <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Elementi visivi</h6>
-            <ul class="list-unstyled">
-                {% for el in unit.sc2_visual_elements.all %}<li>{{ el.stmd }}</li>{% endfor %}
-            </ul>
+            {% if unit.sc2_card.misa %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Altezza:</div>
+                <div class="col-sm-9">{{ unit.sc2_card.misa|linebreaksbr }}</div>
+            </div>
             {% endif %}
+            {% if unit.sc2_card.misl %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Larghezza:</div>
+                <div class="col-sm-9">{{ unit.sc2_card.misl|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if unit.sc2_card.ort %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Orientamento:</div>
+                <div class="col-sm-9">{{ unit.sc2_card.ort|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% include "archive/units/partials/_detail_rows.html" with groups=sc2_groups %}
         </div>
     </div>
 </div>
