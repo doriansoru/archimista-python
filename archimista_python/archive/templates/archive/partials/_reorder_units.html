@@ -1,0 +1,61 @@
+{# Finestra "Riordina unità": fond, order_criteria; table = si torna alla tabella #}
+<div class="modal fade" id="reorder-modal" tabindex="-1" aria-labelledby="reorder-title">
+    <div class="modal-dialog">
+        <form method="post" action="{% url 'archive:fond_reorder_units' fond.pk %}" class="modal-content">
+            {% csrf_token %}
+            {% if table %}<input type="hidden" name="table" value="1">{% endif %}
+            {% if subtree %}<input type="hidden" name="subtree" value="1">{% endif %}
+            <div class="modal-header">
+                <h5 class="modal-title" id="reorder-title">Riordina unità</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-2 mb-2">
+                    <div class="col-8">
+                        <select name="criterion" class="form-select" aria-label="Ordina per">
+                            {% for value, label in order_criteria %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <select name="direction" class="form-select" aria-label="Verso">
+                            <option value="asc">crescente</option><option value="desc">decrescente</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-8">
+                        <select name="criterion" class="form-select" aria-label="poi per">
+                            <option value="">poi per…</option>{% for value, label in order_criteria %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <select name="direction" class="form-select" aria-label="Verso">
+                            <option value="asc">crescente</option><option value="desc">decrescente</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-8">
+                        <select name="criterion" class="form-select" aria-label="e infine per">
+                            <option value="">e infine per…</option>{% for value, label in order_criteria %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <select name="direction" class="form-select" aria-label="Verso">
+                            <option value="asc">crescente</option><option value="desc">decrescente</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" name="include_subtree" value="1" id="reorder-subtree">
+                    <label class="form-check-label" for="reorder-subtree">Riordina anche le unità dei livelli inferiori</label>
+                </div>
+                <p class="text-muted small mt-2 mb-0">Le unità senza valore vanno in fondo.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                <button type="submit" class="btn btn-primary">Riordina</button>
+            </div>
+        </form>
+    </div>
+</div>

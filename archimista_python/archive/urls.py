@@ -21,6 +21,11 @@ urlpatterns = [
     path('fonds/<int:pk>/edit/', views.FondUpdateView.as_view(), name='fond_update'),
     path('fonds/<int:pk>/delete/', views.FondDeleteView.as_view(), name='fond_delete'),
     path('fonds/<int:pk>/reorder-units/', views.fond_reorder_units, name='fond_reorder_units'),
+    path('fonds/<int:pk>/units/edit/', views.FondUnitsTableView.as_view(), name='fond_units_edit'),
+    path('fonds/<int:pk>/units/create/', views.fond_units_create, name='fond_units_create'),
+    path('fonds/<int:pk>/units/numbers/', views.fond_units_update_numbers, name='fond_units_update_numbers'),
+    path('fonds/<int:pk>/units/delete/', views.fond_units_delete, name='fond_units_delete'),
+    path('units/<int:pk>/cell/', views.unit_cell_update, name='unit_cell_update'),
 
     path('units/', views.UnitListView.as_view(), name='unit_list'),
     path('units/new/', views.UnitCreateView.as_view(), name='unit_create'),

@@ -10,6 +10,7 @@
 | Maschere | campi, menu, relazioni e obblighi di Ruby: [RUBY_VS_PYTHON_COMPARISON.md](RUBY_VS_PYTHON_COMPARISON.md) |
 | Vocabolari | gli stessi valori di Ruby: [VOCABOLARI_GUIDA.md](VOCABOLARI_GUIDA.md) |
 | Albero | creare, rinominare, trascinare, cestino e ripristino; unità spostabili di livello e in blocco sotto un altro complesso; riordino delle unità per segnatura, titolo o data |
+| Tabella delle unità | celle modificabili, colonne a scelta, aggiunta ed eliminazione di più unità, segnatura provvisoria aumentata o diminuita di 1 da un numero all'altro |
 | Ricerca | in tutti i campi, con filtri |
 | Import | AEF; ICAR-IMPORT, EAD3, EAC-CPF e SCONS2; registro con annullamento |
 | Export | AEF, ICAR-IMPORT, CAT-SAN e METS-SAN; CSV delle unità |
@@ -22,7 +23,7 @@ Scambio con Archimista 4 (Lucca) provato: AEF nei due sensi e ICAR-IMPORT da Pyt
 
 | Funzione di Ruby | In Python |
 |------------------|-----------|
-| Tabella delle unità: modificarle in griglia, aggiungerne molte in una volta | no, si apre una scheda alla volta |
+| Tabella delle unità: modificare la data, filtrare le righe | no: la data si legge e si cambia dalla scheda |
 | Unire e dividere complessi | si fa trascinandoli nell'albero, senza una procedura apposita |
 | Unire le fonti doppie (stessa sigla) | no |
 | Export in blocco (tutti i complessi, progetti o conservatori) | no, uno alla volta |
@@ -43,7 +44,7 @@ Lo storico delle modifiche non c'è: di ogni scheda si registrano solo autore e 
 
 | Comando | Contenuto |
 |---------|-----------|
-| `python test_server.py` | 478 test: schede, import ed export, permessi, report |
-| `python -m pytest tests_e2e` | 57 test nel browser, compreso il giro completo di chi scheda |
+| `python test_server.py` | 483 test: schede, import ed export, permessi, report |
+| `python -m pytest tests_e2e` | 58 test nel browser, compreso il giro completo di chi scheda |
 | `python tests/regression/test_ruby_comparison.py` | confronto con i file esportati da Ruby |
 | `python tests_bundle/smoke_bundle.py dist/archimista` | prova del pacchetto |

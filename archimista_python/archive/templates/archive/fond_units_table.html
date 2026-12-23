@@ -1,0 +1,141 @@
+{% extends 'archive/base.html' %}
+{% load static %}
+
+{% block title %}Tabella - {{ fond.name }} - Archimista{% endblock %}
+{% block container %}container-fluid{% endblock %}
+
+{% block extra_media %}
+<style>
+    #units-table { width: auto; }
+    #units-table thead th { position: sticky; top: 0; z-index: 2; vertical-align: bottom; }
+    #units-table td { padding: 0; }
+    #units-table td.plain { padding: .25rem .5rem; }
+    #units-table :is(textarea, input:not([type=checkbox]), select) { width: 100%; border: 0; border-radius: 0; padding: .25rem .5rem; background: transparent; display: block; }
+    #units-table textarea { resize: none; overflow: hidden; height: 2rem; white-space: pre; }
+    #units-table textarea:focus { white-space: pre-wrap; background: var(--bs-body-bg); }
+    #units-table .saving { background: var(--bs-warning-bg-subtle); }
+    #units-table .saved { background: var(--bs-success-bg-subtle); }
+    #units-table .failed { background: var(--bs-danger-bg-subtle); }
+    .table-frame { overflow: auto; max-height: 75vh; }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Fondi</a></li>
+        {% for f in fond.ancestor_nodes %}
+        <li class="breadcrumb-item"><a href="{% url 'archive:fond_detail' f.pk %}">{{ f.name|default:"Senza nome" }}</a></li>
+        {% endfor %}
+        <li class="breadcrumb-item"><a href="{% url 'archive:fond_detail' fond.pk %}">{{ fond.name }}</a></li>
+        <li class="breadcrumb-item active">Tabella delle unità</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+    <h1 class="h4 mb-0 me-auto">{{ fond.name }} <small class="text-muted">({{ page.paginator.count }} unità)</small></h1>
+    {% if has_children %}
+    <a class="btn btn-sm btn-outline-secondary" href="{% if subtree %}?{% else %}?subtree=1{% endif %}">{% if subtree %}Solo questo livello{% else %}Anche i livelli inferiori{% endif %}</a>
+    {% endif %}
+    <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#add-modal">+ Aggiungi unità</button>
+    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#shift-modal">Aumenta di 1</button>
+    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#reorder-modal">Riordina</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#columns-modal">Colonne</button>
+    <button type="submit" form="delete-form" class="btn btn-sm btn-outline-danger" id="delete-selected" disabled>Elimina selezionate</button>
+</div>
+<p class="text-muted small mb-2">Ogni cella si salva quando la lasci. Invio passa alla riga sotto, Maiusc+Invio va a capo, Esc annulla.</p>
+<div id="table-error" class="alert alert-danger py-2" role="alert" hidden></div>
+
+<form id="delete-form" method="post" action="{% url 'archive:fond_units_delete' fond.pk %}">{% csrf_token %}{% if subtree %}<input type="hidden" name="subtree" value="1">{% endif %}</form>
+<div class="table-frame border">
+<table class="table table-bordered table-sm align-middle mb-0" id="units-table">
+    <thead class="table-light">
+        <tr>
+            <th><input type="checkbox" class="form-check-input ms-1" id="select-all" aria-label="Seleziona tutte"></th>
+            <th>N.</th>
+            {% if subtree %}<th>Complesso</th>{% endif %}
+            {% for column in columns %}<th style="min-width: {{ column.width }}rem">{{ column.label }}</th>{% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr data-url="{% url 'archive:unit_cell_update' row.unit.pk %}">
+            <td class="plain"><input type="checkbox" class="form-check-input select-unit" name="unit" value="{{ row.unit.pk }}" form="delete-form" aria-label="Seleziona l'unità {{ row.number }}"></td>
+            <td class="plain text-nowrap"><a href="{% url 'archive:unit_update' row.unit.pk %}" title="Apri la scheda">{{ row.number }}</a></td>
+            {% if subtree %}<td class="plain">{{ row.fond }}</td>{% endif %}
+            {% for cell in row.cells %}{% with column=cell.column %}
+            {% if column.kind == 'date' %}<td class="plain">{{ cell.value }}</td>
+            {% elif column.kind == 'check' %}<td class="plain text-center"><input type="checkbox" class="form-check-input" data-field="{{ column.name }}" aria-label="{{ column.label }}"{% if cell.value %} checked{% endif %}></td>
+            {% elif column.choices %}<td><select data-field="{{ column.name }}" aria-label="{{ column.label }}">
+                {% if cell.off_list %}<option value="{{ cell.value }}" selected>{{ cell.value }}</option>{% endif %}
+                {% for key, label in column.choices %}<option value="{{ key }}"{% if key == cell.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select></td>
+            {% elif column.kind == 'number' %}<td><input type="text" inputmode="numeric" autocomplete="off" data-field="{{ column.name }}" aria-label="{{ column.label }}" value="{{ cell.value|stringformat:'s' }}"></td>
+            {% else %}<td><textarea rows="1" data-field="{{ column.name }}" aria-label="{{ column.label }}">
+{{ cell.value }}</textarea></td>{% endif %}
+            {% endwith %}{% endfor %}
+        </tr>
+        {% empty %}
+        <tr><td class="plain text-muted" colspan="30">Nessuna unità. Aggiungine una o più con "Aggiungi unità".</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% if page.has_other_pages %}
+<nav class="mt-3" aria-label="Pagine"><ul class="pagination pagination-sm">
+    {% for number in page.paginator.page_range %}
+    <li class="page-item{% if number == page.number %} active{% endif %}"><a class="page-link" href="?page={{ number }}{% if subtree %}&amp;subtree=1{% endif %}">{{ number }}</a></li>
+    {% endfor %}
+</ul></nav>
+{% endif %}
+
+<div class="modal fade" id="add-modal" tabindex="-1" aria-labelledby="add-title"><div class="modal-dialog">
+    <form method="post" action="{% url 'archive:fond_units_create' fond.pk %}" class="modal-content">
+        {% csrf_token %}{% if subtree %}<input type="hidden" name="subtree" value="1">{% endif %}
+        <div class="modal-header"><h5 class="modal-title" id="add-title">Aggiungi unità</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+        <div class="modal-body">
+            <label class="form-label" for="add-count">Quante unità (da 1 a 200)</label>
+            <input class="form-control mb-3" type="number" name="count" id="add-count" min="1" max="200" value="1" required>
+            <label class="form-label" for="add-unit-title">Titolo, uguale per tutte</label>
+            <input class="form-control mb-3" name="title" id="add-unit-title" required autocomplete="off">
+            <label class="form-label" for="add-type">Tipologia</label>
+            <select class="form-select mb-3" name="unit_type" id="add-type">{% for key, label in unit_types %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+            <label class="form-label" for="add-number">Segnatura provvisoria - numero, a partire da</label>
+            <input class="form-control" type="number" name="number" id="add-number" min="0">
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button><button type="submit" class="btn btn-success">Aggiungi</button></div>
+    </form>
+</div></div>
+
+<div class="modal fade" id="shift-modal" tabindex="-1" aria-labelledby="shift-title"><div class="modal-dialog">
+    <form method="post" action="{% url 'archive:fond_units_update_numbers' fond.pk %}" class="modal-content">
+        {% csrf_token %}{% if subtree %}<input type="hidden" name="subtree" value="1">{% endif %}
+        <div class="modal-header"><h5 class="modal-title" id="shift-title">Segnatura provvisoria - numero</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+        <div class="modal-body">
+            <select class="form-select mb-3" name="step" aria-label="Operazione"><option value="1">Aumenta di 1</option><option value="-1">Diminuisci di 1</option></select>
+            <div class="row g-2">
+                <div class="col"><label class="form-label" for="shift-first">Da</label><input class="form-control" type="number" name="first" id="shift-first" min="0" required></div>
+                <div class="col"><label class="form-label" for="shift-last">A (vuoto: tutte le successive)</label><input class="form-control" type="number" name="last" id="shift-last" min="0"></div>
+            </div>
+            <p class="text-muted small mt-3 mb-0">Vale per le unità di questo livello. Per portare la 84 al posto 21: aumenta da 21 a 83, scrivi 21 nella vecchia 84, riordina.</p>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button><button type="submit" class="btn btn-primary">Applica</button></div>
+    </form>
+</div></div>
+
+<div class="modal fade" id="columns-modal" tabindex="-1" aria-labelledby="columns-title"><div class="modal-dialog modal-lg">
+    <form method="post" class="modal-content">
+        {% csrf_token %}{% if subtree %}<input type="hidden" name="subtree" value="1">{% endif %}
+        <div class="modal-header"><h5 class="modal-title" id="columns-title">Colonne</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+        <div class="modal-body row row-cols-1 row-cols-md-2 g-1">
+            {% for name, label, chosen in all_columns %}
+            <div class="col"><div class="form-check"><input class="form-check-input" type="checkbox" name="column" value="{{ name }}" id="column-{{ name }}"{% if chosen %} checked{% endif %}><label class="form-check-label" for="column-{{ name }}">{{ label }}</label></div></div>
+            {% endfor %}
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button><button type="submit" class="btn btn-primary">Mostra</button></div>
+    </form>
+</div></div>
+{% include 'archive/partials/_reorder_units.html' with table=True %}
+<script src="{% static 'units/table.js' %}"></script>
+{% endblock %}

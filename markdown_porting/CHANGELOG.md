@@ -8,6 +8,11 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## Non ancora rilasciato
 
+### Tabella delle unità (2026-12-23)
+- Pagina del complesso, pulsante "Tabella": ogni cella si salva quando la si lascia, Invio passa alla riga sotto. Colonne a scelta, ricordate per utente; anche con le unità dei livelli inferiori; 200 righe per pagina.
+- Aggiunta di molte unità in una volta (fino a 200), con la segnatura provvisoria progressiva; eliminazione delle selezionate.
+- "Aumenta di 1" (o diminuisci) la segnatura provvisoria da un numero all'altro: in Ruby non c'è.
+
 ### Riordino delle unità (2026-12-23)
 - Pagina del complesso, pulsante "Riordina": per segnatura provvisoria (numero o testo), segnatura definitiva, titolo, data iniziale o finale, ordine di inserimento; fino a tre campi, crescente o decrescente, anche per i livelli inferiori. Le unità senza valore vanno in fondo. A differenza di Ruby, "b. 2" viene prima di "b. 10".
 - L'elenco delle unità mostra la segnatura provvisoria.

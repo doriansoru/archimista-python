@@ -118,3 +118,61 @@ def test_reorder_units(logged_in_page, base_url):
     page.click('#reorder-modal button[type="submit"]')
     page.wait_for_selector('text=Unità riordinate')
     assert titles.all_inner_texts() == ['Foto A', 'Foto C', 'Foto B']
+
+
+def test_units_table(logged_in_page, base_url):
+    """La tabella: aggiunta in blocco, scambio di due numeri, riordino, errori visibili."""
+    page = logged_in_page
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('dialog', lambda d: d.accept())
+    _open(page, f'{base_url}/fonds/new/')
+    page.fill('[name="name"]', 'Album')
+    _save(page, re.compile(r'/fonds/\d+/$'))
+    page.click('a:has-text("Tabella")')
+
+    def numbers():
+        return page.locator('[data-field="tmp_reference_number"]').evaluate_all('all => all.map(i => i.value)')
+
+    def submit(button, modal, **values):
+        page.click(f'button:has-text("{button}"):visible')
+        page.wait_for_selector(f'{modal}.show')
+        for name, value in values.items():
+            page.fill(f'{modal} [name="{name}"]', value)
+        with page.expect_navigation():
+            page.click(f'{modal} button[type="submit"]')
+    submit('Aggiungi unità', '#add-modal', count='4', title='Foto', number='20')
+    assert numbers() == ['20', '21', '22', '23']
+
+    cells = page.locator('[data-field="tmp_reference_number"]')
+    titles = page.locator('[data-field="title"]')
+    titles.nth(3).fill('Quella fuori posto')
+    # 23 al posto di 21 e viceversa, poi subito il riordino: aspetta che le celle siano salvate
+    cells.nth(1).fill('23')
+    cells.nth(1).press('Enter')
+    assert page.evaluate('document.activeElement.value') == '22'
+    cells.nth(3).fill('21')
+    submit('Riordina', '#reorder-modal')
+    assert numbers() == ['20', '21', '22', '23'] and titles.nth(1).input_value() == 'Quella fuori posto'
+
+    submit('Aumenta di 1', '#shift-modal', first='22')
+    assert numbers() == ['20', '21', '23', '24']
+
+    cells.nth(0).fill('venti')
+    cells.nth(0).press('Tab')
+    page.wait_for_selector('td.failed')
+    assert 'Non salvato' in page.inner_text('#table-error')
+    page.click('button:has-text("Riordina"):visible')
+    page.wait_for_selector('#reorder-modal.show')
+    page.click('#reorder-modal button[type="submit"]')
+    page.wait_for_selector('#reorder-modal', state='hidden')
+    assert cells.nth(0).input_value() == 'venti', 'non si perde e non si riordina'
+    cells.nth(0).press('Escape')
+    assert cells.nth(0).input_value() == '20' and not page.is_visible('#table-error')
+
+    page.locator('.select-unit').nth(0).check()
+    with page.expect_navigation():
+        page.click('#delete-selected')
+    assert numbers() == ['21', '23', '24']
+    page.screenshot(path='tabella.png')
+    assert not errors

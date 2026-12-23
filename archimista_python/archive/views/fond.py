@@ -79,6 +79,9 @@ def fond_reorder_units(request, pk):
         messages.success(request, 'Unità riordinate.' if moved else "Le unità erano già in quest'ordine.")
     else:
         messages.error(request, 'Scegliere almeno un campo per il riordino.')
+    if request.POST.get('table'):
+        from archimista_python.archive.views.unit_table import table_url
+        return redirect(table_url(request, fond))
     return redirect('archive:fond_detail', pk=pk)
 
 
