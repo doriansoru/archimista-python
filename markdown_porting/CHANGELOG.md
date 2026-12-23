@@ -44,7 +44,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 - [v0.22.0](#v0-22-0) (03/04/2026): Allineamento Form Soggetto Produttore a Ruby
 - [v0.21.0](#v0-21-0) (03/04/2026): Menu Navigazione e Viste Entità di Servizio
 - [v0.20.0](#v0-20-0) (03/04/2026): Fix Sezione Compilatori Unità
-- [I primi passi](#primi-passi) (2 e 3 aprile 2026): dalla v0.1 alla v0.19
+- [I primi passi](#primi-passi) (2 e 3 aprile 2026): dalla fase 1 alla v0.19.0
 
 ---
 
@@ -2657,18 +2657,24 @@ Le seguenti funzionalità sono dichiarate "complete" o "100%" nei file markdown 
 
 <a id="primi-passi"></a>
 
-## I primi passi: dalla v0.1 alla v0.19 (2 e 3 aprile 2026)
+## I primi passi: dalla fase 1 alla v0.19.0 (2 e 3 aprile 2026)
 
-Qui l'ordine è quello in cui sono avvenuti. Il racconto completo è nel [documento storico](https://github.com/doriansoru/archimista-python/blob/fc7daf956e6f44899a2a0ea2b815c6827f1541e1/markdown_porting/WALKTHROUGH_LEGACY.md), conservato nella cronologia di git.
+Qui l'ordine è quello in cui sono avvenuti. All'inizio il lavoro era contato per fasi; i numeri di versione arrivano con la fase 9. Il racconto completo è nel [documento storico](https://github.com/doriansoru/archimista-python/blob/fc7daf956e6f44899a2a0ea2b815c6827f1541e1/markdown_porting/WALKTHROUGH_LEGACY.md), conservato nella cronologia di git.
 
-1. **Fondazione**: il progetto Django e i modelli di base (complessi, unità, produttori, conservatori).
-2. **Relazioni**: oggetti digitali, voci di indice, legami fra le schede.
-3. **Prime maschere**: creare, modificare ed eliminare complessi e unità, con la gerarchia.
-4. **Date, biografie e titolario**.
-5. **Albero e schede specialistiche** (SC2 e ICCD).
-6. **Ricerca ed esportazione** degli inventari.
-7. **Tutti i modelli di Archimista Ruby** e l'importazione degli AEF.
-8. **v0.13.0 e v0.14.0**: maschere e vocabolari allineati a Ruby.
-9. **v0.15.0**: i campi delle schede speciali compaiono secondo il tipo di unità.
-10. **v0.16.0 e v0.17.0**: codice diviso in moduli e cartelle riordinate.
-11. **v0.18.0 e v0.19.0**: correzioni ai campi, alle maschere e ai vocabolari.
+- **Fase 1**: il progetto Django e i modelli di base (complessi, unità, produttori, conservatori).
+- **Fase 2**: oggetti digitali, voci di indice, legami fra le schede.
+- **Fase 3**: le prime maschere per creare, modificare ed eliminare complessi e unità, con la gerarchia.
+- **Fase 4**: date, biografie e titolario.
+- **Fase 5**: albero e schede specialistiche (SC2 e ICCD).
+- **Fase 6**: ricerca ed esportazione degli inventari.
+- **Fase 7**: utenti e permessi, rimandata e completata con la [v0.45.0](#v0-45-0).
+- **Fase 8**: tutti i modelli di Archimista Ruby e l'importazione degli AEF.
+- **Fase 9** (v0.11.0): vocabolari controllati.
+- **Fase 10** (v0.12.0): modelli divisi in moduli.
+- **Fase 11** (v0.13.0): maschere allineate a Ruby.
+- **Fase 12** (v0.14.0): vocabolari allineati a Ruby.
+- **Fase 13** (v0.15.0): i campi delle schede speciali compaiono secondo il tipo di unità.
+- **Fase 14** (v0.16.0): divisi in moduli anche maschere e viste.
+- **Fase 15** (v0.17.0): cartelle del progetto riordinate.
+- **Fase 18** (v0.18.0): correzioni ai campi e alle maschere.
+- **Fase 19** (v0.19.0): correzioni ai vocabolari.
