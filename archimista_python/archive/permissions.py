@@ -45,6 +45,7 @@ READ_VIEWS = {
     'archive:fond_export_pdf', 'archive:fond_export_rtf', 'archive:fond_export_aef',
     'archive:export_aef', 'archive:export_units_aef', 'archive:export_units_csv',
     'archive:report_index', 'archive:report_inventory', 'archive:report_project', 'archive:report_custodian',
+    'archive:report_summary', 'archive:report_units', 'archive:report_labels', 'archive:report_creators',
     'archive:quality_check_index', 'archive:quality_check_fond', 'archive:quality_check_creator',
     'archive:quality_check_custodian',
 }

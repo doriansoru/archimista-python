@@ -19,7 +19,7 @@ Confronto con https://github.com/francesco74/archimista (copia in `../v4/archimi
      - ✅ unità: valori fuori vocabolario (2026-12-23, vedi CHANGELOG);
      - ✅ righe SC2, fascicolo personale, edilizia (2026-12-23, vedi CHANGELOG).
    - ✅ Report PDF e RTF con l'archivio completo (2026-12-23, vedi CHANGELOG).
-   - ⬜ Report di Ruby che qui mancano: struttura del complesso, lista ed etichette delle unità (anche CSV e XLS), lista dei soggetti produttori (`app/views/reports/{summary,units,labels,creators}.html.erb`).
+   - ✅ Struttura, lista ed etichette delle unità (PDF, CSV, Excel), lista dei soggetti produttori (2026-12-23, `report_lists.py`).
    - ⬜ Export rapido PDF/DOCX nella scheda del complesso (`export_utils.py`): solo abstract, storia e tabella delle unità del livello; non controllato con l'archivio completo.
    - ✅ Suggerimenti di Ruby nei campi delle schede speciali e ICCD (2026-12-23, `static/units/suggestions.js`, elenchi da `db/seeds`).
    - ✅ `test_server.py`: ogni modulo parte dallo stesso database e con l'utente collegato (2026-12-23); prima alcuni test fallivano solo se lanciati tutti insieme.

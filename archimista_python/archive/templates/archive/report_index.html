@@ -18,6 +18,12 @@
                         {% for fond in fonds %}
                         <li class="list-group-item">
                             <a href="{% url 'archive:report_inventory' fond.id %}">{{ fond.name }}</a>
+                            <div class="small">
+                                <a href="{% url 'archive:report_summary' fond.id %}">Struttura</a> ·
+                                <a href="{% url 'archive:report_units' fond.id %}">Lista unità</a> ·
+                                <a href="{% url 'archive:report_labels' fond.id %}">Etichette unità</a> ·
+                                <a href="{% url 'archive:report_creators' fond.id %}">Lista soggetti produttori</a>
+                            </div>
                         </li>
                         {% endfor %}
                     </ul>

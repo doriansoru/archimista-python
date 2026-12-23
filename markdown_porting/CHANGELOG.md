@@ -8,6 +8,13 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## In sviluppo (dopo v0.56.0)
 
+### Elenchi di un complesso archivistico (2026-12-23)
+Dalla pagina Report e dalla scheda del complesso, con anteprima e PDF.
+- **Struttura**: livelli in ordine di albero, tipologia, estremi cronologici, numero di unità.
+- **Lista unità** ed **Etichette** (due per riga): si sceglie il livello, con o senza i discendenti, e l'ordine (sequenza, segnatura definitiva o provvisoria). Anche in CSV ed Excel, con le colonne di Ruby. Anteprima di 100 righe, file sempre completi.
+- **Lista soggetti produttori** di tutti i livelli.
+- Differenze da Ruby: le segnature si ordinano per numero (b. 2 prima di b. 10) e quelle vuote vanno in fondo; il file Excel è un vero `.xlsx`; l'ordine per sequenza segue l'albero.
+
 ### Suggerimenti nelle schede speciali e ICCD (2026-12-23)
 - Mentre si scrive, i campi propongono i valori degli elenchi di Ruby; si può sempre inserire altro.
 - Schede speciali, secondo il tipo (CARS, D, DT, F, S): ruolo dell'autore, motivo dell'attribuzione, supporto, tecnica, esecuzione, scala, tipo di rappresentazione, rappresentazione tematica. Fascicolo personale: codice.

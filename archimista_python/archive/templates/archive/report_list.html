@@ -1,0 +1,66 @@
+{% extends "archive/base.html" %}
+
+{% block title %}{{ caption }} — {{ fond.name }}{% endblock %}
+
+{% block extra_media %}<style>{% include "archive/_report_style.html" %}</style>{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'archive:report_index' %}">Report</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'archive:fond_detail' fond.pk %}">{{ fond.name }}</a></li>
+            <li class="breadcrumb-item active">{{ caption }}</li>
+        </ol>
+    </nav>
+
+    {% if list %}
+    <form method="get" class="row g-2 align-items-end mb-3">
+        <div class="col-md-5">
+            <label class="form-label" for="report-level">Livello</label>
+            <select class="form-select form-select-sm" name="level" id="report-level">
+                {% for level, name in list.levels %}
+                <option value="{{ level.pk }}"{% if level.pk == fond.pk %} selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="report-subtree">Unità</label>
+            <select class="form-select form-select-sm" name="subtree" id="report-subtree">
+                <option value="1">Anche dei livelli discendenti</option>
+                <option value="0"{% if not list.subtree %} selected{% endif %}>Solo di questo livello</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="report-order">Ordina per</label>
+            <select class="form-select form-select-sm" name="order" id="report-order">
+                {% for value, label in orders.items %}
+                <option value="{{ value }}"{% if value == list.order %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-1"><button type="submit" class="btn btn-sm btn-primary">Mostra</button></div>
+    </form>
+    <p>
+        {% if list.units|length > preview %}
+        Anteprima di {{ preview }} elementi su un totale di <strong>{{ list.units|length }}</strong> selezionati.
+        <span class="text-muted">I file generati contengono sempre tutti gli elementi selezionati.</span>
+        {% else %}
+        Elementi selezionati: <strong>{{ list.units|length }}</strong>
+        {% endif %}
+    </p>
+    {% endif %}
+
+    {% if labels or rows %}
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        {% if list %}
+        <a href="?{% if query %}{{ query }}&amp;{% endif %}format=csv" class="btn btn-sm btn-outline-secondary">Genera CSV</a>
+        <a href="?{% if query %}{{ query }}&amp;{% endif %}format=xlsx" class="btn btn-sm btn-outline-secondary">Genera Excel</a>
+        {% endif %}
+        <a href="?{% if query %}{{ query }}&amp;{% endif %}format=pdf" class="btn btn-sm btn-primary"><i class="bi bi-file-earmark-pdf"></i> Genera PDF</a>
+    </div>
+    {% endif %}
+
+    <div class="report bg-white p-4 border rounded">{% include "archive/_report_list.html" %}</div>
+</div>
+{% endblock %}

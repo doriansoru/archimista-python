@@ -529,6 +529,10 @@ $(function() {
                 <div class="d-grid gap-2 d-md-flex">
                     <a href="{% url 'archive:fond_update' fond.pk %}" class="btn btn-sm btn-outline-primary">✏️ Modifica</a>
                     <a href="{% url 'archive:report_inventory' fond.pk %}" class="btn btn-sm btn-info">📋 Inventario completo (PDF/RTF)</a>
+                    <a href="{% url 'archive:report_summary' fond.pk %}" class="btn btn-sm btn-outline-secondary">Struttura</a>
+                    <a href="{% url 'archive:report_units' fond.pk %}" class="btn btn-sm btn-outline-secondary">Lista unità</a>
+                    <a href="{% url 'archive:report_labels' fond.pk %}" class="btn btn-sm btn-outline-secondary">Etichette unità</a>
+                    <a href="{% url 'archive:report_creators' fond.pk %}" class="btn btn-sm btn-outline-secondary">Lista produttori</a>
                     <a href="{% url 'archive:fond_export_aef' fond.pk %}" class="btn btn-sm btn-success">📦 Esporta AEF</a>
                 </div>
             </div>

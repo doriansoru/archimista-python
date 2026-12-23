@@ -164,6 +164,7 @@ hiddenimports = [
     'archimista_python.archive.views.export_csv',
     'archimista_python.archive.views.import_view',
     'archimista_python.archive.views.reports',
+    'archimista_python.archive.report_lists',
     'archimista_python.archive.views.auth',
     'archimista_python.archive.views.entities',
     'archimista_python.archive.views.classifications',

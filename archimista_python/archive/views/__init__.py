@@ -94,6 +94,7 @@ from archimista_python.archive.views.export_csv import (
 
 from archimista_python.archive.views.reports import (
     ReportIndexView, InventoryReportView, ProjectReportView, CustodianReportView,
+    SummaryReportView, UnitsReportView, LabelsReportView, CreatorsReportView,
 )
 
 from archimista_python.archive.views.advanced_search import (

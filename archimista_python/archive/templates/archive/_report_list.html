@@ -1,0 +1,31 @@
+{# Contenuto di un elenco, uguale in anteprima e in PDF #}
+<h2>{{ fond.name }}</h2>
+<p class="date">{{ caption }}</p>
+{% if labels %}
+<table class="labels">
+    {% for row in labels %}
+    <tr>
+        {% for unit in row %}
+        <td>
+            <strong>{{ unit.root }}</strong><br>
+            {{ unit.fond }}<br>
+            <em>{{ unit.title }}</em><br>
+            {{ unit.date }}<br>
+            {{ unit.reference }}
+        </td>
+        {% endfor %}
+    </tr>
+    {% endfor %}
+</table>
+{% elif rows %}
+<table class="list">
+    <thead><tr>{% for column, width in columns %}<th style="width: {{ width }}%">{{ column }}</th>{% endfor %}</tr></thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>{{ empty }}</p>
+{% endif %}

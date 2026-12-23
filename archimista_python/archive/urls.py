@@ -79,6 +79,10 @@ urlpatterns = [
     # Report
     path('reports/', views.ReportIndexView.as_view(), name='report_index'),
     path('reports/fond/<int:pk>/', views.InventoryReportView.as_view(), name='report_inventory'),
+    path('reports/fond/<int:pk>/summary/', views.SummaryReportView.as_view(), name='report_summary'),
+    path('reports/fond/<int:pk>/units/', views.UnitsReportView.as_view(), name='report_units'),
+    path('reports/fond/<int:pk>/labels/', views.LabelsReportView.as_view(), name='report_labels'),
+    path('reports/fond/<int:pk>/creators/', views.CreatorsReportView.as_view(), name='report_creators'),
     path('reports/project/<int:pk>/', views.ProjectReportView.as_view(), name='report_project'),
     path('reports/custodian/<int:pk>/', views.CustodianReportView.as_view(), name='report_custodian'),
 
