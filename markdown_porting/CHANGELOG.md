@@ -8,6 +8,15 @@ Per la cronologia completa delle fasi iniziali (v0.1 - v0.19), vedere [WALKTHROU
 
 ## In sviluppo (dopo v0.56.0)
 
+### Import ICAR-IMPORT, EAD3, EAC-CPF e SCONS2 (2026-12-23)
+- La pagina **Importa** accetta anche XML, da solo o in uno zip con i file degli oggetti digitali. Il formato si riconosce dal contenuto.
+- ICAR-IMPORT è l'inverso dell'export: l'archivio completo esportato, importato e riesportato dà lo stesso contenuto. Restano uniti i campi che l'export unisce (abstract e note delle storie; le date del conservatore, che SCONS2 non prevede, sono una riga della sua storia).
+- EAD3 di altri programmi: livelli, date (`normal`), segnature con tipi propri, elenchi. Il mittente e le altre etichette senza un campo vanno nella nota dell'unità.
+- **Dati non importati**: tutto quello che il file contiene e che non ha un campo, con la scheda a cui apparteneva; anche gli oggetti digitali di cui manca il file.
+- Schede sempre nuove, tranne voci d'indice e autori ICCD. Se il file è sbagliato non si salva nulla; entità e DTD esterne sono rifiutate.
+- Export ICAR: le note di accesso e uso hanno `localtype="note"` e i luoghi delle date EAC il numero della data, così l'import li distingue.
+- Codice in `xml_import.py` e `xml_reader.py`, test in `tests/test_xml_import.py`.
+
 ### Import: registro, possibili doppioni e annullamento (2026-12-23)
 - Ogni import riuscito resta in elenco nella pagina Import, con le schede che ha creato.
 - **Annulla import** cancella tutto quello che ha creato, file degli oggetti digitali compresi. Prima mostra che cosa si perderebbe in più: schede aggiunte sotto quelle importate, schede e righe modificate dopo.

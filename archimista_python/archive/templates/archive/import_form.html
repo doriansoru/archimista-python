@@ -1,6 +1,6 @@
 {% extends 'archive/base.html' %}
 
-{% block title %}Importa Export Archimista (.aef) - Archimista{% endblock %}
+{% block title %}Importa - Archimista{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
@@ -8,20 +8,19 @@
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Esplora</a></li>
-                <li class="breadcrumb-item active">Importa AEF</li>
+                <li class="breadcrumb-item active">Importa</li>
             </ol>
         </nav>
 
         <div class="card shadow-sm border-0">
             <div class="card-header bg-primary text-white p-3">
-                <h4 class="mb-0">Importa archivio (.aef)</h4>
+                <h4 class="mb-0">Importa archivio</h4>
             </div>
             <div class="card-body p-4">
                 <p class="text-muted">
-                    Seleziona un file in formato <strong>AEF (Archimista Exchange Format)</strong> esportato da
-                    Archimista v2/v3.
-                    Il sistema importerà la gerarchia, le unità, i soggetti produttori e gli oggetti digitali (se
-                    presenti nel pacchetto).
+                    Si possono importare i file <strong>AEF</strong> di Archimista, i file <strong>ICAR-IMPORT</strong>
+                    e i singoli <strong>EAD3</strong>, <strong>EAC-CPF</strong> e <strong>SCONS2</strong>, anche di
+                    altri programmi. Per gli oggetti digitali serve il pacchetto zip con i file.
                 </p>
 
                 {% if error %}
@@ -33,9 +32,9 @@
                 <form method="post" enctype="multipart/form-data" class="mt-4">
                     {% csrf_token %}
                     <div class="mb-4">
-                        <label for="aef_file" class="form-label fw-bold">File AEF (.aef o .zip)</label>
+                        <label for="aef_file" class="form-label fw-bold">File (.aef, .xml o .zip)</label>
                         <input class="form-control form-control-lg border-primary" type="file" id="aef_file"
-                            name="aef_file" accept=".aef,.zip" required>
+                            name="aef_file" accept=".aef,.xml,.zip" required>
                     </div>
 
                     <div class="alert alert-info small border-0 bg-light-subtle">
@@ -77,9 +76,10 @@
             <div class="card-body">
                 <h6 class="fw-bold">Istruzioni</h6>
                 <ul class="small text-muted mb-0">
-                    <li>Assicurati che il file caricato sia un formato AEF valido.</li>
+                    <li>Il formato si riconosce dal contenuto del file.</li>
                     <li>Gli oggetti digitali verranno salvati nella cartella <code>media/digital_objects/</code>.</li>
                     <li>Le schede importate sono sempre nuove: a fine import trovi l'elenco dei possibili doppioni.</li>
+                    <li>Con i file XML trovi anche l'elenco dei dati che in Archimista non hanno un campo.</li>
                 </ul>
             </div>
         </div>

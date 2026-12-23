@@ -86,6 +86,8 @@ hiddenimports = [
     'archimista_python.archive.urls',
     'archimista_python.archive.import_utils',
     'archimista_python.archive.import_log',
+    'archimista_python.archive.xml_import',
+    'archimista_python.archive.xml_reader',
     'archimista_python.archive.report_content',
     'archimista_python.archive.report_render',
     'archimista_python.archive.aef_exporter',

@@ -137,6 +137,7 @@ funzionalità implementate, vedere
 ### Import/Export
 
 - **Import AEF**: compatibilità totale con il formato di esportazione di Archimista Ruby
+- **Import XML**: ICAR-IMPORT e singoli EAD3, EAC-CPF, SCONS2, con l'elenco dei dati non importati
 - **Export AEF**: round-trip completo (esporta → reimporta senza perdita di dati)
 - **Export CSV**: esportazione unità con filtri
 - **Testo formattato**: grassetto, corsivo, elenchi e collegamenti nei testi lunghi, con un editor visuale che salva in Textile, come Archimista Ruby
@@ -497,6 +498,9 @@ archimista-python/
         ├── signals.py                 # Autore e ultimo autore delle schede
         ├── admin.py                   # Registrazione Django Admin
         ├── import_utils.py            # Import AEF
+        ├── xml_import.py              # Import ICAR-IMPORT, EAD3, EAC-CPF, SCONS2
+        ├── xml_reader.py              # Lettura XML: testi, date, dati non usati
+        ├── import_log.py              # Registro e annullamento degli import
         ├── aef_exporter/              # Export AEF modulare (v0.54.0)
         │   ├── __init__.py            # Orchestratore AEFExporter
         │   ├── constants.py           # Esclusioni, tabelle, MODEL_NAME_MAP
@@ -526,6 +530,7 @@ archimista-python/
 |---|---|---|
 | Modelli database | ~129 | 130+ ✅ |
 | Import AEF | ✅ | ✅ Completo |
+| Import XML (ICAR-IMPORT, EAD3, EAC-CPF, SCONS2) | ✅ | ✅ |
 | Export AEF | ✅ | ✅ Round-trip + modulare |
 | Export XML (ICAR-IMPORT, SAN, METS) | ✅ | ✅ |
 | Export PDF inventario | ✅ (wkhtmltopdf) | ✅ (WeasyPrint) |

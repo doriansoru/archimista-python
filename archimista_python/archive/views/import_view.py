@@ -1,6 +1,7 @@
 import logging
 import os
 import tempfile
+import zipfile
 
 from django.conf import settings
 from django.contrib import messages
@@ -10,8 +11,21 @@ from django.views.generic import View
 from archimista_python.archive import import_log
 from archimista_python.archive.models import Import
 from archimista_python.archive.import_utils import AEFError, AEFImporter, format_size
+from archimista_python.archive.xml_import import XMLImporter
+from archimista_python.archive.xml_reader import XMLImportError
 
 logger = logging.getLogger(__name__)
+
+
+def is_xml(path):
+    """Un XML, o uno zip che ne contiene uno senza i dati di un AEF. Conta il contenuto, non il nome."""
+    if zipfile.is_zipfile(path):
+        with zipfile.ZipFile(path) as package:
+            names = package.namelist()
+        return 'data.json' not in names and any(n.lower().endswith('.xml') for n in names)
+    with open(path, 'rb') as source:
+        start = source.read(200).replace(b'\0', b'')  # anche UTF-16
+    return start.lstrip(b'\xef\xbb\xbf\xff\xfe \t\r\n').startswith(b'<')
 
 
 class ImportAEFView(View):
@@ -38,17 +52,21 @@ class ImportAEFView(View):
             for chunk in aef_file.chunks():
                 tmp.write(chunk)
 
-        importer = AEFImporter(tmp_path, user_id=request.user.pk)
+        xml = is_xml(tmp_path)
+        importer = XMLImporter(tmp_path) if xml else AEFImporter(tmp_path, user_id=request.user.pk)
         try:
             with import_log.recording(aef_file.name, 'AEF', request.user.pk) as log:
                 importer.run()
+                if xml:
+                    log.kind, log.unmapped = importer.kind, importer.unmapped
             messages.success(request, 'Importazione completata con successo!')
             return redirect('archive:import_detail', pk=log.pk)
-        except AEFError as e:
+        except (AEFError, XMLImportError) as e:
             # Messaggi scritti per l'utente
+            importer.remove_created_files()
             return self.page(request, error=str(e))
         except Exception:
-            logger.exception("Importazione AEF non riuscita")
+            logger.exception("Importazione non riuscita")
             importer.remove_created_files()
             return self.page(request, error='Importazione non riuscita: nessun dato è stato salvato. '
                                             'I dettagli sono nel log del server.')

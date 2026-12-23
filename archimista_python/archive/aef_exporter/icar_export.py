@@ -262,7 +262,7 @@ def languages(did, rows):
 def conditions(parent, obj):
     for tag, field in (('accessrestrict', 'access_condition'), ('userestrict', 'use_condition')):
         simple(parent, tag, coded(obj, field))
-        ead_text(parent, tag, getattr(obj, f'{field}_note'))
+        ead_text(parent, tag, getattr(obj, f'{field}_note'), localtype='note')
     simple(parent, 'phystech', coded(obj, 'preservation'), localtype='statoConservazione')
     ead_text(parent, 'phystech', obj.preservation_note, localtype='noteConservazione')
 
@@ -923,9 +923,9 @@ class Exporter:
                 opt(event, 'eventDescription', editor.editing_type)
 
     @staticmethod
-    def eac_place(description, role, place):
+    def eac_place(description, role, place, kind=None):
         if not blank(place):
-            box = sub(description, 'place')
+            box = sub(description, 'place', localType=kind)
             sub(box, 'placeRole', f'TesauroSAN/{role}',
                 vocabularySource=f'{TESAURO}Tipo_luogo_CPF')
             sub(box, 'placeEntry', place)
@@ -978,11 +978,11 @@ class Exporter:
             self.eac_place(description, 'sede', creator.residence)
         else:
             self.local(description, 'residenza', creator.residence)
-        for event in events:
+        for number, event in enumerate(events, 1):
             first, last = ('luogo di nascita', 'luogo di morte') if entity == 'person' \
                 else ('sede', 'sede')
-            self.eac_place(description, first, event.start_date_place)
-            self.eac_place(description, last, event.end_date_place)
+            self.eac_place(description, first, event.start_date_place, f'inizio{number}')
+            self.eac_place(description, last, event.end_date_place, f'fine{number}')
         corporate = creator.creator_corporate_type
         if corporate and not blank(corporate.corporate_type):
             mapped = CORPORATE_TYPES.get(corporate.corporate_type.strip().lower())
