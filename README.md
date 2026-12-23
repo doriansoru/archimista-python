@@ -104,7 +104,7 @@ cronologici, con i relativi test. Il codice prodotto è di esclusiva
 titolarità dello sviluppatore umano che ne ha guidato, verificato e validato
 ogni modifica.
 
-**Versione corrente**: v0.58.0
+**Versione corrente**: v0.59.0
 
 **Stato del porting**: le funzionalità principali di Archimista Ruby sono state
 replicate in Python/Django, con l'aggiunta di export XML (SAN, EAD/ICAR-IMPORT,

@@ -6,7 +6,7 @@ Le fasi iniziali (v0.1 - v0.19) sono nella cronologia di git.
 
 ---
 
-## Non ancora rilasciato
+## Rilascio v0.59.0 - Interfaccia più comoda e grafica più sobria (2026-12-23)
 
 ### Livelli apribili nella pagina del complesso (2026-12-23)
 - "Serie e sottofondi": la freccia apre un livello sul posto, con i suoi livelli e le sue unità; il nome porta alla scheda. Tornando indietro si ritrovano aperti. Solo per consultare: per riorganizzare c'è l'albero.
