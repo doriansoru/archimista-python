@@ -1,10 +1,54 @@
 # Changelog - Archimista Python/Django
 
-Questo documento traccia le release recenti della riscrittura del software "Archimista" da Ruby on Rails a Django.
+Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
-Le fasi iniziali (v0.1 - v0.19) sono nella cronologia di git.
+**Si legge dall'alto: prima la versione più recente, poi via via le più vecchie.** Gli inizi sono in fondo, in [I primi passi](#primi-passi).
+
+## Indice
+
+- [v0.59.0](#v0-59-0) (23/12/2026): Interfaccia più comoda e grafica più sobria
+- [v0.58.0](#v0-58-0) (23/12/2026): Tabella e riordino delle unità, maschere come in Ruby
+- [v0.57.0](#v0-57-0) (23/12/2026): Dalla v4: ricerca, export e import XML, report, Textile
+- [v0.56.0](#v0-56-0) (22/12/2026): Sicurezza, ruoli utente, uso offline
+- [v0.55.0](#v0-55-0) (10/04/2026): Installer Windows standalone (.exe)
+- [v0.54.0](#v0-54-0) (09/04/2026): Select2 ibrido, Export XML (SAN/EAD/METS), Refactor AEF
+- [v0.53.0](#v0-53-0) (08/04/2026): Compatibilità AEF Python ↔ Ruby verificata
+- [v0.51.0](#v0-51-0) (07/04/2026): Test integrazione avanzati (323 test, +81 nuovi)
+- [v0.50.0](#v0-50-0) (07/04/2026): Suite test completa (242 test, +140 nuovi)
+- [v0.49.0](#v0-49-0) (07/04/2026): Bug fix scoperti dai test completi
+- [v0.48.0](#v0-48-0) (07/04/2026): Fix titolario, FontAwesome e pulsanti uniformi
+- [v0.47.0](#v0-47-0) (07/04/2026): Autocomplete, Lang Select2, Refactor template, Setup e Test completo
+- [v0.46.0](#v0-46-0) (07/04/2026): Export PDF/RTF identico a Ruby
+- [v0.45.0](#v0-45-0) (07/04/2026): Autenticazione singolo utente
+- [v0.44.0](#v0-44-0) (07/04/2026): Funzionalità mancanti completate
+- [v0.43.0](#v0-43-0) (06/04/2026): Controllo qualità
+- [v0.42.0](#v0-42-0) (06/04/2026): Upload file per Oggetti Digitali (porting Paperclip)
+- [v0.41.0](#v0-41-0) (06/04/2026): Oggetti digitali nested (polimorfici) allineati a Ruby
+- [v0.40.0](#v0-40-0) (06/04/2026): CRUD completo Oggetti Digitali (DigitalObject) allineato a Ruby
+- [v0.39.0](#v0-39-0) (06/04/2026): CRUD completo Compilatori (Editor) allineato a Ruby
+- [v0.38.0](#v0-38-0) (06/04/2026): Fix discrepanze Ruby vs Python
+- [v0.37.0](#v0-37-0) (06/04/2026): Refactoring Unit Views (God Object → Handler) + Fix Sc2Form
+- [v0.36.0](#v0-36-0) (06/04/2026): Fix formset, gerarchia unità, lista unità globale e UX albero
+- [v0.35.0](#v0-35-0) (06/04/2026): Albero interattivo e classificazione di massa
+- [v0.34.0](#v0-34-0) (06/04/2026): Titolario di classificazione
+- [v0.33.0](#v0-33-0) (05/04/2026): Autocomplete Select2 per tutte le relazioni
+- [v0.32.0](#v0-32-0) (05/04/2026): CRUD completo Profili documentari + Fix ordine campi anagrafiche
+- [v0.31.0](#v0-31-0) (05/04/2026): CRUD completo Anagrafiche (Anagraphic) allineato a Ruby
+- [v0.30.0](#v0-30-0) (05/04/2026): CRUD completo Voci di indice (Heading) allineato a Ruby
+- [v0.29.0](#v0-29-0) (05/04/2026): CRUD completo Profili istituzionali (Institution) allineato a Ruby
+- [v0.28.0](#v0-28-0) (04/04/2026): CRUD completo Fonti (Source) allineato a Ruby
+- [v0.27.0](#v0-27-0) (04/04/2026): Fix JavaScript Formset e Allineamento Detail Views
+- [v0.26.0](#v0-26-0) (03/04/2026): Allineamento Campi Form e Etichette i18n a Ruby
+- [v0.25.0](#v0-25-0) (03/04/2026): Estremi Cronologici (Archidate)
+- [v0.23.0](#v0-23-0): Allineamento Form Soggetto Conservatore a Ruby
+- [v0.22.0](#v0-22-0) (03/04/2026): Allineamento Form Soggetto Produttore a Ruby
+- [v0.21.0](#v0-21-0) (03/04/2026): Menu Navigazione e Viste Entità di Servizio
+- [v0.20.0](#v0-20-0) (03/04/2026): Fix Sezione Compilatori Unità
+- [I primi passi](#primi-passi) (2 e 3 aprile 2026): dalla v0.1 alla v0.19
 
 ---
+
+<a id="v0-59-0"></a>
 
 ## Rilascio v0.59.0 - Interfaccia più comoda e grafica più sobria (2026-12-23)
 
@@ -28,6 +72,8 @@ Le fasi iniziali (v0.1 - v0.19) sono nella cronologia di git.
 - Elenco delle unità: i comandi stanno su una riga, con le stesse icone della pagina del complesso; si vede più del doppio delle unità.
 
 ---
+
+<a id="v0-58-0"></a>
 
 ## Rilascio v0.58.0 - Tabella e riordino delle unità, maschere come in Ruby (2026-12-23)
 
@@ -99,6 +145,8 @@ Confronto campo per campo con le viste della versione Ruby. Dopo l'aggiornamento
 **Differenze volute da Ruby**: niente contatore che tronca i testi a 1000 caratteri; una riga incompleta si segnala invece di essere scartata.
 
 ---
+
+<a id="v0-57-0"></a>
 
 ## Rilascio v0.57.0 - Dalla v4: ricerca, export e import XML, report, Textile (2026-12-23)
 
@@ -262,6 +310,8 @@ Primo dei quattro punti emersi dal confronto con la 4.0 Ruby della Provincia di 
 
 ---
 
+<a id="v0-56-0"></a>
+
 ## Rilascio v0.56.0 - Sicurezza, ruoli utente, uso offline (2026-12-22)
 
 **Dopo l'aggiornamento** eseguire `python manage.py migrate` (l'eseguibile Windows lo fa da solo).
@@ -296,6 +346,8 @@ Primo dei quattro punti emersi dal confronto con la 4.0 Ruby della Provincia di 
 - 360 test server, 38 E2E, prova del pacchetto Windows.
 
 ---
+
+<a id="v0-55-0"></a>
 
 ## Rilascio v0.55.0 - Installer Windows standalone (.exe) (2026-04-10)
 
@@ -370,6 +422,8 @@ Primo dei quattro punti emersi dal confronto con la 4.0 Ruby della Provincia di 
 
 ---
 
+<a id="v0-54-0"></a>
+
 ## Rilascio v0.54.0 - Select2 ibrido, Export XML (SAN/EAD/METS), Refactor AEF (2026-04-09)
 
 ### Cosa è stato fatto
@@ -415,6 +469,8 @@ aef_exporter/
 | METS XML | ✅ `digital_objects_mets.xml` | Da verificare con Ruby |
 
 ---
+
+<a id="v0-53-0"></a>
 
 ## Rilascio v0.53.0 - Compatibilità AEF Python ↔ Ruby verificata (2026-04-08)
 
@@ -466,6 +522,8 @@ aef_exporter/
 
 ---
 
+<a id="v0-51-0"></a>
+
 ## Rilascio v0.51.0 - Test integrazione avanzati (323 test, +81 nuovi) (2026-04-07)
 
 ### Cosa è stato fatto
@@ -498,6 +556,8 @@ aef_exporter/
 - ✅ **Tree API operations** — rename, move, trash, restore verificati
 
 ---
+
+<a id="v0-50-0"></a>
 
 ## Rilascio v0.50.0 - Suite test completa (242 test, +140 nuovi) (2026-04-07)
 
@@ -551,6 +611,8 @@ La suite test è stata ampliata per coprire tutte le funzionalità del porting P
 - Database di test creato e eliminato automaticamente
 
 ---
+
+<a id="v0-49-0"></a>
 
 ## Rilascio v0.49.0 - Bug fix scoperti dai test completi (2026-04-07)
 
@@ -624,6 +686,8 @@ La suite test è stata ampliata per coprire tutte le funzionalità del porting P
 
 ---
 
+<a id="v0-48-0"></a>
+
 ## Rilascio v0.48.0 - Fix titolario, FontAwesome e pulsanti uniformi (2026-04-07)
 
 ### Cosa è stato fatto
@@ -678,6 +742,8 @@ La suite test è stata ampliata per coprire tutte le funzionalità del porting P
 - Pulsanti: visibili con icone FontAwesome in tutte le liste e detail view
 
 ---
+
+<a id="v0-47-0"></a>
 
 ## Rilascio v0.47.0 - Autocomplete, Lang Select2, Refactor template, Setup e Test completo (2026-04-07)
 
@@ -755,6 +821,8 @@ Trovati e corretti durante il testing:
 
 ---
 
+<a id="v0-46-0"></a>
+
 ## Rilascio v0.46.0 - Export PDF/RTF identico a Ruby (2026-04-07)
 
 ### Cosa è stato fatto nella Fase 44
@@ -825,6 +893,8 @@ Trovati e corretti durante il testing:
 
 ---
 
+<a id="v0-45-0"></a>
+
 ## Rilascio v0.45.0 - Autenticazione singolo utente (2026-04-07)
 
 ### Cosa è stato fatto nella Fase 43
@@ -876,6 +946,8 @@ Trovati e corretti durante il testing:
 - must_change_password persistente fino al cambio password
 
 ---
+
+<a id="v0-44-0"></a>
 
 ## Rilascio v0.44.0 - Funzionalità mancanti completate (2026-04-07)
 
@@ -969,6 +1041,8 @@ Trovati e corretti durante il testing:
 
 ---
 
+<a id="v0-43-0"></a>
+
 ## Rilascio v0.43.0 - Controllo qualità (2026-04-06)
 
 ### Cosa è stato fatto nella Fase 41
@@ -1059,6 +1133,8 @@ Trovati e corretti durante il testing:
 
 ---
 
+<a id="v0-42-0"></a>
+
 ## Rilascio v0.42.0 - Upload file per Oggetti Digitali (porting Paperclip) (2026-04-06)
 
 ### Cosa è stato fatto nella Fase 40c
@@ -1111,6 +1187,8 @@ Trovati e corretti durante il testing:
 
 ---
 
+<a id="v0-41-0"></a>
+
 ## Rilascio v0.41.0 - Oggetti digitali nested (polimorfici) allineati a Ruby (2026-04-06)
 
 ### Cosa è stato fatto nella Fase 40b
@@ -1156,6 +1234,8 @@ Trovati e corretti durante il testing:
 - Lista globale: funziona per oggetti standalone senza entità padre
 
 ---
+
+<a id="v0-40-0"></a>
 
 ## Rilascio v0.40.0 - CRUD completo Oggetti Digitali (DigitalObject) allineato a Ruby (2026-04-06)
 
@@ -1208,6 +1288,8 @@ Trovati e corretti durante il testing:
 
 ---
 
+<a id="v0-39-0"></a>
+
 ## Rilascio v0.39.0 - CRUD completo Compilatori (Editor) allineato a Ruby (2026-04-06)
 
 ### Cosa è stato fatto nella Fase 39
@@ -1249,6 +1331,8 @@ Trovati e corretti durante il testing:
 - `python manage.py check` — Nessun errore
 
 ---
+
+<a id="v0-38-0"></a>
 
 ## Rilascio v0.38.0 - Fix discrepanze Ruby vs Python (2026-04-06)
 
@@ -1312,6 +1396,8 @@ Trovati e corretti durante il testing:
 
 ---
 
+<a id="v0-37-0"></a>
+
 ## Rilascio v0.37.0 - Refactoring Unit Views (God Object → Handler) + Fix Sc2Form (2026-04-06)
 
 ### Cosa è stato fatto nella Fase 37
@@ -1369,21 +1455,7 @@ Trovati e corretti durante il testing:
 
 ---
 
-## Discrepanze note (documentate 2026-04-06)
-
-Le seguenti funzionalità sono dichiarate "complete" o "100%" nei file markdown ma **non sono implementate** nell'interfaccia web:
-
-| Dichiarazione | Realtà | File |
-|--------------|--------|------|
-| "Menu Navigazione 100% allineato a Ruby" | Mancano: Report, Esporta, Gestione utenti/gruppi | `base.html` |
-| "Viste Entità di Servizio 100%" | Editor e DigitalObject hanno CRUD completo | `entities.py` |
-| "Biografie ed Eventi UI" | Modelli e admin inlines esistono, campo `history` presente nei form Fond/Creator (come Ruby) | Nessun form dedicato necessario |
-| "Esportazione 60%" | Solo PDF/DOCX base per fondi; nessun export unità, AEF, CSV | `export_utils.py` (106 righe) |
-| "Detail Views 100%" | Manca: storico modifiche, log compilatori | Template detail |
-| "Controllo qualità" | ✅ Implementato v0.43.0 | `quality_checks.py` |
-| "TOTALE ~97%" | Più realistico: ~90-92% | — |
-
----
+<a id="v0-36-0"></a>
 
 ## Rilascio v0.36.0 - Fix formset, gerarchia unità, lista unità globale e UX albero (2026-04-06)
 
@@ -1540,6 +1612,8 @@ def get_success_url(self):
 
 ---
 
+<a id="v0-35-0"></a>
+
 ## Rilascio v0.35.0 - Albero interattivo e classificazione di massa (2026-04-06)
 
 ### Cosa è stato fatto nella Fase 35
@@ -1616,6 +1690,8 @@ def get_success_url(self):
 
 ---
 
+<a id="v0-34-0"></a>
+
 ## Rilascio v0.34.0 - Titolario di classificazione (2026-04-06)
 
 ### Cosa è stato fatto nella Fase 34
@@ -1682,6 +1758,8 @@ def get_success_url(self):
 
 ---
 
+<a id="v0-33-0"></a>
+
 ## Rilascio v0.33.0 - Autocomplete Select2 per tutte le relazioni (2026-04-05)
 
 ### Cosa è stato fatto nella Fase 33
@@ -1731,6 +1809,8 @@ def get_success_url(self):
 
 ---
 
+<a id="v0-32-0"></a>
+
 ## Rilascio v0.32.0 - CRUD completo Profili documentari + Fix ordine campi anagrafiche (2026-04-05)
 
 ### Cosa è stato fatto nella Fase 32
@@ -1778,6 +1858,8 @@ def get_success_url(self):
 
 ---
 
+<a id="v0-31-0"></a>
+
 ## Rilascio v0.31.0 - CRUD completo Anagrafiche (Anagraphic) allineato a Ruby (2026-04-05)
 
 ### Cosa è stato fatto nella Fase 31
@@ -1796,6 +1878,8 @@ def get_success_url(self):
 
 ---
 
+<a id="v0-30-0"></a>
+
 ## Rilascio v0.30.0 - CRUD completo Voci di indice (Heading) allineato a Ruby (2026-04-05)
 
 ### Cosa è stato fatto nella Fase 30
@@ -1813,6 +1897,8 @@ def get_success_url(self):
 - `python manage.py runserver` — Server si avvia correttamente
 
 ---
+
+<a id="v0-29-0"></a>
 
 ## Rilascio v0.29.0 - CRUD completo Profili istituzionali (Institution) allineato a Ruby (2026-04-05)
 
@@ -1873,6 +1959,8 @@ class InstitutionEditor(models.Model):
 - Layout tabella corretto: campi affiancati
 
 ---
+
+<a id="v0-28-0"></a>
 
 ## Rilascio v0.28.0 - CRUD completo Fonti (Source) allineato a Ruby (2026-04-04)
 
@@ -1959,95 +2047,7 @@ Template labels convertiti a `{{ form.field.label }}`:
 
 ---
 
-## Rilascio v0.26.0 - Allineamento Campi Form e Etichette i18n a Ruby (2026-04-03)
-
-### Cosa è stato fatto nella Fase 26
-
-#### 1. Confronto sistematico Ruby vs Python
-- Analizzati tutti i form Ruby (`app/views/*/_form.html.erb`, partials)
-- Analizzati tutti i form Python (`archive/forms/*.py`, `archive/templates/archive/*_form.html`)
-- Confronto campo per campo con etichette da `config/locales/it.yml`
-- Report completo in `RUBY_VS_PYTHON_COMPARISON.md`
-
-#### 2. Modelli Aggiunti/Corretti
-- **Sc2AttributionReason** — modello mancante (nested dentro Sc2Author), migrazione `0016`
-- **UnitOtherReferenceNumber** — aggiunti campi `qualifier` e `note`, migrazione `0017`
-
-#### 3. Campi Aggiunti ai Form
-**Fond:**
-- `arrangement_note` ("Nota dell'archivista")
-
-**Unit (14 campi):**
-- `given_title` (checkbox "Attribuito")
-- `extent` ("Consistenza")
-- `arrangement_note` ("Nota dell'archivista")
-- `tmp_reference_number`, `tmp_reference_string` ("Segnatura provvisoria")
-- `folder_number` ("Busta"), `file_number` ("Fascicolo")
-- `related_materials` ("Documentazione collegata")
-- `preservation_note` ("Note sullo stato di conservazione")
-- `restoration` ("Restauri")
-- `note` ("Appunti di servizio")
-- `physical_container_type`, `physical_container_title`, `physical_container_number`
-
-**Unit Formset:**
-- `unit_urls` (formset URL)
-- `unit_identifiers` (formset Identificativi)
-- `fe_fract_land_parcels` (Frazionamenti particelle fondiarie)
-- `fe_fract_edil_parcels` (Frazionamenti particelle edilizie)
-
-**Creator:**
-- `creator_legal_statuses` formset ("Condizione giuridica")
-
-#### 4. Etichette Allineate a Ruby i18n
-Da `config/locales/it.yml`:
-- `unit_type` → "Tipologia" (era "Tipo unità")
-- `extent` (Unit) → "Consistenza"
-- `extent` (Fond) → "Consistenza archivistica"
-- `arrangement_note` → "Nota dell'archivista"
-- `given_title` → "Attribuito"
-- `access_condition` → "Accesso" (era "Condizione di accesso")
-- `use_condition` → "Riproduzione" (era "Condizione d'uso")
-- `physical_description` → "Descrizione estrinseca" (era "Descrizione fisica")
-- `preservation_note` → "Note sullo stato di conservazione"
-- `restoration` → "Restauri"
-- `note` (Unit) → "Appunti di servizio"
-- `residence` (Creator) → "Sede" (era "Residenza")
-- `history` (Fond) → "Storia archivistica" (era "Storia del Fondo")
-
-#### 5. Custodian editing_type Fix
-**Prima:** hardcoded 2 opzioni (`c`/`r`)
-**Dopo:** `ChoiceField` popolato da vocabolario `editors.editing_type` (7 termini)
-
-#### 6. File Modificati
-- `archimista_python/archive/models/sc2.py` — aggiunto Sc2AttributionReason
-- `archimista_python/archive/models/extensions.py` — aggiunti qualifier/note a UnitOtherReferenceNumber
-- `archimista_python/archive/models/__init__.py` — export Sc2AttributionReason
-- `archimista_python/archive/forms/fond.py` — aggiunto arrangement_note
-- `archimista_python/archive/forms/unit.py` — 14 campi + UnitOtherReferenceNumberForm aggiornato
-- `archimista_python/archive/forms/creator.py` — CreatorLegalStatusFormSet
-- `archimista_python/archive/forms/custodian.py` — editing_type da vocabolario
-- `archimista_python/archive/forms/sc2.py` — Sc2AttributionReasonForm, Sc2CommissionNameForm
-- `archimista_python/archive/forms/fe.py` — FeFractLandParcelForm, FeFractEdilParcelForm + formset
-- `archimista_python/archive/forms/__init__.py` — export nuovi form/formset
-- `archimista_python/archive/views/unit.py` — nuovi formset in create/update
-- `archimista_python/archive/views/creator.py` — creator_legal_statuses_formset
-- `archimista_python/archive/templates/archive/fond_form.html` — arrangement_note, label corrette
-- `archimista_python/archive/templates/archive/units/partials/_tab_description.html` — 14 campi + formset
-- `archimista_python/archive/templates/archive/units/partials/_tab_physical.html` — 6 campi + sezioni
-- `archimista_python/archive/templates/archive/units/partials/_tab_access.html` — label i18n
-- `archimista_python/archive/templates/archive/units/partials/_tab_sources.html` — 3/3
-- `archimista_python/archive/templates/archive/units/partials/_tab_editors.html` — 4 header colonne
-- `archimista_python/archive/templates/archive/unit_form.html` — JS per nuovi formset
-- `archimista_python/archive/templates/archive/creator_form.html` — condizione giuridica formset
-
-### Risultati della Validazione
-- `python manage.py check` — Nessun errore
-- `python manage.py migrate` — Migrazioni 0016 e 0017 applicate
-- `python manage.py runserver` — Server si avvia correttamente
-- Tutti i 26+ campi mancanti ora presenti
-- Tutte le etichette allineate a Ruby i18n
-
----
+<a id="v0-27-0"></a>
 
 ## Rilascio v0.27.0 - Fix JavaScript Formset e Allineamento Detail Views (2026-04-04)
 
@@ -2161,6 +2161,100 @@ Campi aggiunti alla vista di lettura:
 
 ---
 
+<a id="v0-26-0"></a>
+
+## Rilascio v0.26.0 - Allineamento Campi Form e Etichette i18n a Ruby (2026-04-03)
+
+### Cosa è stato fatto nella Fase 26
+
+#### 1. Confronto sistematico Ruby vs Python
+- Analizzati tutti i form Ruby (`app/views/*/_form.html.erb`, partials)
+- Analizzati tutti i form Python (`archive/forms/*.py`, `archive/templates/archive/*_form.html`)
+- Confronto campo per campo con etichette da `config/locales/it.yml`
+- Report completo in `RUBY_VS_PYTHON_COMPARISON.md`
+
+#### 2. Modelli Aggiunti/Corretti
+- **Sc2AttributionReason** — modello mancante (nested dentro Sc2Author), migrazione `0016`
+- **UnitOtherReferenceNumber** — aggiunti campi `qualifier` e `note`, migrazione `0017`
+
+#### 3. Campi Aggiunti ai Form
+**Fond:**
+- `arrangement_note` ("Nota dell'archivista")
+
+**Unit (14 campi):**
+- `given_title` (checkbox "Attribuito")
+- `extent` ("Consistenza")
+- `arrangement_note` ("Nota dell'archivista")
+- `tmp_reference_number`, `tmp_reference_string` ("Segnatura provvisoria")
+- `folder_number` ("Busta"), `file_number` ("Fascicolo")
+- `related_materials` ("Documentazione collegata")
+- `preservation_note` ("Note sullo stato di conservazione")
+- `restoration` ("Restauri")
+- `note` ("Appunti di servizio")
+- `physical_container_type`, `physical_container_title`, `physical_container_number`
+
+**Unit Formset:**
+- `unit_urls` (formset URL)
+- `unit_identifiers` (formset Identificativi)
+- `fe_fract_land_parcels` (Frazionamenti particelle fondiarie)
+- `fe_fract_edil_parcels` (Frazionamenti particelle edilizie)
+
+**Creator:**
+- `creator_legal_statuses` formset ("Condizione giuridica")
+
+#### 4. Etichette Allineate a Ruby i18n
+Da `config/locales/it.yml`:
+- `unit_type` → "Tipologia" (era "Tipo unità")
+- `extent` (Unit) → "Consistenza"
+- `extent` (Fond) → "Consistenza archivistica"
+- `arrangement_note` → "Nota dell'archivista"
+- `given_title` → "Attribuito"
+- `access_condition` → "Accesso" (era "Condizione di accesso")
+- `use_condition` → "Riproduzione" (era "Condizione d'uso")
+- `physical_description` → "Descrizione estrinseca" (era "Descrizione fisica")
+- `preservation_note` → "Note sullo stato di conservazione"
+- `restoration` → "Restauri"
+- `note` (Unit) → "Appunti di servizio"
+- `residence` (Creator) → "Sede" (era "Residenza")
+- `history` (Fond) → "Storia archivistica" (era "Storia del Fondo")
+
+#### 5. Custodian editing_type Fix
+**Prima:** hardcoded 2 opzioni (`c`/`r`)
+**Dopo:** `ChoiceField` popolato da vocabolario `editors.editing_type` (7 termini)
+
+#### 6. File Modificati
+- `archimista_python/archive/models/sc2.py` — aggiunto Sc2AttributionReason
+- `archimista_python/archive/models/extensions.py` — aggiunti qualifier/note a UnitOtherReferenceNumber
+- `archimista_python/archive/models/__init__.py` — export Sc2AttributionReason
+- `archimista_python/archive/forms/fond.py` — aggiunto arrangement_note
+- `archimista_python/archive/forms/unit.py` — 14 campi + UnitOtherReferenceNumberForm aggiornato
+- `archimista_python/archive/forms/creator.py` — CreatorLegalStatusFormSet
+- `archimista_python/archive/forms/custodian.py` — editing_type da vocabolario
+- `archimista_python/archive/forms/sc2.py` — Sc2AttributionReasonForm, Sc2CommissionNameForm
+- `archimista_python/archive/forms/fe.py` — FeFractLandParcelForm, FeFractEdilParcelForm + formset
+- `archimista_python/archive/forms/__init__.py` — export nuovi form/formset
+- `archimista_python/archive/views/unit.py` — nuovi formset in create/update
+- `archimista_python/archive/views/creator.py` — creator_legal_statuses_formset
+- `archimista_python/archive/templates/archive/fond_form.html` — arrangement_note, label corrette
+- `archimista_python/archive/templates/archive/units/partials/_tab_description.html` — 14 campi + formset
+- `archimista_python/archive/templates/archive/units/partials/_tab_physical.html` — 6 campi + sezioni
+- `archimista_python/archive/templates/archive/units/partials/_tab_access.html` — label i18n
+- `archimista_python/archive/templates/archive/units/partials/_tab_sources.html` — 3/3
+- `archimista_python/archive/templates/archive/units/partials/_tab_editors.html` — 4 header colonne
+- `archimista_python/archive/templates/archive/unit_form.html` — JS per nuovi formset
+- `archimista_python/archive/templates/archive/creator_form.html` — condizione giuridica formset
+
+### Risultati della Validazione
+- `python manage.py check` — Nessun errore
+- `python manage.py migrate` — Migrazioni 0016 e 0017 applicate
+- `python manage.py runserver` — Server si avvia correttamente
+- Tutti i 26+ campi mancanti ora presenti
+- Tutte le etichette allineate a Ruby i18n
+
+---
+
+<a id="v0-25-0"></a>
+
 ## Rilascio v0.25.0 - Estremi Cronologici (Archidate) (2026-04-03)
 
 ### Cosa è stato fatto nella Fase 25
@@ -2226,157 +2320,72 @@ prova/data.json:
 
 ---
 
-## Rilascio v0.20.0 - Fix Sezione Compilatori Unità (2026-04-03)
+<a id="v0-23-0"></a>
 
-### Cosa è stato fatto nella Fase 20
+## Rilascio v0.23.0 - Allineamento Form Soggetto Conservatore a Ruby
 
-#### 1. Problemi Riscontrati
+### Problema
+L'interfaccia Python dei soggetti conservatori era molto diversa da quella Ruby. I tab erano organizzati in modo diverso (Dati generali, Nomi, Identificativi, Contatti, Edifici, Possessori, URL invece di Identificazione, Descrizione, Accesso, Sedi, Relazioni, Fonti, Compilatori). La denominazione principale era gestita come formset invece che come form separato. Mancavano le relazioni con fondi.
 
-**A. Prefisso formset sbagliato**
-- Django formset usa `unit_editors` (plurale) come prefisso
-- Template e JS usavano `unit_editor` (singolare)
-- Conseguenza: JS non trovava il management form, nessun link "Aggiungi compilatore" visibile
+### Soluzione
 
-**B. Campo `id` mancante nel template**
-- Il formset inline ha bisogno della PK per identificare i record esistenti
-- Senza `{{ form_item.id }}`, il salvataggio falliva con errore "This field is required"
+#### 1. Form completamente riscritto (7 tab come Ruby)
+- **Identificazione**: condizione giuridica, macrotipologia, pubblicato, denominazione principale (form singolo), altre denominazioni (formset), cenni storici, contatti (formset), referente, enti titolari (formset), collegamenti URL (formset), codici identificativi (formset)
+- **Descrizione**: patrimonio, politiche di gestione, struttura amministrativa
+- **Accesso**: orari e indicazioni per l'accesso, servizi
+- **Sedi**: edifici con denominazione, tipologia, indirizzo, comune, CAP, nazione, descrizione (formset)
+- **Relazioni**: fondi collegati (RelCustodianFond formset)
+- **Fonti**: fonti collegate (RelCustodianSource formset)
+- **Compilatori**: nome, qualificatore, tipo compilazione (dropdown), data (formset)
 
-**C. `editing_type` come testo libero**
-- Era `TextInput`, non dropdown da vocabolario
-- Ruby usa `terms_select(f, "editors.editing_type", ...)`
+#### 2. Denominazione principale separata
+- Creato `CustodianPreferredNameForm` — form singolo per il nome preferito
+- `CustodianNameFormSet` — formset solo per le altre denominazioni
+- Viste aggiornate per gestire entrambi
 
-**D. Formset con `extra=1`**
-- Mostrava sempre una riga vuota extra
-- Ruby mostra solo i compilatori esistenti + link "Aggiungi"
+#### 3. Detail view allineata a Ruby
+- Sezioni in lettura: Identificazione, Descrizione, Accesso, Sedi, Relazioni, Fonti, Compilatori
+- Tabelle `table-show` come Ruby
+- Link a fondi e fonti
 
-#### 2. Vocabolario `editors.editing_type` Allineato
+#### 4. List view allineata a Ruby
+- Ricerca per denominazione
+- Stato pubblicato visibile
+- Pagination
+- Link a modifica/mostra/elimina
 
-**Prima:** 3 termini generici ("Compilazione completa", "Compilazione parziale", "Revisione").
+#### 5. Model updates
+- Proprietà `fonds`, `sources`, `preferred_name`, `other_names`, `display_name`
+- Relazioni ManyToMany through `RelCustodianFond` e `RelCustodianSource`
 
-**Dopo:** 7 termini esatti da Ruby (vocabulary_id: 25):
-- aggiornamento scheda, inserimento dati, integrazione successiva, prima redazione, revisione, rielaborazione, schedatura
+#### 6. Form e Viste
+- `CustodianForm` aggiornato (rimosso campo `owner` diretto)
+- Aggiunto `CustodianPreferredNameForm`, `RelCustodianFondForm` e formset
+- `CustodianCreateView` e `CustodianUpdateView` riscritte
+- Pattern `is_valid()` prima di `save()` per tutti i formset
+- Contesto con `fonds_list` e `sources_list`
 
-#### 3. Form e Formset Aggiornati
-
-**UnitEditorForm:**
-- `editing_type` cambiato da `TextInput` a `ChoiceField` con `(term_value, term_value)`
-- Il modello ha `editing_type = CharField`, quindi il match è diretto sul testo
-
-**UnitEditorFormSet:**
-- `extra=1` → `extra=0` (solo record esistenti)
-
-#### 4. Template Riscritto
-
-**`_tab_editors.html`:**
-- Da card statiche a righe inline con etichette di colonna
-- Aggiunto `{{ form_item.id }}` nascosto
-- Template `<template id="unit_editors-empty-template">` per nuove righe con opzioni dropdown
-- Prefisso corretto: `unit_editors-` (plurale)
-
-#### 5. JavaScript Dedicato
-
-**`setupEditorFormset()`:**
-- Prefisso `unit_editors` (plurale)
-- Usa il template vuoto per nuove righe (non clona dati esistenti)
-- Link testuale "Aggiungi compilatore" (come Ruby)
-- Mostra etichette di colonna solo quando serve
-
-#### 6. Viste Aggiornate
-
-- `editing_type_terms` passato al context in UnitCreateView e UnitUpdateView (GET/POST)
+#### 7. File Modificati
+- `archimista_python/archive/forms/custodian.py` — Riscritto con PreferredNameForm, RelCustodianFondForm, editing_type dropdown
+- `archimista_python/archive/forms/__init__.py` — Aggiornati export
+- `archimista_python/archive/views/custodian.py` — Riscritto con gestione nome preferito, tutti i formset
+- `archimista_python/archive/models/core.py` — Aggiunte proprietà fonds, sources, preferred_name, display_name
+- `archimista_python/archive/templates/archive/custodian_form.html` — Riscritto completamente (7 tab, formset completi, relazioni)
+- `archimista_python/archive/templates/archive/custodian_detail.html` — Riscritto con sezioni in lettura allineate a Ruby
+- `archimista_python/archive/templates/archive/custodian_list.html` — Riscritto con ricerca, pagination, stato pubblicato
 
 ### Risultati della Validazione
 - `python manage.py check` — Nessun errore
-- Dropdown pre-selezionato correttamente in modifica
-- Salvataggio editing_type e edited_at funziona
-- Link "Aggiungi compilatore" visibile e funzionante
-- Nuove righe create vuote dal template (non clonate)
+- Template syntax — Tutti OK
+- Form soggetto conservatore con 7 tab allineati a Ruby
+- Denominazione principale separata
+- Relazioni con fondi e fonti funzionanti
+- Formset "Aggiungi" funzionanti per tutti i 9 formset
+- Capitalizzazione italiana in tutti i label
 
 ---
 
-## Rilascio v0.21.0 - Menu Navigazione e Viste Entità di Servizio (2026-04-03)
-
-### Cosa è stato fatto nella Fase 21
-
-#### 1. Problema Riscontrato
-
-La navbar Python aveva solo 4 link: Esplora, Visualizzazione albero, Importa AEF, Nuovo fondo.
-Le entità di servizio (Fonti, Compilatori, Progetti, ecc.) erano accessibili solo digitando l'URL a mano o tramite Django Admin.
-
-In Ruby, la navbar (`_navbar.html.erb`) ha due dropdown:
-- **Schede**: Complessi archivistici, Soggetti produttori, Soggetti conservatori, Fonti, Oggetti digitali, Profili istituzionali, Profili documentari, Progetti, Compilatori
-- **Strumenti**: Voci di indice, Anagrafiche, Controllo qualità, Report, Importa, Esporta, Gestione utenti/gruppi
-
-#### 2. Navbar Aggiornata (`base.html`)
-
-**Menu "Schede"** (dropdown Bootstrap):
-- Complessi archivistici → FondListView
-- Soggetti produttori → CreatorListView (già esistente)
-- Soggetti conservatori → CustodianListView (già esistente)
-- Fonti → SourceListView (nuovo)
-- Oggetti digitali → DigitalObjectListView (nuovo)
-- Profili istituzionali → InstitutionListView (nuovo)
-- Profili documentari → DocumentFormListView (nuovo)
-- Progetti → ProjectListView (nuovo)
-- Compilatori → EditorListView (nuovo)
-
-**Menu "Strumenti"** (dropdown Bootstrap):
-- Voci di indice → HeadingListView (nuovo)
-- Anagrafiche → AnagraphicListView (nuovo)
-- Importa AEF → ImportAEFView (già esistente)
-
-**Azioni rapide**: Albero, Nuovo fondo
-
-#### 3. Viste Create (`views/entities.py`)
-
-16 viste (ListView + DetailView per 8 entità):
-- Source, Institution, DocumentForm, Project, Editor, DigitalObject, Heading, Anagraphic
-
-Tutte con:
-- `paginate_by = 50`
-- `context_object_name` plurale
-- Template dedicati
-
-#### 4. Template Creati
-
-16 template (list + detail per ogni entità):
-- `source_list.html`, `source_detail.html`
-- `institution_list.html`, `institution_detail.html`
-- `document_form_list.html`, `document_form_detail.html`
-- `project_list.html`, `project_detail.html`
-- `editor_list.html`, `editor_detail.html`
-- `digital_object_list.html`, `digital_object_detail.html`
-- `heading_list.html`, `heading_detail.html`
-- `anagraphic_list.html`, `anagraphic_detail.html`
-
-Ogni lista ha:
-- Tabella con colonne pertinenti
-- Link "Dettagli" per riga
-- Messaggio "Nessun elemento presente"
-
-Ogni dettaglio ha:
-- Tabella campi/valori
-- Link "Torna alla lista"
-
-#### 5. URL Aggiunti (`urls.py`)
-
-16 nuovi URL pattern:
-- `/sources/`, `/sources/<pk>/`
-- `/institutions/`, `/institutions/<pk>/`
-- `/document-forms/`, `/document-forms/<pk>/`
-- `/projects/`, `/projects/<pk>/`
-- `/editors/`, `/editors/<pk>/`
-- `/digital-objects/`, `/digital-objects/<pk>/`
-- `/headings/`, `/headings/<pk>/`
-- `/anagraphics/`, `/anagraphics/<pk>/`
-
-### Risultati della Validazione
-- `python manage.py check` — Nessun errore
-- `python manage.py show_urls` — 42 route totali (escluso admin)
-- Navbar con dropdown funzionante
-- Tutte le pagine list/detail accessibili dal menu
-
----
+<a id="v0-22-0"></a>
 
 ## Rilascio v0.22.0 - Allineamento Form Soggetto Produttore a Ruby (2026-04-03)
 
@@ -2474,63 +2483,192 @@ stato, regione, ente pubblico territoriale, ente funzionale territoriale, ente e
 
 ---
 
-## v0.23.0 — Allineamento Form Soggetto Conservatore a Ruby
+<a id="v0-21-0"></a>
 
-### Problema
-L'interfaccia Python dei soggetti conservatori era molto diversa da quella Ruby. I tab erano organizzati in modo diverso (Dati generali, Nomi, Identificativi, Contatti, Edifici, Possessori, URL invece di Identificazione, Descrizione, Accesso, Sedi, Relazioni, Fonti, Compilatori). La denominazione principale era gestita come formset invece che come form separato. Mancavano le relazioni con fondi.
+## Rilascio v0.21.0 - Menu Navigazione e Viste Entità di Servizio (2026-04-03)
 
-### Soluzione
+### Cosa è stato fatto nella Fase 21
 
-#### 1. Form completamente riscritto (7 tab come Ruby)
-- **Identificazione**: condizione giuridica, macrotipologia, pubblicato, denominazione principale (form singolo), altre denominazioni (formset), cenni storici, contatti (formset), referente, enti titolari (formset), collegamenti URL (formset), codici identificativi (formset)
-- **Descrizione**: patrimonio, politiche di gestione, struttura amministrativa
-- **Accesso**: orari e indicazioni per l'accesso, servizi
-- **Sedi**: edifici con denominazione, tipologia, indirizzo, comune, CAP, nazione, descrizione (formset)
-- **Relazioni**: fondi collegati (RelCustodianFond formset)
-- **Fonti**: fonti collegate (RelCustodianSource formset)
-- **Compilatori**: nome, qualificatore, tipo compilazione (dropdown), data (formset)
+#### 1. Problema Riscontrato
 
-#### 2. Denominazione principale separata
-- Creato `CustodianPreferredNameForm` — form singolo per il nome preferito
-- `CustodianNameFormSet` — formset solo per le altre denominazioni
-- Viste aggiornate per gestire entrambi
+La navbar Python aveva solo 4 link: Esplora, Visualizzazione albero, Importa AEF, Nuovo fondo.
+Le entità di servizio (Fonti, Compilatori, Progetti, ecc.) erano accessibili solo digitando l'URL a mano o tramite Django Admin.
 
-#### 3. Detail view allineata a Ruby
-- Sezioni in lettura: Identificazione, Descrizione, Accesso, Sedi, Relazioni, Fonti, Compilatori
-- Tabelle `table-show` come Ruby
-- Link a fondi e fonti
+In Ruby, la navbar (`_navbar.html.erb`) ha due dropdown:
+- **Schede**: Complessi archivistici, Soggetti produttori, Soggetti conservatori, Fonti, Oggetti digitali, Profili istituzionali, Profili documentari, Progetti, Compilatori
+- **Strumenti**: Voci di indice, Anagrafiche, Controllo qualità, Report, Importa, Esporta, Gestione utenti/gruppi
 
-#### 4. List view allineata a Ruby
-- Ricerca per denominazione
-- Stato pubblicato visibile
-- Pagination
-- Link a modifica/mostra/elimina
+#### 2. Navbar Aggiornata (`base.html`)
 
-#### 5. Model updates
-- Proprietà `fonds`, `sources`, `preferred_name`, `other_names`, `display_name`
-- Relazioni ManyToMany through `RelCustodianFond` e `RelCustodianSource`
+**Menu "Schede"** (dropdown Bootstrap):
+- Complessi archivistici → FondListView
+- Soggetti produttori → CreatorListView (già esistente)
+- Soggetti conservatori → CustodianListView (già esistente)
+- Fonti → SourceListView (nuovo)
+- Oggetti digitali → DigitalObjectListView (nuovo)
+- Profili istituzionali → InstitutionListView (nuovo)
+- Profili documentari → DocumentFormListView (nuovo)
+- Progetti → ProjectListView (nuovo)
+- Compilatori → EditorListView (nuovo)
 
-#### 6. Form e Viste
-- `CustodianForm` aggiornato (rimosso campo `owner` diretto)
-- Aggiunto `CustodianPreferredNameForm`, `RelCustodianFondForm` e formset
-- `CustodianCreateView` e `CustodianUpdateView` riscritte
-- Pattern `is_valid()` prima di `save()` per tutti i formset
-- Contesto con `fonds_list` e `sources_list`
+**Menu "Strumenti"** (dropdown Bootstrap):
+- Voci di indice → HeadingListView (nuovo)
+- Anagrafiche → AnagraphicListView (nuovo)
+- Importa AEF → ImportAEFView (già esistente)
 
-#### 7. File Modificati
-- `archimista_python/archive/forms/custodian.py` — Riscritto con PreferredNameForm, RelCustodianFondForm, editing_type dropdown
-- `archimista_python/archive/forms/__init__.py` — Aggiornati export
-- `archimista_python/archive/views/custodian.py` — Riscritto con gestione nome preferito, tutti i formset
-- `archimista_python/archive/models/core.py` — Aggiunte proprietà fonds, sources, preferred_name, display_name
-- `archimista_python/archive/templates/archive/custodian_form.html` — Riscritto completamente (7 tab, formset completi, relazioni)
-- `archimista_python/archive/templates/archive/custodian_detail.html` — Riscritto con sezioni in lettura allineate a Ruby
-- `archimista_python/archive/templates/archive/custodian_list.html` — Riscritto con ricerca, pagination, stato pubblicato
+**Azioni rapide**: Albero, Nuovo fondo
+
+#### 3. Viste Create (`views/entities.py`)
+
+16 viste (ListView + DetailView per 8 entità):
+- Source, Institution, DocumentForm, Project, Editor, DigitalObject, Heading, Anagraphic
+
+Tutte con:
+- `paginate_by = 50`
+- `context_object_name` plurale
+- Template dedicati
+
+#### 4. Template Creati
+
+16 template (list + detail per ogni entità):
+- `source_list.html`, `source_detail.html`
+- `institution_list.html`, `institution_detail.html`
+- `document_form_list.html`, `document_form_detail.html`
+- `project_list.html`, `project_detail.html`
+- `editor_list.html`, `editor_detail.html`
+- `digital_object_list.html`, `digital_object_detail.html`
+- `heading_list.html`, `heading_detail.html`
+- `anagraphic_list.html`, `anagraphic_detail.html`
+
+Ogni lista ha:
+- Tabella con colonne pertinenti
+- Link "Dettagli" per riga
+- Messaggio "Nessun elemento presente"
+
+Ogni dettaglio ha:
+- Tabella campi/valori
+- Link "Torna alla lista"
+
+#### 5. URL Aggiunti (`urls.py`)
+
+16 nuovi URL pattern:
+- `/sources/`, `/sources/<pk>/`
+- `/institutions/`, `/institutions/<pk>/`
+- `/document-forms/`, `/document-forms/<pk>/`
+- `/projects/`, `/projects/<pk>/`
+- `/editors/`, `/editors/<pk>/`
+- `/digital-objects/`, `/digital-objects/<pk>/`
+- `/headings/`, `/headings/<pk>/`
+- `/anagraphics/`, `/anagraphics/<pk>/`
 
 ### Risultati della Validazione
 - `python manage.py check` — Nessun errore
-- Template syntax — Tutti OK
-- Form soggetto conservatore con 7 tab allineati a Ruby
-- Denominazione principale separata
-- Relazioni con fondi e fonti funzionanti
-- Formset "Aggiungi" funzionanti per tutti i 9 formset
-- Capitalizzazione italiana in tutti i label
+- `python manage.py show_urls` — 42 route totali (escluso admin)
+- Navbar con dropdown funzionante
+- Tutte le pagine list/detail accessibili dal menu
+
+---
+
+<a id="v0-20-0"></a>
+
+## Rilascio v0.20.0 - Fix Sezione Compilatori Unità (2026-04-03)
+
+### Cosa è stato fatto nella Fase 20
+
+#### 1. Problemi Riscontrati
+
+**A. Prefisso formset sbagliato**
+- Django formset usa `unit_editors` (plurale) come prefisso
+- Template e JS usavano `unit_editor` (singolare)
+- Conseguenza: JS non trovava il management form, nessun link "Aggiungi compilatore" visibile
+
+**B. Campo `id` mancante nel template**
+- Il formset inline ha bisogno della PK per identificare i record esistenti
+- Senza `{{ form_item.id }}`, il salvataggio falliva con errore "This field is required"
+
+**C. `editing_type` come testo libero**
+- Era `TextInput`, non dropdown da vocabolario
+- Ruby usa `terms_select(f, "editors.editing_type", ...)`
+
+**D. Formset con `extra=1`**
+- Mostrava sempre una riga vuota extra
+- Ruby mostra solo i compilatori esistenti + link "Aggiungi"
+
+#### 2. Vocabolario `editors.editing_type` Allineato
+
+**Prima:** 3 termini generici ("Compilazione completa", "Compilazione parziale", "Revisione").
+
+**Dopo:** 7 termini esatti da Ruby (vocabulary_id: 25):
+- aggiornamento scheda, inserimento dati, integrazione successiva, prima redazione, revisione, rielaborazione, schedatura
+
+#### 3. Form e Formset Aggiornati
+
+**UnitEditorForm:**
+- `editing_type` cambiato da `TextInput` a `ChoiceField` con `(term_value, term_value)`
+- Il modello ha `editing_type = CharField`, quindi il match è diretto sul testo
+
+**UnitEditorFormSet:**
+- `extra=1` → `extra=0` (solo record esistenti)
+
+#### 4. Template Riscritto
+
+**`_tab_editors.html`:**
+- Da card statiche a righe inline con etichette di colonna
+- Aggiunto `{{ form_item.id }}` nascosto
+- Template `<template id="unit_editors-empty-template">` per nuove righe con opzioni dropdown
+- Prefisso corretto: `unit_editors-` (plurale)
+
+#### 5. JavaScript Dedicato
+
+**`setupEditorFormset()`:**
+- Prefisso `unit_editors` (plurale)
+- Usa il template vuoto per nuove righe (non clona dati esistenti)
+- Link testuale "Aggiungi compilatore" (come Ruby)
+- Mostra etichette di colonna solo quando serve
+
+#### 6. Viste Aggiornate
+
+- `editing_type_terms` passato al context in UnitCreateView e UnitUpdateView (GET/POST)
+
+### Risultati della Validazione
+- `python manage.py check` — Nessun errore
+- Dropdown pre-selezionato correttamente in modifica
+- Salvataggio editing_type e edited_at funziona
+- Link "Aggiungi compilatore" visibile e funzionante
+- Nuove righe create vuote dal template (non clonate)
+
+---
+
+## Discrepanze note (documentate 2026-04-06)
+
+Le seguenti funzionalità sono dichiarate "complete" o "100%" nei file markdown ma **non sono implementate** nell'interfaccia web:
+
+| Dichiarazione | Realtà | File |
+|--------------|--------|------|
+| "Menu Navigazione 100% allineato a Ruby" | Mancano: Report, Esporta, Gestione utenti/gruppi | `base.html` |
+| "Viste Entità di Servizio 100%" | Editor e DigitalObject hanno CRUD completo | `entities.py` |
+| "Biografie ed Eventi UI" | Modelli e admin inlines esistono, campo `history` presente nei form Fond/Creator (come Ruby) | Nessun form dedicato necessario |
+| "Esportazione 60%" | Solo PDF/DOCX base per fondi; nessun export unità, AEF, CSV | `export_utils.py` (106 righe) |
+| "Detail Views 100%" | Manca: storico modifiche, log compilatori | Template detail |
+| "Controllo qualità" | ✅ Implementato v0.43.0 | `quality_checks.py` |
+| "TOTALE ~97%" | Più realistico: ~90-92% | — |
+
+---
+
+<a id="primi-passi"></a>
+
+## I primi passi: dalla v0.1 alla v0.19 (2 e 3 aprile 2026)
+
+Qui l'ordine è quello in cui sono avvenuti. Il racconto completo è nel [documento storico](https://github.com/doriansoru/archimista-python/blob/fc7daf956e6f44899a2a0ea2b815c6827f1541e1/markdown_porting/WALKTHROUGH_LEGACY.md), conservato nella cronologia di git.
+
+1. **Fondazione**: il progetto Django e i modelli di base (complessi, unità, produttori, conservatori).
+2. **Relazioni**: oggetti digitali, voci di indice, legami fra le schede.
+3. **Prime maschere**: creare, modificare ed eliminare complessi e unità, con la gerarchia.
+4. **Date, biografie e titolario**.
+5. **Albero e schede specialistiche** (SC2 e ICCD).
+6. **Ricerca ed esportazione** degli inventari.
+7. **Tutti i modelli di Archimista Ruby** e l'importazione degli AEF.
+8. **v0.13.0 e v0.14.0**: maschere e vocabolari allineati a Ruby.
+9. **v0.15.0**: i campi delle schede speciali compaiono secondo il tipo di unità.
+10. **v0.16.0 e v0.17.0**: codice diviso in moduli e cartelle riordinate.
+11. **v0.18.0 e v0.19.0**: correzioni ai campi, alle maschere e ai vocabolari.

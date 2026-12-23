@@ -2,5 +2,5 @@
 
 Il contenuto di questo documento è ora qui:
 
-- **[CHANGELOG.md](CHANGELOG.md)** — Release recenti (v0.20 - v0.32)
-- Fasi iniziali (v0.1 - v0.19): nella cronologia di git
+- **[CHANGELOG.md](CHANGELOG.md)** — Tutte le versioni, dalla più recente
+- Fasi iniziali (v0.1 - v0.19): in fondo allo stesso file
