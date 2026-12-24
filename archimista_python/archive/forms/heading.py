@@ -19,9 +19,8 @@ class HeadingForm(forms.ModelForm):
 
     class Meta:
         model = Heading
-        fields = ['heading_type', 'name', 'dates', 'qualifier']
+        fields = ['name', 'dates', 'qualifier']
         widgets = {
-            'heading_type': forms.HiddenInput(),  # Campo DB nascosto, sincronizzato con term
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'dates': forms.TextInput(attrs={'class': 'form-control'}),
             'qualifier': forms.TextInput(attrs={'class': 'form-control'}),
@@ -39,25 +38,25 @@ class HeadingForm(forms.ModelForm):
             vocabulary__name='headings.heading_type'
         ).order_by('position')
 
-        # Pre-seleziona il termine corrente se heading_type è impostato
-        if self.instance and self.instance.pk and self.instance.heading_type:
-            try:
-                term = Term.objects.filter(
-                    vocabulary__name='headings.heading_type',
-                    term_value=self.instance.heading_type
-                ).first()
-                if term:
-                    self.fields['heading_type_term'].initial = term.pk
-            except Exception:
-                pass
+        # Una tipologia fuori elenco (importata) si legge nella prima voce e resta finché non si sceglie altro
+        self.off_list = False
+        if self.instance.pk and self.instance.heading_type:
+            field = self.fields['heading_type_term']
+            term = field.queryset.filter(term_value=self.instance.heading_type).first()
+            if term:
+                field.initial = term.pk
+            else:
+                self.off_list = True
+                field.empty_label = f'{self.instance.heading_type} (fuori elenco)'
 
     def save(self, commit=True):
         instance = super().save(commit=False)
 
-        # Sincronizza heading_type con heading_type_term
         term = self.cleaned_data.get('heading_type_term')
         if term:
             instance.heading_type = term.term_value
+        elif not self.off_list:
+            instance.heading_type = None
 
         # Imposta group di default se non presente
         if not instance.group_id:

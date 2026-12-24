@@ -247,9 +247,10 @@ def run():
 
     def _test_heading_form_heading_type_sync():
         """Verifica che HeadingForm.save() sincronizzi correttamente heading_type dal form al modello."""
+        from archimista_python.archive.models import Term
         from archimista_python.archive.forms import HeadingForm
         form = HeadingForm(data={
-            'heading_type': 'Persona',
+            'heading_type_term': Term.objects.get(vocabulary__name='headings.heading_type', term_value='Persona').pk,
             'name': 'Test Heading Sync',
             'dates': '',
             'qualifier': '',

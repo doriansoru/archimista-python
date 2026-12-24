@@ -74,6 +74,34 @@ VOCABULARIES = {
     'digital_objects.digital_object_type': ('Tipo di oggetto digitale', ['immagine', 'testo', 'audio', 'video']),
 }
 
+# Tabelle di riferimento di Ruby (db/seeds), nell'ordine degli id
+_COMMON_TYPES = [
+    'stato', 'regione', 'ente pubblico territoriale', 'ente funzionale territoriale',
+    'ente economico / impresa', 'ente di credito, assicurativo, previdenziale',
+    'ente di assistenza e beneficenza', 'ente sanitario', 'ente di istruzione e ricerca',
+    'ente di cultura, ricreativo, sportivo, turistico', 'partito politico, organizzazione sindacale',
+    'ordine professionale, associazione di categoria', 'ente e associazione della chiesa cattolica',
+    'ente e associazione di culto acattolico',
+]
+CUSTODIAN_TYPES = _COMMON_TYPES + ['persona o famiglia']
+CORPORATE_TYPES = _COMMON_TYPES + [
+    'preunitario', 'organo giudiziario', 'organo periferico dello stato', 'ente ecclesiastico']
+
+# (codice, tipologia, codice della tipologia generale, posizione)
+SOURCE_TYPES = [(code, name, None, code) for code, name in enumerate(
+    ['bibliografia', 'strumento di corredo', 'fonte archivistica', 'fonte normativa'], 1)]
+for _parent, _names in (
+        (1, ['libro', 'capitolo di libro', 'articolo di rivista', 'atti di convegno', 'intervento in convegno',
+             'altro']),
+        (2, ['banca dati', 'censimento', 'documenti', 'edizione di fonti', 'elenco', 'elenco di consistenza',
+             'elenco di deposito', 'elenco di versamento', 'guida', 'indice', 'inventario', 'inventario analitico',
+             'inventario sommario', 'inventario topografico', 'regesto', 'repertorio', 'repertorio alfabetico',
+             'repertorio cronologico', 'rubrica', 'schedario', 'schedatura', 'titolario'])):
+    SOURCE_TYPES += [(_parent * 1000 + i, name, _parent, i) for i, name in enumerate(_names, 1)]
+
+# iccd_tech_specs.misu
+MEASURE_UNITS = ['mm', 'cm', 'm', 'px']
+
 
 def entries(name):
     """Voci del vocabolario come coppie (valore, etichetta)."""
@@ -102,3 +130,19 @@ def seed(Vocabulary, Term):
                     or Term(vocabulary=vocabulary, term_value=value, term_key=f'{name}.{value}'))
             term.term, term.position = text, position
             term.save()
+
+
+def seed_types(CustodianType, CreatorCorporateType):
+    """Crea le macrotipologie dei conservatori e le tipologie di ente mancanti; non ne cancella."""
+    for model, column, names in ((CustodianType, 'custodian_type', CUSTODIAN_TYPES),
+                                 (CreatorCorporateType, 'corporate_type', CORPORATE_TYPES)):
+        for name in names:
+            if not model.objects.filter(**{f'{column}__iexact': name}).exists():
+                model.objects.create(**{column: name})
+
+
+def seed_source_types(SourceType):
+    """Crea o ripristina le tipologie delle fonti; non ne cancella."""
+    for code, name, parent, position in SOURCE_TYPES:
+        SourceType.objects.update_or_create(
+            code=code, defaults={'source_type': name, 'parent_code': parent, 'position': position})

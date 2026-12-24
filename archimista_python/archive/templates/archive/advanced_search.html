@@ -67,9 +67,9 @@
                     <label for="creator_type" class="form-label fw-bold">Tipo produttore</label>
                     <select name="creator_type" id="creator_type" class="form-select">
                         <option value="">Tutti i tipi</option>
+                        <option value="C" {% if creator_type == 'C' %}selected{% endif %}>Ente</option>
                         <option value="P" {% if creator_type == 'P' %}selected{% endif %}>Persona</option>
                         <option value="F" {% if creator_type == 'F' %}selected{% endif %}>Famiglia</option>
-                        <option value="C" {% if creator_type == 'C' %}selected{% endif %}>Ente</option>
                     </select>
                 </div>
 

@@ -114,6 +114,13 @@ def run():
         assert not demo_guard.has_records()
         archimista_launcher._run_seed_demo()
         assert m.Fond.objects.get().name == 'Fondo Deliberazioni Comunali'
+        # ogni voce scelta esiste nei vocabolari: nessun menu la segna come fuori elenco
+        for path, model in (('fonds', m.Fond), ('units', m.Unit), ('creators', m.Creator),
+                            ('custodians', m.Custodian), ('headings', m.Heading)):
+            for obj in model.objects.all():
+                page = client.get(f'/{path}/{obj.pk}/edit/')
+                assert page.status_code == 200 and 'fuori elenco' not in page.content.decode(), (path, obj.pk)
+                assert client.get(f'/{path}/{obj.pk}/').status_code == 200, (path, obj.pk)
     test("Dati di esempio: solo in un archivio vuoto", _demo)
 
     def _permissions():

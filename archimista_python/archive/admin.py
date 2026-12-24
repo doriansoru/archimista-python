@@ -254,7 +254,7 @@ class CreatorCorporateTypeAdmin(admin.ModelAdmin):
 
 @admin.register(Creator)
 class CreatorAdmin(admin.ModelAdmin):
-    list_display = ('id', 'creator_type', 'legal_status', 'published')
+    list_display = ('id', 'creator_type', 'published')
     list_filter = ('published', 'creator_type')
     inlines = [DigitalObjectInline, BiogHistInline, EventInline, CreatorNameInline, CreatorLegalStatusInline, CreatorIdentifierInline, CreatorActivityInline, CreatorUrlInline, CreatorEditorInline]
 

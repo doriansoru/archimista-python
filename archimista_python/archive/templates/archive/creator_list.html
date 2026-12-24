@@ -1,4 +1,5 @@
 {% extends 'archive/base.html' %}
+{% load archive_labels %}
 
 {% block content %}
 <div class="container-fluid">
@@ -39,7 +40,7 @@
                             {% elif creator.creator_type == 'C' %}Ente
                             {% else %}-{% endif %}
                         </td>
-                        <td>{{ creator.legal_status|default:"-" }}</td>
+                        <td>{% for row in creator.creator_legal_statuses.all %}{{ row.legal_status|vocab:"creator_legal_statuses.legal_status" }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
                         <td>
                             <a href="{% url 'archive:creator_update' creator.pk %}" class="btn btn-sm btn-outline-primary">Modifica</a>
                             <a href="{% url 'archive:creator_delete' creator.pk %}" class="btn btn-sm btn-outline-danger">Elimina</a>

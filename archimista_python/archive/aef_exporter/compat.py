@@ -7,21 +7,17 @@ quelli che esistono solo in Python vanno in EXTRA_FILE, che Ruby ignora perché 
 percorso contiene "public".
 """
 
+from archimista_python.archive.vocabularies import CORPORATE_TYPES, CUSTODIAN_TYPES  # noqa: F401
+
 EXTRA_FILE = 'public/archimista_python.json'
 
-# Tabelle di riferimento di Ruby (db/seeds), nell'ordine degli id
-_COMMON_TYPES = [
-    'stato', 'regione', 'ente pubblico territoriale', 'ente funzionale territoriale',
-    'ente economico / impresa', 'ente di credito, assicurativo, previdenziale',
-    'ente di assistenza e beneficenza', 'ente sanitario', 'ente di istruzione e ricerca',
-    'ente di cultura, ricreativo, sportivo, turistico', 'partito politico, organizzazione sindacale',
-    'ordine professionale, associazione di categoria', 'ente e associazione della chiesa cattolica',
-    'ente e associazione di culto acattolico',
-]
-CUSTODIAN_TYPES = _COMMON_TYPES + ['persona o famiglia']
-CORPORATE_TYPES = _COMMON_TYPES + [
-    'preunitario', 'organo giudiziario', 'organo periferico dello stato', 'ente ecclesiastico']
 ASSOCIATION_TYPES = ['collegato a', 'succede a', 'precede', 'sovraordinato a', 'dipendente da']
+
+# Ente titolare dei dati di esempio: fino alla 0.60 finiva negli AEF senza vedersi nella maschera
+DEMO_OWNER = 'Ministero dei Beni Culturali'
+
+# Condizione giuridica scritta per esteso dalle versioni Python fino alla 0.57
+OLD_LEGAL = {'Pubblico': 'PU', 'Privato': 'PR'}
 
 # campo Python -> colonna Ruby
 FIELD_ALIASES = {

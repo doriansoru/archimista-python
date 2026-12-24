@@ -114,6 +114,35 @@ def run():
     from archimista_python.archive import models as m
     from archimista_python.archive.aef_exporter import AEFExporter
     from archimista_python.archive.aef_exporter.compat import EXTRA_FILE
+    from archimista_python.archive.models import Custodian
+
+    def _old_owner():
+        """Il vecchio campo 'owner' del conservatore diventa un ente titolare visibile; quello di esempio sparisce."""
+        for owner, expected in (('Ministero dei Beni Culturali', ['Provincia']), ('Comune', ['Comune', 'Provincia']),
+                                ('Provincia', ['Provincia']), (None, ['Provincia'])):
+            import_bytes(make_aef([
+                {'fond': {'name': 'Fondo', 'legacy_id': 1}},
+                {'custodian': {'owner': owner, 'legacy_id': 1}},
+                {'custodian_owner': {'custodian_id': 1, 'owner': 'Provincia', 'legacy_id': 1}}]))
+            found = Custodian.objects.latest('pk')
+            assert sorted(found.custodian_owners.values_list('owner', flat=True)) == expected, owner
+            found.delete()
+    test("AEF: ente titolare del vecchio campo nascosto", _old_owner)
+
+    def _old_status():
+        """La condizione giuridica nella colonna del produttore diventa una riga, senza doppioni."""
+        from archimista_python.archive.models import Creator
+        for status, rows, expected in (
+                ('Pubblico', [], [('PU', None)]), ('EC', [('EC', 'nota')], [('EC', 'nota')]),
+                (None, [('PR', None)], [('PR', None)]), ('PU', [('PR', None)], [('PR', None), ('PU', None)])):
+            import_bytes(make_aef([
+                {'creator': {'creator_type': 'C', 'legal_status': status, 'legacy_id': 1}},
+                *({'creator_legal_status': {'creator_id': 1, 'legal_status': s, 'note': n, 'legacy_id': i}}
+                  for i, (s, n) in enumerate(rows, 1))]))
+            found = Creator.objects.latest('pk')
+            assert sorted(found.creator_legal_statuses.values_list('legal_status', 'note')) == expected, status
+            found.delete()
+    test("AEF: condizione giuridica del vecchio campo nascosto", _old_status)
     from tests.test_xml_export import Filler, full_archive, export
 
     spread_ids()

@@ -95,9 +95,6 @@ def django_server():
     profile.must_change_password = False
     profile.save()
 
-    # Vocabolari minimi necessari per i form
-    _seed_vocabularies()
-
     # Fond di test con unità figlia
     test_data = _seed_test_data()
 
@@ -167,46 +164,6 @@ def _write_e2e_settings(db_file):
         f"MEDIA_ROOT = Path({TEST_MEDIA.name!r})\n"
     )
     E2E_SETTINGS_FILE.write_text(content)
-
-
-def _seed_vocabularies():
-    """Crea vocabolari minimi necessari per i form E2E."""
-    from archimista_python.archive.models import Vocabulary, Term
-
-    # Unit type vocabulary (per unit_type_term — Select2, django-select2)
-    # NOMEvocabolario: 'units.unit_type' (come nel form Python)
-    unit_type_vocab, _ = Vocabulary.objects.get_or_create(
-        name='units.unit_type',
-        defaults={'description': 'Tipologia unità'}
-    )
-    Term.objects.get_or_create(
-        vocabulary=unit_type_vocab, term_key='documentaria',
-        defaults={'term_value': 'Unità documentaria', 'term': 'Unità documentaria', 'position': 1}
-    )
-    Term.objects.get_or_create(
-        vocabulary=unit_type_vocab, term_key='fascicolo',
-        defaults={'term_value': 'Fascicolo', 'term': 'Fascicolo', 'position': 2}
-    )
-
-    # SC2 type choices sono hardcoded nel form (CARS, D, DT, F, S)
-    # Non serve vocabolario DB
-
-    # Fascicolo type choices sono hardcoded nel form (personale, edilizia)
-    # Non serve vocabolario DB
-
-    # Date format vocabulary (per archidate)
-    date_format_vocab, _ = Vocabulary.objects.get_or_create(
-        name='date_format',
-        defaults={'description': 'Formato data'}
-    )
-    Term.objects.get_or_create(
-        vocabulary=date_format_vocab, term_key='Y',
-        defaults={'term_value': 'Y', 'term': 'Y', 'position': 1}
-    )
-    Term.objects.get_or_create(
-        vocabulary=date_format_vocab, term_key='C',
-        defaults={'term_value': 'C', 'term': 'C', 'position': 2}
-    )
 
 
 def _seed_test_data():

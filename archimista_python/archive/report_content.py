@@ -428,7 +428,7 @@ CUSTODIAN = [
         around(c.contact_note, '[{}]')))),
     F('contact_person', 'Referente', text('contact_person'), default=True),
     F('owner', 'Enti titolari', lambda c: items(dict.fromkeys(
-        [show(c.owner)] + [show(row.owner) for row in c.custodian_owners.all()])), default=True,
+        show(row.owner) for row in c.custodian_owners.all())), default=True,
       prefetch=['custodian_owners']),
     relation('custodian_urls', 'Collegamenti', rows('custodian_urls', url)),
     relation('custodian_identifiers', 'Codici identificativi', rows('custodian_identifiers', identifier)),
@@ -455,8 +455,7 @@ CREATOR = [
     relation('other_names', 'Altre denominazioni', other_names('creator_names'), 'creator_names'),
     relation('events', 'Estremi cronologici', events, default=True),
     relation('creator_legal_statuses', 'Condizioni giuridiche', lambda c: items(
-        [LEGAL_STATUSES.get(show(c.legal_status), show(c.legal_status))]
-        + [join(LEGAL_STATUSES.get(show(r.legal_status), show(r.legal_status)), around(r.note, '[{}]'))
+        [join(LEGAL_STATUSES.get(show(r.legal_status), show(r.legal_status)), around(r.note, '[{}]'))
            for r in c.creator_legal_statuses.all()])),
     F('residence', 'Sede', text('residence'), default=True),
     relation('creator_urls', 'Collegamenti', rows('creator_urls', url)),

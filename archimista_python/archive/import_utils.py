@@ -9,7 +9,7 @@ from django.core.files.base import ContentFile
 from django.db import models, transaction
 from django.contrib.contenttypes.models import ContentType
 from .aef_exporter.compat import (
-    ASSOCIATION_TYPES, CORPORATE_TYPES, CUSTODIAN_TYPES, EXTRA_FILE, add_python_fields, ruby_name,
+    ASSOCIATION_TYPES, CORPORATE_TYPES, CUSTODIAN_TYPES, DEMO_OWNER, EXTRA_FILE, OLD_LEGAL, add_python_fields, ruby_name,
 )
 from .models import (
     Group, Fond, Unit, Creator, Custodian, Heading, DigitalObject,
@@ -385,13 +385,23 @@ class AEFImporter:
         name = fields.get('creator_corporate_type') or ruby_name(
             CORPORATE_TYPES, fields.get('creator_corporate_type_id'))
         self.set_lookup(clean_fields, 'creator_corporate_type_id', name, CreatorCorporateType, 'corporate_type')
-        return Creator.objects.create(group=self.group_id, **clean_fields)
+        creator = Creator.objects.create(group=self.group_id, **clean_fields)
+        # colonna di Ruby e degli AEF fino alla 0.60: qui le condizioni giuridiche sono solo righe
+        status = str(fields.get('legal_status') or '').strip()
+        if status:
+            CreatorLegalStatus.objects.create(creator=creator, legal_status=OLD_LEGAL.get(status, status))
+        return creator
 
     def import_custodian(self, fields):
         clean_fields = self.clean_fields(Custodian, fields, ['group_id', 'custodian_type_id'])
         name = fields.get('custodian_type') or ruby_name(CUSTODIAN_TYPES, fields.get('custodian_type_id'))
         self.set_lookup(clean_fields, 'custodian_type_id', name, CustodianType, 'custodian_type')
-        return Custodian.objects.create(group=self.group_id, **clean_fields)
+        custodian = Custodian.objects.create(group=self.group_id, **clean_fields)
+        # colonna di Ruby e degli AEF fino alla 0.60: qui gli enti titolari sono solo righe
+        owner = str(fields.get('owner') or '').strip()[:255]
+        if owner and owner != DEMO_OWNER:
+            CustodianOwner.objects.create(custodian=custodian, owner=owner)
+        return custodian
 
     def import_heading(self, fields):
         clean_fields = self.clean_fields(Heading, fields, ['group_id'])
@@ -588,6 +598,9 @@ class AEFImporter:
         new_creator_id = self.id_map.get((Creator, str(legacy_creator_id)))
         if new_creator_id:
             clean_fields = self.clean_fields(CreatorLegalStatus, fields, ['creator_id', 'id'])
+            # può essere già arrivata dalla vecchia colonna del produttore: vale la riga, che ha anche le note
+            CreatorLegalStatus.objects.filter(creator_id=new_creator_id, legal_status=clean_fields.get('legal_status'),
+                                              note=None).delete()
             CreatorLegalStatus.objects.create(creator_id=new_creator_id, **clean_fields)
 
     def import_creator_url(self, fields):
@@ -651,7 +664,9 @@ class AEFImporter:
         new_custodian_id = self.id_map.get((Custodian, str(legacy_custodian_id)))
         if new_custodian_id:
             clean_fields = self.clean_fields(CustodianOwner, fields, ['custodian_id', 'id'])
-            CustodianOwner.objects.create(custodian_id=new_custodian_id, **clean_fields)
+            # può essere già arrivato dalla vecchia colonna del conservatore
+            if not CustodianOwner.objects.filter(custodian_id=new_custodian_id, owner=clean_fields.get('owner')).exists():
+                CustodianOwner.objects.create(custodian_id=new_custodian_id, **clean_fields)
 
     def import_custodian_url(self, fields):
         legacy_custodian_id = fields.get('custodian_id')

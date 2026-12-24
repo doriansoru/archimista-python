@@ -812,8 +812,7 @@ class Exporter:
             ('Struttura amministrativa', custodian.administrative_structure),
             ('Politiche di acquisizione', custodian.collecting_policies),
             ('Patrimonio', custodian.holdings),
-            ('Proprietà', '\n'.join(filter(None, [custodian.owner]
-                                           + [r.owner for r in rows('custodian_owners')]))),
+            ('Proprietà', '\n'.join(r.owner for r in rows('custodian_owners') if r.owner)),
             ('Referente', custodian.contact_person),
             ('Date', '\n'.join(filter(None, (
                 ', '.join(p.strip() for p in (full_date(e), e.start_date_place, e.end_date_place, e.note)
@@ -992,8 +991,6 @@ class Exporter:
             if not mapped or list(CORPORATE_TYPES.values()).count(mapped) > 1:
                 simple(box, 'descriptiveNote', corporate.corporate_type)
         statuses = [(r.legal_status, r.note) for r in rows('creator_legal_statuses')]
-        if not blank(creator.legal_status) and creator.legal_status not in [s for s, _ in statuses]:
-            statuses.insert(0, (creator.legal_status, None))
         statuses = [(status, note) for status, note in statuses if not blank(status)]
         if statuses:
             group = sub(description, 'legalStatuses')

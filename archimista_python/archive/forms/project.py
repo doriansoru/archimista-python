@@ -4,7 +4,7 @@ from archimista_python.archive.models import (
     Project, ProjectUrl, ProjectManager, ProjectStakeholder, RelProjectFond,
     Term, Fond
 )
-from archimista_python.archive.forms.rows import KeepingForm
+from archimista_python.archive.forms.rows import KeepingForm, keep_value
 from archimista_python.archive.widgets import TextileArea, FondSelect2Widget, auto_select_threshold
 from datetime import datetime
 
@@ -28,13 +28,13 @@ class ProjectForm(KeepingForm):
     )
     
     # Campi anno come select (come Ruby)
-    start_year = forms.ChoiceField(
-        required=False,
+    start_year = forms.TypedChoiceField(
+        required=False, coerce=int, empty_value=None,
         label="Anno d'inizio",
         widget=forms.Select(attrs={'class': 'form-select'})
     )
-    end_year = forms.ChoiceField(
-        required=False,
+    end_year = forms.TypedChoiceField(
+        required=False, coerce=int, empty_value=None,
         label="Anno di fine",
         widget=forms.Select(attrs={'class': 'form-select'})
     )
@@ -71,11 +71,13 @@ class ProjectForm(KeepingForm):
             vocabulary__name='projects.status'
         ).order_by('position')
         
-        # Opzioni anni (1970 a oggi+5 come Ruby)
+        # Anni come in Ruby: inizio dal 1970 a oggi, fine fino a oggi+5. Un anno mancante o fuori
+        # elenco (importato) resta com'è, invece di diventare il primo della lista
         current_year = datetime.now().year
-        years = [(str(y), str(y)) for y in range(1970, current_year + 6)]
-        self.fields['start_year'].choices = years
-        self.fields['end_year'].choices = years
+        for name, last in (('start_year', current_year), ('end_year', current_year + 5)):
+            field, year = self.fields[name], getattr(self.instance, name)
+            field.choices = [('', '---'), *((str(y), str(y)) for y in range(1970, last + 1))]
+            keep_value(field, str(year or ''))
         
         # Valori predefiniti se nuovi
         if not self.instance.pk:

@@ -125,7 +125,7 @@ FIELDS = {
         'reference': [(m.CreatorIdentifier, 'creator', IDENTIFIER)],
         'dates': [(m.Event, 'creator', EVENT)],
         'notes': [
-            (Creator, 'pk', ['residence', 'legal_status', 'note']),
+            (Creator, 'pk', ['residence', 'note']),
             (CreatorName, 'creator', ['note', 'note_p', 'note_cf']),
             (m.CreatorLegalStatus, 'creator', ['legal_status', 'note']),
             (m.CreatorActivity, 'creator', ['activity', 'note']),
@@ -139,7 +139,7 @@ FIELDS = {
         'reference': [(m.CustodianIdentifier, 'custodian', IDENTIFIER)],
         'dates': [(m.Event, 'custodian', EVENT)],
         'notes': [
-            (Custodian, 'pk', ['legal_status', 'owner', 'contact_person', 'administrative_structure',
+            (Custodian, 'pk', ['legal_status', 'contact_person', 'administrative_structure',
                                'collecting_policies', 'accessibility', 'services']),
             (CustodianName, 'custodian', ['note']),
             (m.CustodianOwner, 'custodian', ['owner']),

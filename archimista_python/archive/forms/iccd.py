@@ -3,6 +3,7 @@ from django.forms import formset_factory, inlineformset_factory
 from archimista_python.archive.models import (
     Unit, IccdAuthor, IccdDescription, IccdTechSpec, IccdSubject, IccdDamage,
 )
+from archimista_python.archive.vocabularies import MEASURE_UNITS
 from archimista_python.archive.widgets import TextileArea
 
 # =============================================================================
@@ -46,7 +47,7 @@ class IccdTechSpecForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # anche il valore già presente (es. importato), altrimenti salvando si perderebbe
-        units = dict.fromkeys(['', 'cm', 'mm', 'm', self.instance.misu or ''])
+        units = dict.fromkeys(['', *MEASURE_UNITS, self.instance.misu or ''])
         self.fields['misu'].widget.choices = [(u, u or '---') for u in units]
 
 

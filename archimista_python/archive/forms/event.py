@@ -15,7 +15,7 @@ from archimista_python.archive.models import Event
 FIELDS = {'format': 'date_format', 'spec': 'date_spec', 'valid': 'date_valid', 'year': 'date_from_year',
           'month': 'date_from_month', 'day': 'date_from_day', 'century': 'century', 'interval': 'century_interval'}
 FORMATS = {'Y': 'data puntuale', 'C': 'data secolare', 'O': 'data aperta', 'U': 'data sconosciuta'}
-SPECS = {'start': ('idem', 'circa', 'post'), 'end': ('idem', 'ante', 'circa')}
+SPECS = {'start': ('idem', 'circa', 'post'), 'end': ('ante', 'idem', 'circa')}
 VALID = [('C', 'certa'), ('U', 'incerta'), ('Q', 'attribuita'), ('UQ', 'incerta e attribuita')]
 SIDE_LABELS = {'start': 'Estremo iniziale', 'end': 'Estremo finale'}
 
@@ -45,9 +45,10 @@ class EventForm(forms.ModelForm):
                 'format': [(f, FORMATS[f]) for f in formats],
                 'spec': [(s, '=' if s == 'idem' else s) for s in SPECS[side]],
                 'valid': VALID,
-                'month': [('', '---')] + [(str(i), str(i)) for i in range(1, 13)],
+                'month': [('', '---')] + [(str(i), name) for i, name in enumerate(archidate.MONTHS, 1)],
                 'day': [('', '---')] + [(str(i), str(i)) for i in range(1, 32)],
-                'century': [('', '---')] + [(str(i), f'sec. {r}') for i, r in enumerate(archidate.ROMAN, 1)],
+                'century': [('', '---')] + [
+                    (str(i), f'sec. {r}') for i, r in reversed([*enumerate(archidate.ROMAN, 1)])],  # dal più recente
                 'interval': [('', 'parte...')] + [(k, v[2]) for k, v in archidate.INTERVALS.items()],
             }
             for name, suffix in FIELDS.items():

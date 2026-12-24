@@ -26,7 +26,8 @@ class CreatorListView(ListView):
 
     def get_queryset(self):
         name = CreatorName.objects.filter(creator=OuterRef('pk'), preferred=True).values('name')[:1]
-        return Creator.objects.annotate(sort_name=Lower(Subquery(name))).order_by('sort_name', 'pk')
+        return (Creator.objects.annotate(sort_name=Lower(Subquery(name))).order_by('sort_name', 'pk')
+                .prefetch_related('creator_legal_statuses'))
 
 
 class CreatorDetailView(DetailView):

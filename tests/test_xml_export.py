@@ -119,10 +119,10 @@ def full_archive(f):
     m.Fond.objects.create(name='Nel cestino', parent=top, trashed=True)
 
     custodian = f.make(m.Custodian, legal_status='PU',
-                       custodian_type=m.CustodianType.objects.create(custodian_type='Stato'))
-    creators = {kind: f.make(m.Creator, creator_type=kind, legal_status='PU') for kind in 'CPF'}
+                       custodian_type=m.CustodianType.objects.get(custodian_type='stato'))
+    creators = {kind: f.make(m.Creator, creator_type=kind) for kind in 'CPF'}
     corporate = creators['C']
-    corporate.creator_corporate_type = m.CreatorCorporateType.objects.create(corporate_type='Ente sanitario')
+    corporate.creator_corporate_type = m.CreatorCorporateType.objects.get(corporate_type='ente sanitario')
     corporate.save()
     source = f.make(m.Source, source_type_code=1, source_subtype_code=None, year=1987)
     aid = m.Source.objects.create(title='Inventario', short_title='Inv.', source_type_code=2,

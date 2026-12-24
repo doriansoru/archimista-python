@@ -8,6 +8,7 @@ from archimista_python.archive.models import (
     Institution, Source, Fond, CreatorAssociationType, Term,
 )
 from archimista_python.archive.forms.rows import KeepingForm, keep_value, term_choices
+from archimista_python.archive.vocabularies import entries
 from archimista_python.archive.widgets import (
     TextileArea,
     InstitutionSelect2Widget, SourceSelect2Widget, FondSelect2Widget, CreatorSelect2Widget,
@@ -26,9 +27,7 @@ class CreatorForm(forms.ModelForm):
             'history', 'note', 'published'
         ]
         widgets = {
-            'creator_type': forms.Select(attrs={'class': 'form-select'}, choices=[
-                ('', '---'), ('P', 'Persona'), ('F', 'Famiglia'), ('C', 'Ente'),
-            ]),
+            'creator_type': forms.Select(attrs={'class': 'form-select'}, choices=[('', '---'), *entries('creators.creator_type')]),
             'creator_corporate_type': forms.Select(attrs={'class': 'form-select'}),
             'residence': forms.TextInput(attrs={'class': 'form-control'}),
             'abstract': TextileArea(3),

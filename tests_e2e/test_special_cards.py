@@ -34,7 +34,7 @@ class TestSpecialCards:
         # nascondere e mostrare di nuovo non perde quanto scritto
         page.select_option('#id_unit_sc2_tsk', 'F')
         assert not page.is_visible('[name="cmmr"]') and page.is_visible('[name="lrc"]')
-        page.select_option('#id_unit_type_term', label='Fascicolo')
+        page.select_option('#id_unit_type_term', label='Fascicolo o altra unità complessa')
         assert not page.is_visible('#unit_sc2_authors')
         page.select_option('#id_unit_type_term', label='Unità documentaria')
         page.select_option('#id_unit_sc2_tsk', 'DT')
@@ -64,7 +64,7 @@ class TestSpecialCards:
     def test_file_rows(self, logged_in_page, base_url, unit_pk):
         page = logged_in_page
         _open(page, base_url, unit_pk)
-        page.select_option('#id_unit_type_term', label='Fascicolo')
+        page.select_option('#id_unit_type_term', label='Fascicolo o altra unità complessa')
         page.select_option('#id_unit_file_type', 'fascicolo personale')
         page.fill('[name="fsc_organizations-0-organization"]', 'Ferrovie')
         page.click('text="+ Aggiungi organizzazione"')

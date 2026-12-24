@@ -127,7 +127,7 @@ echo   - I vocabolari controllati sono pronti per l'uso
 echo   - Il formato import/export AEF e compatibile con Archimista Ruby
 echo.
 if "%NO_SEED%"=="false" (
-    echo   Dati di esempio inseriti: 1 fondo, 1 unita, 1 creatore,
+    echo   Dati di esempio inseriti: 1 fondo, 2 unita, 1 creatore,
     echo   1 conservatore, 2 voci di indice, 2 classificazioni.
 )
 echo ============================================================

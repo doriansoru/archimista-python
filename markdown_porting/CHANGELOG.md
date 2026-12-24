@@ -6,7 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
-- [Prossima versione](#prossima): manutenzione
+- [Prossima versione](#prossima): elenchi a scelta controllati uno per uno con Ruby
 - [v0.60.0](#v0-60-0) (24/12/2026): Installer Windows, password dimenticata e sicurezza
 - [v0.59.0](#v0-59-0) (23/12/2026): Interfaccia più comoda e grafica più sobria
 - [v0.58.0](#v0-58-0) (23/12/2026): Tabella e riordino delle unità, maschere come in Ruby
@@ -53,6 +53,22 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 <a id="prossima"></a>
 
 ## Prossima versione
+
+### Soggetti conservatori (2026-12-24)
+- Macrotipologia: ci sono le 15 voci di Archimista Ruby. Prima, con i dati di esempio, si trovava solo "Archivio di Stato", che ora diventa "stato". Anche la tipologia di ente dei produttori ha sempre le voci di Ruby, pure in un archivio nato senza dati di esempio.
+- Enti titolari: tolto il vecchio campo singolo che la maschera non mostrava, ma che finiva in scheda, report ed export. Il "Ministero dei Beni Culturali" dei dati di esempio sparisce; un valore diverso passa nell'elenco degli enti titolari. Vale anche importando un AEF.
+
+### Elenchi a scelta uguali a Ruby (2026-12-24)
+Confrontati con Archimista Ruby tutti i menu e i suggerimenti, non solo i vocabolari di `vocabularies.py`.
+- Fonti: le tipologie ci sono sempre. Prima, senza lanciare `seed_source_types.py`, il menu (obbligatorio) era vuoto.
+- Scheda ICCD: fra le unità di misura c'è anche `px`.
+- Estremi cronologici: mesi per nome, secoli dal più recente, "ante" prima di "=" nell'estremo finale.
+- Produttori: Ente, Persona, Famiglia, in quest'ordine.
+- Voci d'indice: salvare una voce con una tipologia fuori elenco (per esempio importata) la cancellava. Ora resta e si legge nel menu.
+- Progetti: nell'elenco lo stato si legge per esteso, non più come numero. Un anno mancante o prima del 1970 non diventa più 1970 al salvataggio.
+- Condizione giuridica dei produttori: tolto il vecchio campo singolo che la maschera non mostrava, ma che finiva in elenco, report ed export; il valore passa nell'elenco delle condizioni giuridiche. Vale anche importando un AEF. La colonna nell'elenco dei produttori, prima quasi sempre vuota, ora mostra quelle inserite.
+- Dati di esempio: usavano voci inesistenti ("Luogo", "Fascicolo", "Fondo"). Corretti, anche nelle schede di esempio già inserite; una sola copia (`archive/demo_data.py`) al posto di tre. Non cancellano più il gruppo esistente.
+- Test: un confronto con Ruby per ogni elenco; quelli degli script `seed_*` ignoravano gli errori; quelli nel browser usavano voci finte.
 
 ### Manutenzione (2026-12-24)
 - Workflow della release: componenti di GitHub aggiornati a Node.js 24. Il programma non cambia.

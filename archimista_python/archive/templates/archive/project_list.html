@@ -23,7 +23,7 @@
             <tr>
                 <td>{{ p.name|default:"—" }}</td>
                 <td>{{ p.project_type|vocab:"projects.project_type"|default:"—" }}</td>
-                <td>{{ p.status|default:"—" }}</td>
+                <td>{{ p.status_label|default:"—" }}</td>
                 <td>
                     {% if p.published %}
                     <span class="badge bg-light text-dark border">Sì</span>

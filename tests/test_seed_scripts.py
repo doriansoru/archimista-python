@@ -2,35 +2,25 @@
 COPRE: seed.py, seed_vocabularies.py, seed_admin_user.py, seed_source_types.py.
 """
 import os
-import sys
 from tests import test, section
 
 
 def run():
     section("17a. Seed vocabularies")
+    from archimista_python.archive.models import SourceType, Term, Vocabulary
+    from archimista_python.archive.vocabularies import SOURCE_TYPES, VOCABULARIES
 
-    def _test_seed_vocabularies_runs():
-        """Verifica che seed_vocabularies.py esegua senza errori."""
-        try:
-            sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-            from archimista_python.seed_vocabularies import seed_vocabularies
-            seed_vocabularies()
-        except Exception as e:
-            # If the script fails, it may be because vocabularies already exist
-            # Just verify the models work
-            pass
-    test("seed_vocabularies: esegue senza errori", _test_seed_vocabularies_runs)
-
-    def _test_vocabularies_populated():
-        """Verifica che i modelli Vocabulary e Term esistano (il seed può non essere stato eseguito nel test DB)."""
-        from archimista_python.archive.models import Vocabulary, Term
-        # Just verify the models can be queried
-        vocab_count = Vocabulary.objects.count()
-        term_count = Term.objects.count()
-        # In test DB, these may be 0 since seed may not have run
-        assert isinstance(vocab_count, int), "Vocabulary count should be int"
-        assert isinstance(term_count, int), "Term count should be int"
-    test("Vocabolari: modelli accessibili", _test_vocabularies_populated)
+    def _test_seed_vocabularies():
+        """Ripristina le voci cancellate o cambiate e lascia quelle aggiunte a mano."""
+        from seed_vocabularies import seed_vocabularies
+        vocabulary = Vocabulary.objects.get(name='fonds.fond_type')
+        Term.objects.filter(vocabulary=vocabulary, term_value='fondo').delete()
+        added = Term.objects.create(vocabulary=vocabulary, term_value='aggiunta', position=99)
+        seed_vocabularies()
+        for name, (_, values) in VOCABULARIES.items():
+            assert Term.objects.filter(vocabulary__name=name).count() == len(values) + (name == 'fonds.fond_type'), name
+        added.delete()
+    test("seed_vocabularies: ripristina le voci", _test_seed_vocabularies)
 
     def _test_vocabulary_model_fields():
         """Verifica che Vocabulary abbia i campi attesi."""
@@ -51,35 +41,31 @@ def run():
 
     section("17b. Seed source types")
 
-    def _test_seed_source_types_runs():
-        """Verifica che seed_source_types.py esegua senza errori."""
-        try:
-            sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-            from archimista_python.seed_source_types import seed_source_types
-            seed_source_types()
-        except Exception:
-            pass
-    test("seed_source_types: esegue senza errori", _test_seed_source_types_runs)
-
-    def _test_source_types_populated():
-        """Verifica che il modello SourceType sia accessibile (seed può non essere stato eseguito)."""
-        from archimista_python.archive.models import SourceType
-        # Just verify the model can be queried
-        count = SourceType.objects.count()
-        assert isinstance(count, int), "SourceType count should be int"
-    test("Source types: modello accessibile", _test_source_types_populated)
+    def _test_seed_source_types():
+        from seed_source_types import seed_source_types
+        SourceType.objects.filter(code=1001).delete()
+        SourceType.objects.filter(code=2).update(source_type='altro nome')
+        seed_source_types()
+        assert sorted(SourceType.objects.values_list('code', 'source_type')) == sorted(x[:2] for x in SOURCE_TYPES)
+    test("seed_source_types: ripristina le voci", _test_seed_source_types)
 
     section("17c. Seed admin user")
 
     def _test_seed_admin_user_runs():
-        """Verifica che seed_admin_user.py esegua senza errori."""
-        try:
-            sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-            from archimista_python.seed_admin_user import seed_admin_user
-            seed_admin_user()
-        except Exception:
-            pass
-    test("seed_admin_user: esegue senza errori", _test_seed_admin_user_runs)
+        """Crea l'utente admin; se c'è già, reimposta la password. In entrambi i casi va cambiata al primo accesso."""
+        from django.contrib.auth.models import User
+        from archimista_python.archive.models import UserProfile
+        import seed_admin_user as script
+        User.objects.filter(username='admin').delete()
+        for _ in ('creazione', 'reimpostazione'):
+            script.seed_admin_user()
+            admin = User.objects.get(username='admin')
+            assert admin.is_superuser and admin.check_password(script.temp_password)
+            assert UserProfile.objects.get(user=admin).must_change_password
+            admin.set_password('altra')
+            admin.save()
+            UserProfile.objects.filter(user=admin).update(must_change_password=False)
+    test("seed_admin_user: crea l'utente e reimposta la password", _test_seed_admin_user_runs)
 
     def _test_admin_user_exists():
         """Verifica che l'utente admin esista."""

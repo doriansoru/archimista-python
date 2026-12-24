@@ -218,8 +218,6 @@ Oppure, passo per passo:
 
 ```bash
 python manage.py migrate
-python seed_vocabularies.py
-python seed_source_types.py
 python seed.py              # opzionale: dati di esempio (solo in un archivio vuoto)
 python seed_admin_user.py   # crea l'utente admin
 ```
@@ -282,8 +280,6 @@ Oppure, passo per passo:
 
 ```powershell
 python manage.py migrate
-python seed_vocabularies.py
-python seed_source_types.py
 python seed.py              # opzionale: dati di esempio
 python seed_admin_user.py   # crea l'utente admin
 ```
@@ -405,7 +401,7 @@ python manage.py migrate
 # Vocabolari controllati (li crea già migrate: serve solo a ripristinarli)
 python seed_vocabularies.py
 
-# Popola le tipologie di fonte
+# Tipologie di fonte (come sopra: serve solo a ripristinarle)
 python seed_source_types.py
 
 # (Opzionale) Inserisci dati di esempio, solo in un archivio vuoto
@@ -471,8 +467,8 @@ archimista-python/
 │
 ├── seed.py                            # Dati di esempio
 ├── seed_admin_user.py                 # Crea utente admin
-├── seed_vocabularies.py               # Popola vocabolari controllati
-├── seed_source_types.py               # Popola tipologie di fonte
+├── seed_vocabularies.py               # Ripristina i vocabolari controllati
+├── seed_source_types.py               # Ripristina le tipologie di fonte
 ├── fix_sc2_card_types.py              # Fix retrocompatibilità SC2/SC3
 │
 ├── archimista_launcher.py             # Launcher per installer Windows (v0.55.0)
@@ -548,6 +544,7 @@ archimista-python/
         ├── permissions.py             # Ruoli e viste consentite
         ├── middleware.py              # Login obbligatorio, ruoli, durata sessione
         ├── login_lock.py              # Blocco dopo troppi login falliti
+        ├── demo_data.py               # Dati di esempio
         ├── demo_guard.py              # Dati di esempio solo in un archivio vuoto
         ├── signals.py                 # Autori delle schede, file degli allegati eliminati
         ├── vocabularies.py            # Vocabolari controllati

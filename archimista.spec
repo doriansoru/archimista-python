@@ -174,6 +174,7 @@ hiddenimports = [
     'archimista_python.db_backup',
     'archimista_python.file_permissions',
     'archimista_python.password_reset',
+    'archimista_python.archive.demo_data',
     'archimista_python.archive.demo_guard',
     # Seed scripts (imported by launcher)
     'seed_vocabularies',

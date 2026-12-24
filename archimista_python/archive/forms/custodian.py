@@ -8,6 +8,7 @@ from archimista_python.archive.models import (
     Source, Fond, Term,
 )
 from archimista_python.archive.forms.rows import KeepingForm, keep_value, term_choices
+from archimista_python.archive.vocabularies import entries
 from archimista_python.archive.widgets import (
     TextileArea,
     SourceSelect2Widget, FondSelect2Widget,
@@ -28,9 +29,7 @@ class CustodianForm(forms.ModelForm):
         ]
         widgets = {
             'custodian_type': forms.Select(attrs={'class': 'form-select'}),
-            'legal_status': forms.Select(attrs={'class': 'form-select'}, choices=[
-                ('', '---'), ('PU', 'Pubblico'), ('PR', 'Privato'),
-            ]),
+            'legal_status': forms.Select(attrs={'class': 'form-select'}, choices=[('', '---'), *entries('custodians.legal_status')]),
             'contact_person': forms.TextInput(attrs={'class': 'form-control'}),
             'history': TextileArea(4),
             'administrative_structure': TextileArea(3),

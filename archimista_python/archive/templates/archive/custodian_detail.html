@@ -132,9 +132,8 @@
             <tr>
                 <th>Enti titolari</th>
                 <td>
-                    {% if custodian.owner or custodian.custodian_owners.exists %}
+                    {% if custodian.custodian_owners.exists %}
                         <ul>
-                            {% if custodian.owner %}<li>{{ custodian.owner }}</li>{% endif %}
                             {% for owner in custodian.custodian_owners.all %}
                                 <li>{{ owner.owner }}</li>
                             {% endfor %}

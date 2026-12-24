@@ -283,7 +283,6 @@ class Creator(models.Model):
     residence = models.TextField(null=True, blank=True)
     abstract = models.TextField(null=True, blank=True)
     history = models.TextField(null=True, blank=True)
-    legal_status = models.CharField(max_length=255, null=True, blank=True)
     note = models.TextField(null=True, blank=True)
 
     created_by = models.IntegerField(default=1)
@@ -375,7 +374,6 @@ class CustodianType(models.Model):
 class Custodian(models.Model):
     custodian_type = models.ForeignKey(CustodianType, on_delete=models.SET_NULL, null=True, blank=True)
     legal_status = models.CharField(max_length=2, null=True, blank=True)
-    owner = models.CharField(max_length=255, null=True, blank=True)
     contact_person = models.CharField(max_length=255, null=True, blank=True)
     history = models.TextField(null=True, blank=True)
     administrative_structure = models.TextField(null=True, blank=True)

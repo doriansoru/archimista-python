@@ -18,7 +18,7 @@ from tests.test_xml_export import Filler, full_archive
 # Campi che l'export unisce ad altri: tornano, ma nel campo in cui l'export li ha scritti.
 # Le date del conservatore, che SCONS2 non prevede, sono righe della sua storia.
 MERGED = {
-    'Custodian.owner': 'CustodianOwner.owner', 'Sc2.sca': 'Sc2Scale.sca',
+    'Sc2.sca': 'Sc2Scale.sca',
     'CustodianBuilding.state': 'CustodianBuilding.description',
     **{f'BiogHist.{f}': 'BiogHist.body' for f in ('abstract', 'note')}}
 # Schede già presenti che si riusano invece di duplicarle
