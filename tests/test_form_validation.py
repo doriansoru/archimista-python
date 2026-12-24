@@ -23,11 +23,8 @@ def run():
             'note': '',
             'arrangement_note': '',
             'access_condition_term': '',
-            'access_condition': '',
             'use_condition_term': '',
-            'use_condition': '',
             'preservation_term': '',
-            'preservation': '',
             'description_type_term': '',
         })
         assert form.is_valid(), f"FondForm should be valid with minimal data, errors: {form.errors}"
@@ -73,11 +70,8 @@ def run():
             'physical_type_term': '',
             'medium': '',
             'preservation_term': '',
-            'preservation': '',
             'access_condition_term': '',
-            'access_condition': '',
             'use_condition_term': '',
-            'use_condition': '',
             'extent': '',
             'arrangement_note': '',
             'tmp_reference_number': '',

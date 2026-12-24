@@ -58,6 +58,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 ### Schede senza voci ripetute (2026-12-24)
 - Unità: lo stato di conservazione compariva sia in "Descrizione fisica" sia in "Accesso". Ora è solo nella descrizione fisica, insieme alla nota, come in Ruby.
 - Complesso: anche il tipo di descrizione compariva due volte.
+- Maschere di unità e complesso: condizione di accesso, condizione di riproduzione e stato di conservazione si scelgono solo dal menu, come in Ruby. Tolto il secondo campo a testo libero con la stessa etichetta; un testo importato fuori elenco resta e si legge nel menu.
 
 ---
 

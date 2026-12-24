@@ -59,9 +59,9 @@ class FondForm(KeepingForm):
         fields = [
             'parent', 'name', 'fond_type_term', 'fond_type', 'length', 'extent',
             'abstract', 'description', 'history', 'arrangement_note', 'related_materials',
-            'access_condition_term', 'access_condition', 'access_condition_note',
-            'use_condition_term', 'use_condition', 'use_condition_note',
-            'type_materials', 'preservation_term', 'preservation', 'preservation_note',
+            'access_condition_term', 'access_condition_note',
+            'use_condition_term', 'use_condition_note',
+            'type_materials', 'preservation_term', 'preservation_note',
             'description_type_term', 'description_type', 'note', 'published'
         ]
         widgets = {
@@ -72,12 +72,9 @@ class FondForm(KeepingForm):
             'arrangement_note': TextileArea(3),
             'extent': TextileArea(2),
             'related_materials': TextileArea(3),
-            'access_condition': forms.Textarea(attrs={'rows': 2, 'class': 'form-control'}),
             'access_condition_note': TextileArea(2),
-            'use_condition': forms.TextInput(attrs={'class': 'form-control'}),
             'use_condition_note': TextileArea(2),
             'type_materials': forms.TextInput(attrs={'class': 'form-control'}),
-            'preservation': forms.TextInput(attrs={'class': 'form-control'}),
             'preservation_note': TextileArea(2),
             'note': TextileArea(3),
             'parent': FondSelect2Widget(),
@@ -96,12 +93,9 @@ class FondForm(KeepingForm):
             'history': 'Storia archivistica',
             'arrangement_note': "Nota dell'archivista",
             'related_materials': 'Documentazione collegata',
-            'access_condition': 'Condizione di accesso',
             'access_condition_note': 'Note alla condizione di accesso',
-            'use_condition': 'Condizione di riproduzione',
             'use_condition_note': 'Note alla condizione di riproduzione',
             'type_materials': 'Tipo materiali',
-            'preservation': 'Stato di conservazione',
             'preservation_note': 'Note sullo stato di conservazione',
             'description_type': 'Tipo descrizione',
             'note': 'Appunti di servizio',

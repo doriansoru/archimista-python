@@ -315,3 +315,21 @@ def run():
         page = client.get(f'/fonds/{fond.pk}/').content.decode()
         assert page.count('Stato di conservazione:') == page.count('Tipo descrizione:') == 1
     test("Schede: nessuna voce ripetuta", _no_repeats)
+
+    def _one_field():
+        """Accesso, riproduzione e conservazione si scelgono solo dal menu; un testo importato resta."""
+        fond = m.Fond.objects.create(name='F2', access_condition='su richiesta', preservation='buono')
+        unit = m.Unit.objects.create(fond=fond, title='U2', access_condition='su richiesta', preservation='buono')
+        for kind, record in (('fonds', fond), ('units', unit)):
+            page = client.get(f'/{kind}/{record.pk}/edit/').content.decode()
+            for name in ('access_condition', 'use_condition', 'preservation'):
+                assert f'name="{name}_term"' in page and f'name="{name}"' not in page, (kind, name)
+            assert 'su richiesta (fuori elenco)' in page
+            save(kind, record)
+            record.refresh_from_db()
+            assert (record.access_condition, record.preservation) == ('su richiesta', 'buono')
+            term = m.Term.objects.get(vocabulary__name=f'{kind}.access_condition', term_value='non consultabile')
+            save(kind, record, access_condition_term=term.pk, preservation_term='')
+            record.refresh_from_db()
+            assert record.access_condition == 'non consultabile' and not record.preservation
+    test("Condizioni e conservazione: solo il menu, come in Ruby", _one_field)
