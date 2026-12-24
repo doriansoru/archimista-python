@@ -6,7 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
-- [Prossima versione](#prossima): elenchi a scelta controllati uno per uno con Ruby
+- [v0.61.0](#v0-61-0) (24/12/2026): Elenchi a scelta uguali ad Archimista Ruby
 - [v0.60.0](#v0-60-0) (24/12/2026): Installer Windows, password dimenticata e sicurezza
 - [v0.59.0](#v0-59-0) (23/12/2026): Interfaccia più comoda e grafica più sobria
 - [v0.58.0](#v0-58-0) (23/12/2026): Tabella e riordino delle unità, maschere come in Ruby
@@ -50,9 +50,9 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ---
 
-<a id="prossima"></a>
+<a id="v0-61-0"></a>
 
-## Prossima versione
+## Rilascio v0.61.0 - Elenchi a scelta uguali ad Archimista Ruby (2026-12-24)
 
 ### Soggetti conservatori (2026-12-24)
 - Macrotipologia: ci sono le 15 voci di Archimista Ruby. Prima, con i dati di esempio, si trovava solo "Archivio di Stato", che ora diventa "stato". Anche la tipologia di ente dei produttori ha sempre le voci di Ruby, pure in un archivio nato senza dati di esempio.
@@ -72,7 +72,7 @@ Confrontati con Archimista Ruby tutti i menu e i suggerimenti, non solo i vocabo
 
 ### Manutenzione (2026-12-24)
 - Workflow della release: componenti di GitHub aggiornati a Node.js 24. Il programma non cambia.
-- Documenti allineati alla v0.60.0.
+- Documenti allineati alla versione rilasciata.
 
 ---
 
