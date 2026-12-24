@@ -116,6 +116,13 @@ def check(folder, log):
         for url in urls + ['/static/admin/css/base.css']:
             assert s.get(BASE + url, timeout=20).status_code == 200, url
 
+        if os.name == 'nt':
+            deadline = time.time() + 30
+            while b'Aperto il file con la password iniziale' not in Path(log).read_bytes():
+                assert time.time() < deadline, 'Il file con la password iniziale non si apre da solo'
+                time.sleep(0.5)
+            print('OK password iniziale mostrata')
+
         password = re.search(r'Password: (.+)', credentials.read_text(encoding='utf-8')).group(1).strip()
         assert post(s, '/login/', username='admin', password=password).url.endswith('/password-change/')
         resp = post(s, '/password-change/', old_password=password,

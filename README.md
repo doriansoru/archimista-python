@@ -326,7 +326,7 @@ Togliendo la spunta a "Pubblica la release" fa solo la prova.
    Non serve la password di amministratore: si installa nella cartella personale.
 2. Windows può avvisare che l'autore è sconosciuto, perché l'installer non ha una firma digitale a pagamento:
    **Ulteriori informazioni** → **Esegui comunque**.
-3. Al primo avvio annota la password temporanea di `admin`.
+3. Al primo avvio si apre da solo un file con la password temporanea di `admin`: il programma chiede subito di cambiarla.
 
 **Aggiornare:** chiudi Archimista e apri il nuovo installer: schede e allegati restano. **Disinstallare** toglie il
 programma ma non l'archivio, che resta nella sua cartella.

@@ -47,6 +47,7 @@ from archimista_python.db_backup import backup_database
 from archimista_python.file_permissions import protect_data
 
 DB_PATH = APP_DIR / 'db.sqlite3'
+CREDENTIALS = APP_DIR / 'admin_credentials.txt'  # c'è finché la password iniziale non viene cambiata
 
 
 # ---------------------------------------------------------------------------
@@ -380,7 +381,7 @@ def _first_run_setup():
     print('=' * 60)
     print()
 
-    creds_file = APP_DIR / 'admin_credentials.txt'
+    creds_file = CREDENTIALS
     try:
         with open(creds_file, 'w', encoding='utf-8') as f:
             f.write('Archimista — Credenziali admin\n')
@@ -399,6 +400,18 @@ def _first_run_setup():
 # ---------------------------------------------------------------------------
 # Server startup
 # ---------------------------------------------------------------------------
+def _show_credentials():
+    """Windows: apre nel Blocco note la password iniziale, che altrimenti andrebbe cercata."""
+    if not hasattr(os, 'startfile') or not CREDENTIALS.exists():
+        return False
+    try:
+        os.startfile(str(CREDENTIALS))
+    except OSError:
+        return False
+    print('  [OK] Aperto il file con la password iniziale.', flush=True)
+    return True
+
+
 def _start_server():
     """Start the Django dev server and open the browser."""
     _banner('Avvio di Archimista')
@@ -421,6 +434,8 @@ def _start_server():
     def _open_browser():
         time.sleep(2)
         webbrowser.open(url)
+        time.sleep(2)  # dopo il browser, che altrimenti coprirebbe la finestra
+        _show_credentials()
 
     t = threading.Thread(target=_open_browser, daemon=True)
     t.start()

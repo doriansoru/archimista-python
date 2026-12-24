@@ -63,6 +63,9 @@ def run():
             print('  Nessuna password è stata cambiata.')
             return False
         password = assign_temporary_password(user)
+        # il file con la password iniziale ora ne mostrerebbe una sbagliata
+        from archimista_python.archive.views.auth import _remove_initial_credentials
+        _remove_initial_credentials(user.username)
     except EOFError:
         print('  Nessuna password è stata cambiata.')
         return False

@@ -60,6 +60,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ### Password dimenticata (2026-12-24)
 - Windows: doppio clic su "Password dimenticata", accanto al programma e nel menu Start. Assegna all'amministratore una password temporanea, senza toccare l'archivio. Istruzioni nella pagina di accesso.
+- Windows: al primo avvio il file con la password iniziale si apre da solo, sopra il browser, e così a ogni avvio finché non viene cambiata.
 - La prova del pacchetto nel workflow la esegue davvero prima di pubblicare la release.
 
 ### Dati di esempio (2026-12-24)

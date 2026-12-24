@@ -73,6 +73,25 @@ def run():
         assert 'Password dimenticata?' in page and 'seed_admin_user.py' in page
     test("Password dimenticata: cambia solo quella, dopo conferma", _password)
 
+    def _credentials():
+        import archimista_launcher
+        with tempfile.TemporaryDirectory() as tmp:
+            file, opened = Path(tmp) / 'admin_credentials.txt', []
+            with mock.patch.object(archimista_launcher, 'CREDENTIALS', file), redirect_stdout(io.StringIO()), \
+                    mock.patch.object(os, 'startfile', opened.append, create=True), override_settings(BASE_DIR=Path(tmp)):
+                assert not archimista_launcher._show_credentials() and not opened
+                file.write_text('Username: testadmin\nPassword: vecchia\n')
+                assert archimista_launcher._show_credentials() and opened == [str(file)]
+                user = User.objects.get(username='testadmin')
+                with mock.patch.object(password_reset, 'administrators', lambda: [user]):
+                    assert dialog('s')[0]
+                assert not file.exists(), 'Il file mostra ancora la password vecchia'
+        user.set_password('testpass123')
+        user.save()
+        m.UserProfile.objects.filter(user=user).update(must_change_password=False)
+        client.force_login(user)
+    test("Password iniziale: file aperto da solo, tolto quando non vale più", _credentials)
+
     def _demo():
         import archimista_launcher
         before = m.Fond.objects.count(), m.Unit.objects.count(), m.Custodian.objects.count()
