@@ -6,7 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
-- [Prossima versione](#prossima): Installer Windows, password dimenticata, dati di esempio innocui, controllo di sicurezza finale
+- [v0.60.0](#v0-60-0) (24/12/2026): Installer Windows, password dimenticata e sicurezza
 - [v0.59.0](#v0-59-0) (23/12/2026): Interfaccia più comoda e grafica più sobria
 - [v0.58.0](#v0-58-0) (23/12/2026): Tabella e riordino delle unità, maschere come in Ruby
 - [v0.57.0](#v0-57-0) (23/12/2026): Dalla v4: ricerca, export e import XML, report, Textile
@@ -49,9 +49,9 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ---
 
-<a id="prossima"></a>
+<a id="v0-60-0"></a>
 
-## Prossima versione - Password dimenticata e controllo di sicurezza finale
+## Rilascio v0.60.0 - Installer Windows, password dimenticata e sicurezza (2026-12-24)
 
 ### Installer Windows (2026-12-24)
 - La release è un installer, `Archimista-Setup-<versione>.exe`, al posto dello zip. Si installa nella cartella personale, senza password di amministratore, con le voci nel menu Start e sul desktop.
