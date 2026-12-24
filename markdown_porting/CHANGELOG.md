@@ -6,7 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
-- [Prossima versione](#prossima): schede senza voci ripetute
+- [v0.62.0](#v0-62-0) (24/12/2026): Schede e maschere senza voci ripetute
 - [v0.61.0](#v0-61-0) (24/12/2026): Elenchi a scelta uguali ad Archimista Ruby
 - [v0.60.0](#v0-60-0) (24/12/2026): Installer Windows, password dimenticata e sicurezza
 - [v0.59.0](#v0-59-0) (23/12/2026): Interfaccia più comoda e grafica più sobria
@@ -51,11 +51,11 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ---
 
-<a id="prossima"></a>
+<a id="v0-62-0"></a>
 
-## Prossima versione
+## Rilascio v0.62.0 - Schede e maschere senza voci ripetute (2026-12-24)
 
-### Schede senza voci ripetute (2026-12-24)
+### Voci ripetute (2026-12-24)
 - Unità: lo stato di conservazione compariva sia in "Descrizione fisica" sia in "Accesso". Ora è solo nella descrizione fisica, insieme alla nota, come in Ruby.
 - Complesso: anche il tipo di descrizione compariva due volte.
 - Maschere di unità e complesso: condizione di accesso, condizione di riproduzione e stato di conservazione si scelgono solo dal menu, come in Ruby. Tolto il secondo campo a testo libero con la stessa etichetta; un testo importato fuori elenco resta e si legge nel menu.
