@@ -15,7 +15,7 @@
 | Import | AEF; ICAR-IMPORT, EAD3, EAC-CPF e SCONS2; registro con annullamento |
 | Export | AEF, ICAR-IMPORT, CAT-SAN e METS-SAN; CSV delle unità |
 | Report | inventario, progetto, conservatore (PDF, RTF); struttura, unità, etichette, produttori (PDF, alcuni anche CSV ed Excel) |
-| Altro | controllo qualità, utenti con tre ruoli, copia del database a ogni avvio, pacchetto Windows |
+| Altro | controllo qualità, utenti con tre ruoli, password dimenticata, copia del database a ogni avvio, installer Windows |
 
 Scambio con Archimista 4 (Lucca) provato: AEF nei due sensi e ICAR-IMPORT da Python alla 4.
 
@@ -38,7 +38,8 @@ Lo storico delle modifiche non c'è: di ogni scheda si registrano solo autore e 
 
 ## Non provato
 
-- Il pacchetto Windows dopo la v0.57.0 (fuso orario italiano: servono i dati di `tzdata`, già in `archimista.spec`).
+- Su Windows, a occhio: le finestre dell'installer e della password (il workflow prova tutto il resto su Windows; le finestre sono state viste con wine, tranne quella della password iniziale).
+- Portare in una nuova installazione l'archivio di chi usava lo zip.
 - Archivi molto grandi nell'uso quotidiano; più utenti insieme.
 - Le pagine di `/admin/`.
 
@@ -50,3 +51,4 @@ Lo storico delle modifiche non c'è: di ogni scheda si registrano solo autore e 
 | `python -m pytest tests_e2e` | 62 test nel browser, compreso il giro completo di chi scheda |
 | `python tests/regression/test_ruby_comparison.py` | confronto con i file esportati da Ruby |
 | `python tests_bundle/smoke_bundle.py dist/archimista` | prova del pacchetto |
+| `python tests_bundle/smoke_installer.py <installer>` | installazione, uso, aggiornamento, disinstallazione (solo Windows) |

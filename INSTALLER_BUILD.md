@@ -62,7 +62,7 @@ pip install -r requirements.txt
 ## Quick Build (One-Click)
 
 ```cmd
-build_all.bat
+build_all.bat 0.60.0
 ```
 
 If successful, the final installer appears in:
@@ -89,17 +89,9 @@ build_installer.bat
 **Output:**
 ```
 dist\archimista\
-├── Archimista.exe          ← Main executable (launcher)
-├── python312.dll           ← Embedded Python runtime
-├── _internal\              ← All bundled packages (Django, etc.)
-├── archimista_python\      ← Django app code + templates + migrations
-├── manage.py
-├── seed.py
-├── seed_vocabularies.py
-├── seed_source_types.py
-├── seed_admin_user.py
-├── requirements.txt
-└── archimista_launcher.py
+├── Archimista.exe              ← Main executable (launcher)
+├── Password dimenticata.bat    ← New password for the administrator
+└── _internal\                  ← Python, Django, all libraries, app code, templates, seed scripts
 ```
 
 **Test the bundle:**
@@ -114,7 +106,7 @@ At first run, the launcher will:
 3. Seed source types
 4. **Ask** if you want demo data (skipped if the archive already has records)
 5. Create the admin user and display the temporary password
-6. Start the web server and open your browser
+6. Start the web server, open your browser and then the file with the temporary password
 
 ---
 
@@ -145,7 +137,7 @@ python tests_bundle\smoke_installer.py output\Archimista-Setup-0.60.0.exe
 output\Archimista-Setup-0.60.0.exe
 ```
 
-**File size:** ~150-300 MB (includes Python + all dependencies)
+**File size:** ~42 MB (includes Python + all dependencies; about 150 MB installed)
 
 ---
 
@@ -159,6 +151,10 @@ output\Archimista-Setup-0.60.0.exe
 | `archimista_installer.iss` | Inno Setup script — defines the installer wizard |
 | `build_all.bat` | One-click orchestrator (runs both stages) |
 | `requirements-build.txt` | Build-time dependencies (PyInstaller only) |
+| `Password dimenticata.bat` | Double-click password reset, copied next to `Archimista.exe` |
+| `tests_bundle/smoke_bundle.py` | Tests the bundle |
+| `tests_bundle/smoke_installer.py` | Tests install, update and uninstall |
+| `.github/workflows/build-windows.yml` | Builds, tests and publishes the release |
 | `INSTALLER_BUILD.md` | This file |
 
 ---
@@ -178,7 +174,7 @@ output\Archimista-Setup-0.60.0.exe
 │  4. Vuoi dati di esempio? [s/N]: _        │
 │  5. Crea utente admin → mostra password    │
 │  6. Salva credenziali in admin_credentials │
-│  7. Avvia server + apre browser            │
+│  7. Avvia server + apre browser e password │
 └────────────────────────────────────────────┘
 ```
 
@@ -192,6 +188,8 @@ A marker file `first_run.done` is created after the first run.
 │  1. Verifica database esistente            │
 │  2. Avvia server su :8000                  │
 │  3. Apre browser automaticamente           │
+│  4. Riapre il file con la password, finché │
+│     quella iniziale non viene cambiata     │
 └────────────────────────────────────────────┘
 ```
 
@@ -286,7 +284,7 @@ The GitHub workflow does all of this, and does not publish the release if the ch
   Archimista.exe
   ```
 - Check that `db.sqlite3` can be created (write permissions)
-- Check that `manage.py` and seed scripts are in the same directory as the .exe
+- Check that the `_internal` folder is next to the .exe
 
 ### Antivirus flags the .exe as malware
 False positives are common with PyInstaller. Solutions:
@@ -304,6 +302,6 @@ The final `Archimista-Setup-*.exe` file is **all the user needs**. They:
 2. Follow the wizard (next, next, install)
 3. Launch Archimista from the Start Menu
 4. At first run, configure the database (guided)
-5. Log in with the admin credentials shown during setup
+5. Log in as `admin` with the password in the file that opens by itself, then choose a new one
 
 No Python installation, no pip, no manual configuration needed.

@@ -163,6 +163,7 @@ Funzioni che non ci sono né in Archimista 3.1.1 né nella 4.0 di Lucca. Quelle 
 - **Report**: si possono stampare anche schede ICCD, fascicolo personale, edilizia e oggetti digitali; il report di progetto comprende i complessi senza conservatore; elenchi delle unità in un vero file Excel (`.xlsx`)
 - **Estremi cronologici dei conservatori** e **note biografiche** di complessi e produttori
 - **Copia del database** a ogni avvio
+- **Password dimenticata**: l'amministratore ne riceve una nuova con un doppio clic (Windows), senza toccare l'archivio
 
 Che cosa invece manca: [COMPLETION_STATUS.md](markdown_porting/COMPLETION_STATUS.md).
 
@@ -357,7 +358,7 @@ Lo script:
   - Popolamento tipologie di fonte
   - **Domanda interattiva**: vuoi i dati di esempio? (s/N), solo se l'archivio è vuoto
   - Creazione utente admin con password temporanea
-  - Avvio automatico del server e apertura browser
+  - Avvio automatico del server, apertura del browser e del file con la password iniziale
 
 ### Per i manutentori
 
@@ -367,7 +368,8 @@ Lo script:
 | `archimista.spec` | Specifica PyInstaller (import, data files, esclusioni) |
 | `build_installer.bat` | Script build PyInstaller (Fase 1) |
 | `archimista_installer.iss` | Script Inno Setup (Fase 2) |
-| `build_all.bat` | Orchestratore one-click (entrambe le fasi) |
+| `build_all.bat` | Orchestratore one-click (entrambe le fasi); la versione come argomento: `build_all.bat 0.60.0` |
+| `Password dimenticata.bat` | Il doppio clic per l'amministratore: lancia `Archimista.exe --password-dimenticata` |
 | `requirements-build.txt` | Dipendenze di build (PyInstaller) |
 | `INSTALLER_BUILD.md` | Documentazione completa del processo di build |
 
@@ -381,7 +383,7 @@ Per istruzioni dettagliate, vedere [INSTALLER_BUILD.md](INSTALLER_BUILD.md).
 
 ### Note
 
-- Dimensione installer stimata: **150-300 MB** (include Python + tutte le libs)
+- L'installer pesa circa **42 MB** (include Python e tutte le librerie)
 - L'installer funziona anche senza Python installato sul sistema target
 - Per testare il bundle PyInstaller senza creare l'installer: `build_installer.bat`
 - Per ricominciare da un archivio vuoto: cancellare `first_run.done` e `db.sqlite3` (**si perdono tutte le schede**).
@@ -478,17 +480,20 @@ archimista-python/
 ├── archimista_installer.iss           # Script Inno Setup
 ├── build_installer.bat                # Build PyInstaller (Windows)
 ├── build_all.bat                      # Build completo one-click (Windows)
+├── Password dimenticata.bat           # Nuova password per l'amministratore (Windows)
 ├── INSTALLER_BUILD.md                 # Documentazione installer
 │
 ├── test_server.py, tests/             # Test server
 ├── tests_e2e/                         # Test nel browser (Playwright)
-├── tests_bundle/                      # Prova del pacchetto PyInstaller
+├── tests_bundle/                      # Prova del pacchetto PyInstaller e dell'installer
 │
 └── archimista_python/                 # Progetto Django
     ├── settings.py                    # Configurazione Django
     ├── urls.py                        # Routing URL
     ├── formats/it/formats.py          # Formati delle date nei campi
     ├── db_backup.py                   # Copia del database a ogni avvio
+    ├── file_permissions.py            # Dati leggibili solo dal proprietario (Linux, macOS)
+    ├── password_reset.py              # Password dimenticata dall'amministratore
     ├── static/vendor/                 # jQuery, Bootstrap, jsTree, icone (copie locali)
     │
     └── archive/                       # App principale
@@ -543,6 +548,7 @@ archimista-python/
         ├── permissions.py             # Ruoli e viste consentite
         ├── middleware.py              # Login obbligatorio, ruoli, durata sessione
         ├── login_lock.py              # Blocco dopo troppi login falliti
+        ├── demo_guard.py              # Dati di esempio solo in un archivio vuoto
         ├── signals.py                 # Autori delle schede, file degli allegati eliminati
         ├── vocabularies.py            # Vocabolari controllati
         ├── languages.py               # Lingue ISO 639-2
@@ -698,6 +704,9 @@ python -m pytest tests_e2e
 
 # Prova di un pacchetto PyInstaller già costruito
 python tests_bundle/smoke_bundle.py dist/archimista
+
+# Prova dell'installer: solo su Windows, dove Archimista non è già installato
+python tests_bundle/smoke_installer.py output/Archimista-Setup-0.60.0.exe
 
 # Test regressione Python vs Ruby (richiede file Ruby in tests/regression/ruby_output/)
 python tests/regression/test_ruby_comparison.py
