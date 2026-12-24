@@ -6,6 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
+- [Prossima versione](#prossima): schede senza voci ripetute
 - [v0.61.0](#v0-61-0) (24/12/2026): Elenchi a scelta uguali ad Archimista Ruby
 - [v0.60.0](#v0-60-0) (24/12/2026): Installer Windows, password dimenticata e sicurezza
 - [v0.59.0](#v0-59-0) (23/12/2026): Interfaccia più comoda e grafica più sobria
@@ -47,6 +48,16 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 - [v0.21.0](#v0-21-0) (03/04/2026): Menu Navigazione e Viste Entità di Servizio
 - [v0.20.0](#v0-20-0) (03/04/2026): Fix Sezione Compilatori Unità
 - [I primi passi](#primi-passi) (2 e 3 aprile 2026): dalla fase 1 alla v0.19.0
+
+---
+
+<a id="prossima"></a>
+
+## Prossima versione
+
+### Schede senza voci ripetute (2026-12-24)
+- Unità: lo stato di conservazione compariva sia in "Descrizione fisica" sia in "Accesso". Ora è solo nella descrizione fisica, insieme alla nota, come in Ruby.
+- Complesso: anche il tipo di descrizione compariva due volte.
 
 ---
 

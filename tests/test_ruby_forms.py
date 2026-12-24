@@ -303,3 +303,15 @@ def run():
         page = client.get(f'/projects/{project.pk}/').content.decode()
         assert 'Riordino e inventariazione' in page and 'Concluso/consegnato' in page
     test("Etichette nelle schede", _labels)
+
+    def _no_repeats():
+        """Stato di conservazione e tipo di descrizione compaiono una volta sola nelle schede."""
+        fond = m.Fond.objects.create(name='F', preservation='buono', description_type='inventario sommario')
+        unit = m.Unit.objects.create(fond=fond, title='U', preservation='buono', preservation_note='Nota di prova')
+        page = client.get(f'/units/{unit.pk}/').content.decode()
+        physical = page[page.index('id="detail-physical"'):page.index('id="detail-access"')]
+        for text in ('Stato di conservazione:', 'Nota di prova'):
+            assert page.count(text) == 1 and text in physical, text
+        page = client.get(f'/fonds/{fond.pk}/').content.decode()
+        assert page.count('Stato di conservazione:') == page.count('Tipo descrizione:') == 1
+    test("Schede: nessuna voce ripetuta", _no_repeats)

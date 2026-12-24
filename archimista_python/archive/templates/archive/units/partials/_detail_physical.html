@@ -18,6 +18,12 @@
                 <div class="col-sm-3 fw-bold">Stato di conservazione:</div>
                 <div class="col-sm-9">{{ unit.preservation_term|default:unit.preservation|default:"-" }}</div>
             </div>
+            {% if unit.preservation_note %}
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Nota conservazione:</div>
+                <div class="col-sm-9">{{ unit.preservation_note|textile }}</div>
+            </div>
+            {% endif %}
 
             {% if unit.physical_description %}
             <h6 class="fw-bold mb-3 border-bottom pb-2 mt-4">Descrizione fisica</h6>

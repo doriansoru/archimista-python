@@ -25,20 +25,6 @@
                 <div class="col-sm-9">{{ unit.use_condition_note|textile }}</div>
             </div>
             {% endif %}
-
-            {% if unit.preservation_term or unit.preservation %}
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Stato di conservazione:</div>
-                <div class="col-sm-9">{{ unit.preservation_term|default:unit.preservation|default:"-" }}</div>
-            </div>
-            {% endif %}
-
-            {% if unit.preservation_note %}
-            <div class="row mb-3">
-                <div class="col-sm-3 fw-bold">Nota conservazione:</div>
-                <div class="col-sm-9">{{ unit.preservation_note|textile }}</div>
-            </div>
-            {% endif %}
         </div>
     </div>
 </div>
