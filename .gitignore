@@ -17,3 +17,4 @@ archimista-portable-windows.zip
 build/
 dist/
 *.sqlite3.bak
+output/

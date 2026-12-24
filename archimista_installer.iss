@@ -1,157 +1,73 @@
-; ============================================================================
-; archimista_installer.iss — Inno Setup script for Archimista Windows installer
-; ============================================================================
+; Installer Windows di Archimista (Inno Setup 6). Prima serve il pacchetto PyInstaller in dist\archimista.
 ;
-; This creates a professional Windows installer (.exe) that:
-;   - Bundles the PyInstaller output (dist\archimista\)
-;   - Guides the user through installation with a wizard
-;   - Creates Start Menu shortcuts
-;   - Optionally launches Archimista after installation
+;   iscc.exe /DMyAppVersion=0.60.0 archimista_installer.iss
 ;
-; Requirements:
-;   - Inno Setup 6.x installed (https://jrsoftware.org/isdl.php)
-;   - PyInstaller bundle already built (run build_installer.bat first)
-;
-; Build:
-;   Right-click this file → Compile in Inno Setup Compiler
-;   Or: iscc.exe archimista_installer.iss
-; ============================================================================
+; Produce output\Archimista-Setup-<versione>.exe. Lo prova tests_bundle\smoke_installer.py.
+; Testi senza accenti, tranne dove indicato: il file si legge uguale con qualunque codifica.
 
+#ifndef MyAppVersion
+  #define MyAppVersion "0.0.0"
+#endif
 #define MyAppName "Archimista"
-#define MyAppVersion "1.0.0"
-#define MyAppPublisher "Archimista"
-#define MyAppURL "https://github.com/srbntt/archimista"
+#define MyAppURL "https://github.com/doriansoru/archimista-python"
 #define MyAppExeName "Archimista.exe"
-#define MyAppDescription "Sistema informativo per la descrizione archivistica"
 
 [Setup]
-; App identity
+; Non cambiare AppId: serve a riconoscere un'installazione precedente e aggiornarla
 AppId={{A3B7C9D1-4E5F-6A7B-8C9D-0E1F2A3B4C5D}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-AppPublisher={#MyAppPublisher}
+AppPublisher={#MyAppName}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
-AppUpdatesURL={#MyAppURL}
+AppUpdatesURL={#MyAppURL}/releases
 
-; Installation paths
+; Sempre nella cartella personale di chi installa: niente password di amministratore, database
+; scrivibile e non leggibile dagli altri account. In "Programmi" l'app non potrebbe scrivere.
+PrivilegesRequired=lowest
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
-AllowNoIcons=yes
+DisableProgramGroupPage=yes
 
-; Output
-OutputDir=output
-OutputBaseFilename=Archimista-Setup-{#MyAppVersion}
-SetupIconFile=
-UninstallDisplayIcon={app}\{#MyAppExeName}
-
-; Compression
-Compression=lzma2/ultra64
-SolidCompression=yes
-LZMAUseSeparateProcess=yes
-
-; UI
-WizardStyle=modern
-WizardSizePercent=100,100
-DisableWelcomePage=no
-ShowLanguageDialog=no
-
-; Privileges — we need write access to the install dir for db/media
-PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
-
-; Architecture
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
-; Misc
-UsePreviousAppDir=yes
-DisableProgramGroupPage=no
-DisableReadyPage=no
+OutputDir=output
+OutputBaseFilename=Archimista-Setup-{#MyAppVersion}
+UninstallDisplayIcon={app}\{#MyAppExeName}
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
 
 [Languages]
 Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "quicklaunchicon"; Description: "{cm:CreateQuickLaunchIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked; OnlyBelowVersion: 6.1; Check: not IsAdminInstallMode
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+
+[InstallDelete]
+; Aggiornamento: via le librerie della versione precedente. I dati stanno fuori da _internal.
+Type: filesandordirs; Name: "{app}\_internal"
 
 [Files]
-; Core application files (from PyInstaller build)
-; The source path assumes you ran build_installer.bat first.
 Source: "dist\archimista\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
-; NOTE: If dist\archimista\ doesn't exist, the build will fail.
-; Make sure to run build_installer.bat before compiling this installer.
-
 [Icons]
-; Start Menu
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
 Name: "{group}\Password dimenticata"; Filename: "{app}\{#MyAppExeName}"; Parameters: "--password-dimenticata"; WorkingDir: "{app}"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
-
-; Desktop
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
-; Quick Launch
-Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: quicklaunchicon
-
 [Run]
-; Launch after installation (optional)
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent shellexec; WorkingDir: "{app}"
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
 
 [Code]
-// ============================================================================
-// Custom Pascal code for installer behavior
-// ============================================================================
-
-var
-  InstallWithoutData: Boolean;
-
-// ---------------------------------------------------------------------------
-// Check if the PyInstaller output exists before proceeding
-// ---------------------------------------------------------------------------
-function InitializeSetup(): Boolean;
-var
-  CheckFile: String;
+// La disinstallazione toglie solo i file del programma: l'archivio resta, e si dice dove.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
-  Result := True;
-  CheckFile := ExpandConstant('{src}\dist\archimista\{#MyAppExeName}');
-  if not FileExists(CheckFile) then
-  begin
-    // Try the default source path
-    CheckFile := ExpandConstant('{srcexe}');
-    // We allow the setup to proceed — the Files section will fail if missing
-  end;
-end;
-
-// ---------------------------------------------------------------------------
-// Create media directory at install time so it's writable
-// ---------------------------------------------------------------------------
-procedure CurStepChanged(CurStep: TSetupStep);
-var
-  MediaDir: String;
-begin
-  if CurStep = ssPostInstall then
-  begin
-    // Ensure media directory exists for user uploads
-    MediaDir := ExpandConstant('{app}\media');
-    if not DirExists(MediaDir) then
-      CreateDir(MediaDir);
-
-    // Ensure staticfiles directory exists
-    MediaDir := ExpandConstant('{app}\staticfiles');
-    if not DirExists(MediaDir) then
-      CreateDir(MediaDir);
-  end;
-end;
-
-// ---------------------------------------------------------------------------
-// Custom page: Ask about demo data (informational — handled by launcher)
-// ---------------------------------------------------------------------------
-procedure InitializeWizard();
-begin
-  // The launcher handles the demo data question at first run,
-  // so we just show a note in the wizard.
+  if (CurUninstallStep = usPostUninstall) and not UninstallSilent and FileExists(ExpandConstant('{app}\db.sqlite3')) then
+    MsgBox('Il programma e stato rimosso, ma il tuo archivio no.' + #13#10#13#10 +
+           'Schede, allegati e copie di sicurezza sono ancora in:' + #13#10 + ExpandConstant('{app}') + #13#10#13#10 +
+           'Se reinstalli Archimista li ritrovi. Se non ti servono, elimina la cartella.', mbInformation, MB_OK);
 end;

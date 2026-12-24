@@ -7,6 +7,10 @@ on:
         description: 'Version number (e.g. v0.55.0)'
         required: true
         type: string
+      publish:
+        description: 'Pubblica la release (senza spunta: solo prova, installer fra gli Artifacts)'
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -15,7 +19,14 @@ jobs:
   build:
     runs-on: windows-latest
 
+    env:
+      VERSION: ${{ inputs.version }}
+
     steps:
+      - name: Check the version number
+        run: |
+          if ($env:VERSION -cnotmatch '^v\d+\.\d+\.\d+$') { throw "Versione non valida: $env:VERSION (esempio: v0.60.0)" }
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -57,19 +68,36 @@ jobs:
           PYTHONUTF8: '1'
         run: python tests_bundle/smoke_bundle.py dist/archimista
 
-      - name: Create distribution zip
+      # Inno Setup 6 è già installato sui computer di GitHub
+      - name: Build the installer
         run: |
-          Compress-Archive -Path dist\archimista\* -DestinationPath Archimista-${{ github.event.inputs.version }}-windows-portable.zip -Force
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$($env:VERSION.TrimStart('v'))" archimista_installer.iss
+
+      # Installa, usa il programma, aggiorna, disinstalla: l'archivio deve restare intatto
+      - name: Test the installer
+        timeout-minutes: 15
+        env:
+          PYTHONUTF8: '1'
+        run: python tests_bundle/smoke_installer.py "output/Archimista-Setup-$($env:VERSION.TrimStart('v')).exe"
+
+      - name: Keep the installer (trial run)
+        if: ${{ !inputs.publish }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Archimista-Setup
+          path: output/Archimista-Setup-*.exe
+          retention-days: 7
 
       - name: Create GitHub Release
+        if: ${{ inputs.publish }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: release-${{ github.event.inputs.version }}
-          name: Archimista ${{ github.event.inputs.version }}
+          tag_name: release-${{ inputs.version }}
+          name: Archimista ${{ inputs.version }}
           draft: false
           prerelease: false
           generate_release_notes: true
-          files: |
-            Archimista-${{ github.event.inputs.version }}-windows-portable.zip
+          fail_on_unmatched_files: true
+          files: output/Archimista-Setup-*.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

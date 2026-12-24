@@ -14,7 +14,7 @@ REM   - Inno Setup 6.x installed (https://jrsoftware.org/isdl.php)
 REM     and iscc.exe in PATH or at default install location
 REM
 REM Output:
-REM   output\Archimista-Setup-1.0.0.exe
+REM   output\Archimista-Setup-VERSIONE.exe
 REM =============================================================================
 
 setlocal enabledelayedexpansion
@@ -97,7 +97,10 @@ if "!ISCC_PATH!"=="" (
 echo   Compiler trovato: !ISCC_PATH!
 echo.
 
-"!ISCC_PATH!" "archimista_installer.iss"
+REM Versione: build_all.bat 0.60.0
+set APP_VERSION=%~1
+if "!APP_VERSION!"=="" set APP_VERSION=0.0.0
+!ISCC_PATH! "/DMyAppVersion=!APP_VERSION!" "archimista_installer.iss"
 if errorlevel 1 (
     echo.
     echo ERRORE: Compilazione Inno Setup fallita^!

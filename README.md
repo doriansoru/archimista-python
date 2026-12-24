@@ -316,8 +316,23 @@ Il processo di build ha due fasi:
 ### Release su GitHub
 
 Il workflow **Build Windows Release** (scheda Actions, avvio manuale con il numero di versione)
-costruisce il pacchetto portable, lo prova (primo avvio, login, PDF, password dimenticata) e, se tutto funziona,
-pubblica la release `Archimista-<versione>-windows-portable.zip`.
+costruisce il programma e l'installer, li prova (primo avvio, login, PDF, password dimenticata, installazione,
+aggiornamento, disinstallazione) e, se tutto funziona, pubblica `Archimista-Setup-<versione>.exe`.
+Togliendo la spunta a "Pubblica la release" fa solo la prova.
+
+### Installare Archimista
+
+1. Scarica `Archimista-Setup-<versione>.exe` dalle [release](https://github.com/doriansoru/archimista-python/releases) e aprilo.
+   Non serve la password di amministratore: si installa nella cartella personale.
+2. Windows può avvisare che l'autore è sconosciuto, perché l'installer non ha una firma digitale a pagamento:
+   **Ulteriori informazioni** → **Esegui comunque**.
+3. Al primo avvio annota la password temporanea di `admin`.
+
+**Aggiornare:** chiudi Archimista e apri il nuovo installer: schede e allegati restano. **Disinstallare** toglie il
+programma ma non l'archivio, che resta nella sua cartella.
+
+**Se usavi lo zip** (fino alla v0.59.0): installa senza avviare, poi copia dalla vecchia cartella in quella nuova
+(`%LOCALAPPDATA%\Programs\Archimista`) `db.sqlite3`, `secret_key.txt`, `first_run.done`, `media` e `backup`.
 
 ### Come costruire l'installer (su Windows)
 
@@ -437,7 +452,7 @@ Il programma risponde solo sul computer in cui gira, ma il database (`db.sqlite3
 allegati (`media/`) **non sono cifrati**: chi può aprire la cartella può leggerli senza password.
 
 - Su Linux e macOS il programma li rende leggibili solo dal proprietario, a ogni avvio.
-- Su Windows tieni il programma in una cartella personale, non in una condivisa o comune a più utenti.
+- Su Windows l'installer usa la cartella personale: non spostare il programma in una condivisa o comune a più utenti.
 - Se ci sono dati riservati, cifra il disco (BitLocker, FileVault, LUKS) e conserva la chiave di recupero.
 
 ---

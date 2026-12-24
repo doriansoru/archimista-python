@@ -28,7 +28,7 @@ The build process has **two stages**:
 │  └──────────┬───────────┘    └──────────────────────────────┘  │
 │             │                                                   │
 │             ▼                                                   │
-│  output\Archimista-Setup-1.0.0.exe ← Final distributable       │
+│  output\Archimista-Setup-0.60.0.exe ← Final distributable       │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -67,7 +67,7 @@ build_all.bat
 
 If successful, the final installer appears in:
 ```
-output\Archimista-Setup-1.0.0.exe
+output\Archimista-Setup-0.60.0.exe
 ```
 
 ---
@@ -122,7 +122,7 @@ At first run, the launcher will:
 
 ```cmd
 REM Make sure Stage 1 completed successfully first
-iscc.exe archimista_installer.iss
+iscc.exe /DMyAppVersion=0.60.0 archimista_installer.iss
 ```
 
 Or open `archimista_installer.iss` in the Inno Setup IDE and click **Build → Compile**.
@@ -132,10 +132,17 @@ Or open `archimista_installer.iss` in the Inno Setup IDE and click **Build → C
 - Creates Start Menu shortcuts
 - Creates optional Desktop shortcut
 - Shows an Italian/English installation wizard
+- Always installs for the current user (`%LOCALAPPDATA%\Programs\Archimista`), no administrator password
+- Updating keeps the archive; uninstalling removes the program, not the archive
+
+**Test it** (not where Archimista is already installed):
+```cmd
+python tests_bundle\smoke_installer.py output\Archimista-Setup-0.60.0.exe
+```
 
 **Output:**
 ```
-output\Archimista-Setup-1.0.0.exe
+output\Archimista-Setup-0.60.0.exe
 ```
 
 **File size:** ~150-300 MB (includes Python + all dependencies)
@@ -201,12 +208,10 @@ Double-click `Password dimenticata.bat` next to `Archimista.exe` (also in the St
 
 ### Change the Version Number
 
-Edit `archimista_installer.iss`:
-```pascal
-#define MyAppVersion "1.0.0"   ← change this
+Pass it to the compiler (the GitHub workflow does this for you):
+```cmd
+iscc.exe /DMyAppVersion=0.60.0 archimista_installer.iss
 ```
-
-And recompile.
 
 ### Add an Application Icon
 
