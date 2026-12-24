@@ -32,6 +32,14 @@
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Accedi</button>
                 </form>
+                <details class="mt-3 small text-muted">
+                    <summary>Password dimenticata?</summary>
+                    <p class="mt-2 mb-1">Chiedi all'amministratore di assegnartene una nuova dalla pagina Utenti.</p>
+                    <p class="mb-0">Se l'amministratore sei tu,
+                        {% if is_bundle %}fai doppio clic su <strong>Password dimenticata</strong>
+                        {% else %}esegui <code>python seed_admin_user.py</code>
+                        {% endif %}nella cartella del programma. L'archivio non viene toccato.</p>
+                </details>
             </div>
         </div>
     </div>

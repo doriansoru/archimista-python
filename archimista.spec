@@ -172,6 +172,9 @@ hiddenimports = [
     'archimista_python.archive.templatetags.archive_labels',
     'archimista_python.archive.login_lock',
     'archimista_python.db_backup',
+    'archimista_python.file_permissions',
+    'archimista_python.password_reset',
+    'archimista_python.archive.demo_guard',
     # Seed scripts (imported by launcher)
     'seed_vocabularies',
     'seed_source_types',
@@ -285,3 +288,7 @@ coll = COLLECT(
     upx_exclude=[],
     name='archimista',
 )
+
+# Accanto all'eseguibile, dove si vede: i "datas" finirebbero in _internal
+import shutil
+shutil.copy(PROJECT / 'Password dimenticata.bat', Path(DISTPATH) / 'archimista')

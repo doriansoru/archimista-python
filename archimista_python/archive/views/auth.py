@@ -1,6 +1,7 @@
 """Authentication views: login, logout, forced password change."""
 
 import logging
+import sys
 
 from django.conf import settings
 from django.contrib.auth import login, logout, authenticate, update_session_auth_hash
@@ -44,6 +45,7 @@ class ArchimistaLoginView(LoginView):
         context = super().get_context_data(**kwargs)
         username = self.request.POST.get('username', '')
         context['login_locked'] = bool(username) and is_locked(self.request, username)
+        context['is_bundle'] = getattr(sys, 'frozen', False)
         context['lock_minutes'] = settings.LOGIN_LOCK_SECONDS // 60
         return context
 

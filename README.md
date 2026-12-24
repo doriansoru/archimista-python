@@ -219,7 +219,7 @@ Oppure, passo per passo:
 python manage.py migrate
 python seed_vocabularies.py
 python seed_source_types.py
-python seed.py              # opzionale: dati di esempio
+python seed.py              # opzionale: dati di esempio (solo in un archivio vuoto)
 python seed_admin_user.py   # crea l'utente admin
 ```
 
@@ -316,7 +316,7 @@ Il processo di build ha due fasi:
 ### Release su GitHub
 
 Il workflow **Build Windows Release** (scheda Actions, avvio manuale con il numero di versione)
-costruisce il pacchetto portable, lo prova (primo avvio, login, PDF) e, se tutto funziona,
+costruisce il pacchetto portable, lo prova (primo avvio, login, PDF, password dimenticata) e, se tutto funziona,
 pubblica la release `Archimista-<versione>-windows-portable.zip`.
 
 ### Come costruire l'installer (su Windows)
@@ -340,7 +340,7 @@ Lo script:
   - Applicazione migrazioni database
   - Popolamento vocabolari controllati
   - Popolamento tipologie di fonte
-  - **Domanda interattiva**: vuoi i dati di esempio? (S/n)
+  - **Domanda interattiva**: vuoi i dati di esempio? (s/N), solo se l'archivio è vuoto
   - Creazione utente admin con password temporanea
   - Avvio automatico del server e apertura browser
 
@@ -369,7 +369,8 @@ Per istruzioni dettagliate, vedere [INSTALLER_BUILD.md](INSTALLER_BUILD.md).
 - Dimensione installer stimata: **150-300 MB** (include Python + tutte le libs)
 - L'installer funziona anche senza Python installato sul sistema target
 - Per testare il bundle PyInstaller senza creare l'installer: `build_installer.bat`
-- Per resettare la configurazione first-run: cancellare `first_run.done` e `db.sqlite3`
+- Per ricominciare da un archivio vuoto: cancellare `first_run.done` e `db.sqlite3` (**si perdono tutte le schede**).
+  Per una password dimenticata non serve: vedi [Password dimenticata](#password-dimenticata)
 
 ---
 
@@ -390,7 +391,7 @@ python seed_vocabularies.py
 # Popola le tipologie di fonte
 python seed_source_types.py
 
-# (Opzionale) Inserisci dati di esempio
+# (Opzionale) Inserisci dati di esempio, solo in un archivio vuoto
 python seed.py
 
 # Crea l'utente admin
@@ -420,6 +421,24 @@ Gli utenti si gestiscono dal menu con il proprio nome → **Utenti** (solo ammin
 Dopo 5 tentativi di accesso falliti il nome utente resta bloccato per 15 minuti da quel
 computer (riavviare il programma toglie il blocco). La sessione scade dopo 8 ore di
 inattività o alla chiusura del browser.
+
+### Password dimenticata
+
+Dimenticare la password non fa perdere niente: l'archivio non è cifrato con la password.
+
+- **Un utente:** un amministratore gliene assegna una nuova dalla pagina **Utenti**.
+- **L'amministratore, su Windows:** doppio clic su **Password dimenticata** nella cartella del programma
+  (con l'installer è anche nel menu Start). Mostra una password temporanea; l'archivio non viene toccato.
+- **L'amministratore, da sorgente:** `python seed_admin_user.py`.
+
+### Protezione dei dati
+
+Il programma risponde solo sul computer in cui gira, ma il database (`db.sqlite3`), le copie (`backup/`) e gli
+allegati (`media/`) **non sono cifrati**: chi può aprire la cartella può leggerli senza password.
+
+- Su Linux e macOS il programma li rende leggibili solo dal proprietario, a ogni avvio.
+- Su Windows tieni il programma in una cartella personale, non in una condivisa o comune a più utenti.
+- Se ci sono dati riservati, cifra il disco (BitLocker, FileVault, LUKS) e conserva la chiave di recupero.
 
 ---
 
@@ -603,8 +622,8 @@ python seed_source_types.py
 
 ### Non riesco a fare il login
 
-Se l'utente admin non esiste o hai perso la password, questo script lo crea o gli assegna
-una nuova password temporanea:
+Con la versione Windows vedi [Password dimenticata](#password-dimenticata). Da sorgente, se l'utente
+admin non esiste o hai perso la password, questo script lo crea o gli assegna una nuova password temporanea:
 
 ```bash
 python seed_admin_user.py

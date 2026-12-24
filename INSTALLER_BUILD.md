@@ -112,7 +112,7 @@ At first run, the launcher will:
 1. Run Django migrations
 2. Seed controlled vocabularies
 3. Seed source types
-4. **Ask** if you want demo data
+4. **Ask** if you want demo data (skipped if the archive already has records)
 5. Create the admin user and display the temporary password
 6. Start the web server and open your browser
 
@@ -168,7 +168,7 @@ output\Archimista-Setup-1.0.0.exe
 │  1. Applica migrazioni database            │
 │  2. Popola vocabolari controllati          │
 │  3. Popola tipologie di fonte              │
-│  4. Vuoi dati di esempio? [S/n]: _        │
+│  4. Vuoi dati di esempio? [s/N]: _        │
 │  5. Crea utente admin → mostra password    │
 │  6. Salva credenziali in admin_credentials │
 │  7. Avvia server + apre browser            │
@@ -189,7 +189,11 @@ A marker file `first_run.done` is created after the first run.
 ```
 
 ### Reset First-Run State
-Delete `first_run.done` (and optionally `db.sqlite3`) to re-run setup.
+Delete `first_run.done` and `db.sqlite3` to start again from an empty archive (**all records are lost**).
+
+### Forgotten Admin Password
+Double-click `Password dimenticata.bat` next to `Archimista.exe` (also in the Start Menu): it runs
+`Archimista.exe --password-dimenticata`, which only assigns a temporary password. Records are not touched.
 
 ---
 

@@ -35,6 +35,8 @@ def _backup_before_runserver():
         return
     from archimista_python.db_backup import backup_database
     backup_database()
+    from archimista_python.file_permissions import protect_data
+    protect_data()
 
 
 if __name__ == '__main__':

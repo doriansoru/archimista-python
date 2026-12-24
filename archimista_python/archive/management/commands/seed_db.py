@@ -1,10 +1,13 @@
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
+from archimista_python.archive.demo_guard import MESSAGE, has_records
 from archimista_python.archive.models import Group, Fond, Unit, Creator, Custodian, CreatorCorporateType, CustodianType
 
 class Command(BaseCommand):
     help = 'Popola il database con dati mock archivistici per i test della UI'
 
     def handle(self, *args, **kwargs):
+        if has_records():
+            raise CommandError(MESSAGE)
         self.stdout.write("Avvio del popolamento dati...")
 
         # Pulisci il DB

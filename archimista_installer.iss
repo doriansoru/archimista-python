@@ -88,6 +88,7 @@ Source: "dist\archimista\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdi
 [Icons]
 ; Start Menu
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
+Name: "{group}\Password dimenticata"; Filename: "{app}\{#MyAppExeName}"; Parameters: "--password-dimenticata"; WorkingDir: "{app}"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 
 ; Desktop

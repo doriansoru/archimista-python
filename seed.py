@@ -14,6 +14,12 @@ from archimista_python.archive.models import (
     Institution, Source, Sc2, IccdAuthor, IccdDescription
 )
 
+from archimista_python.archive.demo_guard import MESSAGE, has_records
+
+if has_records():
+    print(MESSAGE)
+    raise SystemExit(0)
+
 print("Avvio del popolamento dati...")
 
 def clear_database():

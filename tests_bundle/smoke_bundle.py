@@ -24,12 +24,12 @@ RUNTIME_FILES = ('db.sqlite3', 'secret_key.txt', 'admin_credentials.txt', 'first
 class App:
     """Il programma avviato, con l'output in un file."""
 
-    def __init__(self, folder, log):
+    def __init__(self, folder, log, answer=b'n\n'):
         exe = folder / ('Archimista.exe' if os.name == 'nt' else 'Archimista')
         self.log = open(log, 'ab')
         self.proc = subprocess.Popen([str(exe)], cwd=folder, stdin=subprocess.PIPE,
                                      stdout=self.log, stderr=subprocess.STDOUT)
-        self.proc.stdin.write(b'n\n')  # niente dati di esempio
+        self.proc.stdin.write(answer)  # alla domanda sui dati di esempio
         self.proc.stdin.flush()
 
     def __enter__(self):
@@ -60,6 +60,50 @@ def post(session, path, **data):
     token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page).group(1)
     return session.post(BASE + path, data={'csrfmiddlewaretoken': token, **data},
                         headers={'Referer': BASE + path}, timeout=20)
+
+
+def login(password):
+    session = requests.Session()
+    return session, post(session, '/login/', username='admin', password=password).url
+
+
+def forgotten_password(folder, answers):
+    """La finestra "Password dimenticata": su Windows il file del doppio clic. Restituisce (codice, testo)."""
+    script = folder / 'Password dimenticata.bat'
+    assert script.exists(), 'Manca "Password dimenticata.bat" accanto al programma'
+    command = ['cmd', '/c', str(script)] if os.name == 'nt' else [str(folder / 'Archimista'), '--password-dimenticata']
+    # da un'altra cartella: il file deve trovare il programma da solo
+    done = subprocess.run(command, cwd=folder.parent, input=answers, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, timeout=120)
+    return done.returncode, done.stdout.decode('utf-8', 'replace')
+
+
+def check_forgotten_password(folder, log, fond_id):
+    code, text = forgotten_password(folder, b'n\n\n')
+    assert code == 1 and 'Nuova password:' not in text, text
+    code, text = forgotten_password(folder, b's\n\n')
+    found = re.search(r'Nuova password: (\S+)', text)
+    assert code == 0 and found, text
+    with App(folder, log):
+        assert login(NEW_PASSWORD)[1].endswith('/login/'), 'La vecchia password vale ancora'
+        session, url = login(found.group(1))
+        assert url.endswith('/password-change/'), url
+        resp = post(session, '/password-change/', old_password=found.group(1),
+                    new_password1=NEW_PASSWORD, new_password2=NEW_PASSWORD)
+        assert resp.url == BASE + '/', resp.url
+        assert session.get(f'{BASE}/fonds/{fond_id}/', timeout=20).status_code == 200, 'Archivio toccato'
+        print('OK password dimenticata')
+
+    # configurazione iniziale rifatta su un archivio con dati, rispondendo sì ai dati di esempio
+    (folder / 'first_run.done').unlink()
+    with App(folder, log, answer=b's\n'):
+        password = re.search(r'Password: (.+)', (folder / 'admin_credentials.txt').read_text(encoding='utf-8'))
+        session, _ = login(password.group(1).strip())
+        post(session, '/password-change/', old_password=password.group(1).strip(),
+             new_password1=NEW_PASSWORD, new_password2=NEW_PASSWORD)
+        page = session.get(f'{BASE}/fonds/{fond_id}/', timeout=20)
+        assert page.status_code == 200 and 'Fondo di prova' in page.text, 'Archivio cancellato dai dati di esempio'
+        print('OK configurazione iniziale rifatta: archivio intatto')
 
 
 def check(folder, log):
@@ -100,6 +144,8 @@ def check(folder, log):
     with App(folder, log):
         assert post(requests.Session(), '/login/', username='admin', password=NEW_PASSWORD).url == BASE + '/'
         print('OK secondo avvio')
+
+    check_forgotten_password(folder, log, fond_id)
 
 
 def main():

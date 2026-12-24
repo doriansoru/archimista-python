@@ -49,7 +49,8 @@ jobs:
           $env:PATH = "$env:MSYS2_LOCATION\ucrt64\bin;$env:PATH"
           pyinstaller --clean archimista.spec
 
-      # Se il pacchetto non funziona la release non viene pubblicata
+      # Primo avvio, login, report, "Password dimenticata.bat", archivio mai cancellato dai dati di esempio.
+      # Se qualcosa non funziona la release non viene pubblicata
       - name: Test the bundle
         timeout-minutes: 10
         env:

@@ -44,6 +44,7 @@ django.setup()
 
 from django.core.management import call_command
 from archimista_python.db_backup import backup_database
+from archimista_python.file_permissions import protect_data
 
 DB_PATH = APP_DIR / 'db.sqlite3'
 
@@ -132,7 +133,9 @@ def _run_seed_source_types():
 
 
 def _run_seed_demo():
-    """Run seed.py demo data logic."""
+    """Dati di esempio, solo in un archivio vuoto: prima di inserirli si cancella tutto."""
+    from archimista_python.archive.demo_guard import require_empty
+    require_empty()
     from archimista_python.archive.models import (
         Group, Fond, Unit, Creator, Custodian, CreatorCorporateType, CustodianType,
         Heading, DigitalObject, RelCreatorFond, RelFondHeading,
@@ -334,13 +337,17 @@ def _first_run_setup():
     # --- Passo 4/5: Demo data (optional) ---
     print()
     _info('Passo 4/5: Dati di esempio')
-    while True:
+    from archimista_python.archive.demo_guard import has_records
+    has_data = has_records()
+    if has_data:
+        _info("L'archivio contiene già delle schede: restano come sono.")
+    while not has_data:
         try:
-            answer = input('  Vuoi inserire i dati di esempio? (S/n): ').strip().lower()
+            answer = input('  Vuoi inserire i dati di esempio? (s/N): ').strip().lower()
         except (EOFError, KeyboardInterrupt):
             answer = 'n'
             print()
-        if answer in ('', 's', 'si', 'y', 'yes'):
+        if answer in ('s', 'si', 'sì', 'y', 'yes'):
             _info('Inserimento dati di esempio in corso...')
             try:
                 _run_seed_demo()
@@ -351,7 +358,7 @@ def _first_run_setup():
                 traceback.print_exc()
                 sys.exit(1)
             break
-        elif answer in ('n', 'no'):
+        elif answer in ('', 'n', 'no'):
             _info('Dati di esempio saltati.')
             break
         else:
@@ -402,6 +409,8 @@ def _start_server():
         input('\nPremi Invio per uscire...')
         sys.exit(1)
 
+    protect_data()
+
     port = 8000
     url = 'http://127.0.0.1:' + str(port)
 
@@ -423,7 +432,22 @@ def _start_server():
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+def _forgotten_password():
+    """Finestra di "Password dimenticata.bat": resta aperta finché non si preme Invio."""
+    from archimista_python.password_reset import run
+    _banner('Archimista — Password dimenticata')
+    changed = run()
+    try:
+        input('\nPremi Invio per chiudere questa finestra...')
+    except EOFError:
+        pass
+    sys.exit(0 if changed else 1)
+
+
 def main():
+    if '--password-dimenticata' in sys.argv[1:]:
+        _forgotten_password()
+
     _banner('Archimista — Archivistico digitale')
 
     first_run_marker = APP_DIR / 'first_run.done'
