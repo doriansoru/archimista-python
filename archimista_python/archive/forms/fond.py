@@ -10,7 +10,7 @@ from archimista_python.archive.forms.rows import KeepingForm, LanguageForm
 from archimista_python.archive.widgets import (
     TextileArea,
     HeadingSelect2Widget, SourceSelect2Widget, DocumentFormSelect2Widget,
-    FondSelect2Widget, auto_select_threshold,
+    FondSelect2Widget,
 )
 
 class FondForm(KeepingForm):
@@ -119,8 +119,6 @@ class FondForm(KeepingForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['name'].required = True
-        # Set Select2 minimum-input-length=0 if few items (shows all options immediately)
-        auto_select_threshold(self, 'parent', threshold=20)
 
         # Imposta i queryset per i campi a scelta
         self.fields['fond_type_term'].queryset = Term.objects.filter(
@@ -226,10 +224,6 @@ class RelFondHeadingForm(forms.ModelForm):
             'heading': HeadingSelect2Widget(),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'heading', threshold=30)
-
 class RelFondSourceForm(forms.ModelForm):
     class Meta:
         model = RelFondSource
@@ -239,10 +233,6 @@ class RelFondSourceForm(forms.ModelForm):
             'pages': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Pagine'}),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'source', threshold=30)
-
 class RelFondDocumentFormForm(forms.ModelForm):
     class Meta:
         model = RelFondDocumentForm
@@ -250,10 +240,6 @@ class RelFondDocumentFormForm(forms.ModelForm):
         widgets = {
             'document_form': DocumentFormSelect2Widget(),
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'document_form', threshold=30)
 
 # Formset per Fond
 FondNameFormSet = inlineformset_factory(Fond, FondName, form=FondNameForm, extra=1, can_delete=True)

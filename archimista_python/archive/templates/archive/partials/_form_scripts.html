@@ -8,6 +8,12 @@
 .select2-dropdown { border: 1px solid #ced4da; border-radius: 0.375rem; }
 .select2-results__option { padding: 6px 12px; }
 .select2-container--open .select2-dropdown { border-color: #86b7fe; box-shadow: 0 0 0 0.25rem rgba(13,110,253,0.25); }
+/* Campi con suggerimenti: la freccia e l'elenco (suggestions.js) */
+.has-suggestions { padding-right: 2rem; background-repeat: no-repeat; background-position: right .75rem center; background-size: 16px 12px; background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
+#suggestions { position: fixed; z-index: 1090; overflow-y: auto; background: #fff; border: 1px solid #86b7fe; border-radius: 0.375rem; box-shadow: 0 .25rem .75rem rgba(0,0,0,.15); }
+#suggestions [role="option"] { padding: 6px 12px; cursor: pointer; }
+#suggestions [role="option"]:hover, #suggestions [aria-selected="true"] { background: #e9ecef; }
+#suggestions small { color: #6c757d; }
 </style>
 <script src="{% static 'forms/rows.js' %}"></script>
 <script src="{% static 'units/suggestions.js' %}" data-editors="{% url 'archive:editor_names' %}"></script>

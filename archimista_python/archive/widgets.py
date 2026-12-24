@@ -3,60 +3,46 @@ Select2 widgets per l'autocomplete delle relazioni.
 
 Ogni widget estende ModelSelect2Widget di django-select2,
 che gestisce automaticamente le chiamate AJAX per la ricerca.
-
-INCLUDE: helper auto_select_threshold() che imposta minimum-input-length=0
-quando il queryset ha pochi elementi, così Select2 mostra subito tutte
-le opzioni senza richiedere digitazione.
 """
 
 from django import forms
-from django.db.models import Model
-from django.db.models.query import QuerySet
-from django.db.models import Q
+from django.db.models import F, OuterRef, Q, Subquery
+from django.db.models.functions import Lower
 from django_select2.forms import ModelSelect2Widget
 
 from archimista_python.archive.models import (
     Fond, Creator, Custodian, Project, Source, Institution,
     Heading, Anagraphic, DocumentForm, Unit, Classification,
+    CreatorName, CustodianName,
 )
 
 
-# Soglia: se il queryset ha meno di N elementi, azzera minimum-input-length
-HYBRID_THRESHOLD = 20
-
-
-def auto_select_threshold(form, field_name, threshold=HYBRID_THRESHOLD, min_input_length=0):
+class SearchSelect(ModelSelect2Widget):
     """
-    Se il queryset del campo ha meno di `threshold` elementi, imposta
-    minimum-input-length=0 sul widget Select2.
-    Così Select2 mostra tutte le opzioni subito, senza richiedere digitazione.
-
-    Da chiamare nel __init__ del form, dopo il super().__init__().
-
-    Esempio:
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            auto_select_threshold(self, 'parent')
-            auto_select_threshold(self, 'fond')
+    Menu con ricerca che si apre sull'elenco completo, come in Archimista Ruby: chi non ricorda
+    un nome lo trova scorrendo. Le voci arrivano a gruppi di 25, quindi vale anche per elenchi lunghi.
     """
-    field = form.fields.get(field_name)
-    if field is None:
-        return
-    qs = getattr(field, 'queryset', None)
-    if qs is None or not isinstance(qs, QuerySet):
-        return
-    try:
-        count = qs.count()
-    except Exception:
-        return
-    if count < threshold:
-        # Modifica gli attributi del widget Select2
-        widget = field.widget
-        if hasattr(widget, 'attrs'):
-            widget.attrs['data-minimum-input-length'] = str(min_input_length)
-        # Anche se il widget ha build_attrs, override diretto
-        if hasattr(widget, 'data_attrs'):
-            widget.data_attrs['data-minimum-input-length'] = str(min_input_length)
+    ordering = ['name']
+
+    def build_attrs(self, base_attrs, extra_attrs=None):
+        return super().build_attrs({'data-minimum-input-length': 0, **base_attrs}, extra_attrs)
+
+    def search(self, queryset, term):
+        """Voci che contengono il testo scritto."""
+        return super().filter_queryset(None, term, queryset)
+
+    def filter_queryset(self, request, term, queryset=None, **dependent_fields):
+        if queryset is None:
+            queryset = self.get_queryset()
+        if term:
+            queryset = self.search(queryset, term)
+        order = [Lower(o) if isinstance(o, str) else o for o in self.ordering]
+        return queryset.order_by(*order, 'pk')
+
+
+def preferred_name(model, owner):
+    """Denominazione principale, per ordinare produttori e conservatori."""
+    return Lower(Subquery(model.objects.filter(**{owner: OuterRef('pk'), 'preferred': True}).values('name')[:1]))
 
 
 class TextileArea(forms.Textarea):
@@ -72,7 +58,7 @@ def dated(name, obj):
     return f'{name} ({date})' if date else name
 
 
-class FondSelect2Widget(ModelSelect2Widget):
+class FondSelect2Widget(SearchSelect):
     """Widget Select2 per la selezione di Fondi."""
     model = Fond
     search_fields = ['name__icontains']
@@ -81,7 +67,7 @@ class FondSelect2Widget(ModelSelect2Widget):
         return dated(obj.name or f'Fondo #{obj.pk}', obj)
 
 
-class ProjectSelect2Widget(ModelSelect2Widget):
+class ProjectSelect2Widget(SearchSelect):
     """Widget Select2 per la selezione di Progetti."""
     model = Project
     search_fields = ['name__icontains']
@@ -90,7 +76,7 @@ class ProjectSelect2Widget(ModelSelect2Widget):
         return obj.name or f'Progetto #{obj.pk}'
 
 
-class CreatorSelect2Widget(ModelSelect2Widget):
+class CreatorSelect2Widget(SearchSelect):
     """Widget Select2 per la selezione di Soggetti produttori."""
     model = Creator
     # Search fields on the Creator model itself
@@ -104,26 +90,17 @@ class CreatorSelect2Widget(ModelSelect2Widget):
     def label_from_instance(self, obj):
         return dated(obj.display_name or f'Soggetto #{obj.pk}', obj)
 
-    def filter_queryset(self, request, term, queryset=None):
-        """Override to search through preferred_name as well."""
-        qs = queryset or self.get_queryset()
-        if not term:
-            return qs
+    @property
+    def ordering(self):
+        return [preferred_name(CreatorName, 'creator')]
 
-        # Find creators whose preferred_name matches
-        from archimista_python.archive.models import CreatorName
-        matching_names = CreatorName.objects.filter(
-            preferred=True,
-        ).filter(
-            Q(name__icontains=term) |
-            Q(first_name__icontains=term) |
-            Q(last_name__icontains=term)
-        ).values_list('creator_id', flat=True)
-
-        return qs.filter(pk__in=matching_names)
+    def search(self, queryset, term):
+        names = CreatorName.objects.filter(preferred=True).filter(
+            Q(name__icontains=term) | Q(first_name__icontains=term) | Q(last_name__icontains=term))
+        return queryset.filter(pk__in=names.values('creator_id'))
 
 
-class CustodianSelect2Widget(ModelSelect2Widget):
+class CustodianSelect2Widget(SearchSelect):
     """Widget Select2 per la selezione di Soggetti conservatori."""
     model = Custodian
     search_fields = ['contact_person__icontains']
@@ -135,23 +112,19 @@ class CustodianSelect2Widget(ModelSelect2Widget):
         pn = obj.custodian_names.filter(preferred=True).first()
         return pn.name if pn else f'Conservatore #{obj.pk}'
 
-    def filter_queryset(self, request, term, queryset=None):
-        qs = queryset or self.get_queryset()
-        if not term:
-            return qs
+    @property
+    def ordering(self):
+        return [preferred_name(CustodianName, 'custodian')]
 
-        from archimista_python.archive.models import CustodianName
-        matching_names = CustodianName.objects.filter(
-            preferred=True,
-            name__icontains=term
-        ).values_list('custodian_id', flat=True)
-
-        return qs.filter(pk__in=matching_names)
+    def search(self, queryset, term):
+        names = CustodianName.objects.filter(preferred=True, name__icontains=term)
+        return queryset.filter(pk__in=names.values('custodian_id'))
 
 
-class SourceSelect2Widget(ModelSelect2Widget):
+class SourceSelect2Widget(SearchSelect):
     """Widget Select2 per la selezione di Fonti."""
     model = Source
+    ordering = ['short_title', 'title']
     search_fields = ['short_title__icontains', 'title__icontains', 'author__icontains']
 
     def label_from_instance(self, obj):
@@ -160,7 +133,7 @@ class SourceSelect2Widget(ModelSelect2Widget):
         return ' - '.join(part for part in (obj.short_title, text) if part) or f'Fonte #{obj.pk}'
 
 
-class InstitutionSelect2Widget(ModelSelect2Widget):
+class InstitutionSelect2Widget(SearchSelect):
     """Widget Select2 per la selezione di Istituzioni."""
     model = Institution
     search_fields = ['name__icontains']
@@ -169,7 +142,7 @@ class InstitutionSelect2Widget(ModelSelect2Widget):
         return obj.name or f'Istituzione #{obj.pk}'
 
 
-class HeadingSelect2Widget(ModelSelect2Widget):
+class HeadingSelect2Widget(SearchSelect):
     """Widget Select2 per la selezione di Voci di indice."""
     model = Heading
     search_fields = ['name__icontains']
@@ -178,9 +151,10 @@ class HeadingSelect2Widget(ModelSelect2Widget):
         return obj.name or f'Voce #{obj.pk}'
 
 
-class AnagraphicSelect2Widget(ModelSelect2Widget):
+class AnagraphicSelect2Widget(SearchSelect):
     """Widget Select2 per la selezione di Anagrafiche."""
     model = Anagraphic
+    ordering = ['surname', 'name']
     search_fields = ['name__icontains', 'surname__icontains']
 
     def label_from_instance(self, obj):
@@ -192,7 +166,7 @@ class AnagraphicSelect2Widget(ModelSelect2Widget):
         return ', '.join(parts) if parts else f'Anagrafica #{obj.pk}'
 
 
-class DocumentFormSelect2Widget(ModelSelect2Widget):
+class DocumentFormSelect2Widget(SearchSelect):
     """Widget Select2 per la selezione di Forme documentarie."""
     model = DocumentForm
     search_fields = ['name__icontains']
@@ -201,9 +175,10 @@ class DocumentFormSelect2Widget(ModelSelect2Widget):
         return obj.name or f'Forma documentaria #{obj.pk}'
 
 
-class UnitSelect2Widget(ModelSelect2Widget):
+class UnitSelect2Widget(SearchSelect):
     """Widget Select2 per la selezione di Unità archivistiche."""
     model = Unit
+    ordering = [F('sequence_number'), 'title']
     search_fields = ['title__icontains', 'reference_number__icontains']
 
     def label_from_instance(self, obj):
@@ -215,9 +190,10 @@ class UnitSelect2Widget(ModelSelect2Widget):
         return ' — '.join(parts) if parts else f'Unità #{obj.pk}'
 
 
-class ClassificationSelect2Widget(ModelSelect2Widget):
+class ClassificationSelect2Widget(SearchSelect):
     """Widget Select2 per la selezione di Classificazioni (Titolario)."""
     model = Classification
+    ordering = ['code', 'name']
     search_fields = ['code__icontains', 'name__icontains']
 
     def label_from_instance(self, obj):

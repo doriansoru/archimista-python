@@ -12,7 +12,6 @@ from archimista_python.archive.vocabularies import entries
 from archimista_python.archive.widgets import (
     TextileArea,
     InstitutionSelect2Widget, SourceSelect2Widget, FondSelect2Widget, CreatorSelect2Widget,
-    auto_select_threshold,
 )
 
 # =============================================================================
@@ -168,7 +167,6 @@ class RelCreatorCreatorForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'related_creator', threshold=20)
         self.fields['association_type'].widget.choices = [('', '---------')] + [
             (name, name) for name in association_type_names(self.instance.association_type)]
 
@@ -180,10 +178,6 @@ class RelCreatorInstitutionForm(forms.ModelForm):
             'institution': InstitutionSelect2Widget(),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'institution', threshold=30)
-
 class RelCreatorSourceForm(forms.ModelForm):
     class Meta:
         model = RelCreatorSource
@@ -193,10 +187,6 @@ class RelCreatorSourceForm(forms.ModelForm):
             'pages': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Pagine'}),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'source', threshold=30)
-
 class RelCreatorFondForm(forms.ModelForm):
     class Meta:
         model = RelCreatorFond
@@ -204,10 +194,6 @@ class RelCreatorFondForm(forms.ModelForm):
         widgets = {
             'fond': FondSelect2Widget(),
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'fond', threshold=20)
 
 # Formset per Creator
 CreatorLegalStatusFormSet = inlineformset_factory(

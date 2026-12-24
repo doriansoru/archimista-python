@@ -12,7 +12,6 @@ from archimista_python.archive.vocabularies import entries
 from archimista_python.archive.widgets import (
     TextileArea,
     SourceSelect2Widget, FondSelect2Widget,
-    auto_select_threshold,
 )
 
 # =============================================================================
@@ -180,10 +179,6 @@ class RelCustodianSourceForm(forms.ModelForm):
             'pages': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Pagine'}),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'source', threshold=30)
-
 
 class RelCustodianFondForm(forms.ModelForm):
     class Meta:
@@ -192,10 +187,6 @@ class RelCustodianFondForm(forms.ModelForm):
         widgets = {
             'fond': FondSelect2Widget(),
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'fond', threshold=20)
 
 
 # Formset per Custodian

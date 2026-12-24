@@ -8,7 +8,7 @@ from archimista_python.archive.models import (
     Source,
 )
 from archimista_python.archive.widgets import (
-    CreatorSelect2Widget, CustodianSelect2Widget, FondSelect2Widget, ProjectSelect2Widget, auto_select_threshold,
+    CreatorSelect2Widget, CustodianSelect2Widget, FondSelect2Widget, ProjectSelect2Widget,
 )
 
 
@@ -24,10 +24,6 @@ def _rows(parent, rel, field, select, title, add_label, single=False):
             fields = [field, 'pages'] if pages else [field]
             widgets = {field: select, 'pages': forms.TextInput()}
             labels = {field: title, 'pages': 'Pagine'}
-
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            auto_select_threshold(self, field)
 
     return row_formset(parent, rel, RelationForm, title, add_label, single=single)
 

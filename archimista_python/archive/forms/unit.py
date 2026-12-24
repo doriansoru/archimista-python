@@ -12,7 +12,6 @@ from archimista_python.archive.widgets import (
     TextileArea,
     HeadingSelect2Widget, SourceSelect2Widget, AnagraphicSelect2Widget,
     FondSelect2Widget, UnitSelect2Widget, ClassificationSelect2Widget, 
-    auto_select_threshold,
 )
 
 # EventForm e EventFormSet sono definiti in event.py e importati da views
@@ -156,10 +155,6 @@ class UnitForm(KeepingForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['title'].required = True
-        # Set Select2 minimum-input-length=0 if few items
-        auto_select_threshold(self, 'parent', threshold=20)
-        auto_select_threshold(self, 'fond', threshold=20)
-        auto_select_threshold(self, 'classification', threshold=30)
 
         # Imposta i queryset per i campi a scelta
         self.fields['unit_type_term'].queryset = Term.objects.filter(
@@ -317,10 +312,6 @@ class RelUnitHeadingForm(forms.ModelForm):
             'heading': HeadingSelect2Widget(),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'heading', threshold=30)
-
 class RelUnitSourceForm(forms.ModelForm):
     class Meta:
         model = RelUnitSource
@@ -330,10 +321,6 @@ class RelUnitSourceForm(forms.ModelForm):
             'pages': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Pagine'}),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'source', threshold=30)
-
 class RelUnitAnagraphicForm(forms.ModelForm):
     class Meta:
         model = RelUnitAnagraphic
@@ -341,10 +328,6 @@ class RelUnitAnagraphicForm(forms.ModelForm):
         widgets = {
             'anagraphic': AnagraphicSelect2Widget(),
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'anagraphic', threshold=30)
 
 # Formset per Unit
 UnitIdentifierFormSet = inlineformset_factory(Unit, UnitIdentifier, form=UnitIdentifierForm, extra=1, can_delete=True)

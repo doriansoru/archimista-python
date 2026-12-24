@@ -104,7 +104,7 @@ cronologici, con i relativi test. Il codice prodotto è di esclusiva
 titolarità dello sviluppatore umano che ne ha guidato, verificato e validato
 ogni modifica.
 
-**Versione corrente**: v0.62.0
+**Versione corrente**: v0.63.0
 
 **Stato del porting**: le funzionalità principali di Archimista Ruby sono state
 replicate in Python/Django, con l'aggiunta di export XML (SAN, EAD/ICAR-IMPORT,
@@ -364,7 +364,7 @@ Lo script:
 | `archimista.spec` | Specifica PyInstaller (import, data files, esclusioni) |
 | `build_installer.bat` | Script build PyInstaller (Fase 1) |
 | `archimista_installer.iss` | Script Inno Setup (Fase 2) |
-| `build_all.bat` | Orchestratore one-click (entrambe le fasi); la versione come argomento: `build_all.bat 0.62.0` |
+| `build_all.bat` | Orchestratore one-click (entrambe le fasi); la versione come argomento: `build_all.bat 0.63.0` |
 | `Password dimenticata.bat` | Il doppio clic per l'amministratore: lancia `Archimista.exe --password-dimenticata` |
 | `requirements-build.txt` | Dipendenze di build (PyInstaller) |
 | `INSTALLER_BUILD.md` | Documentazione completa del processo di build |
@@ -605,8 +605,8 @@ Che cosa manca: vedi [COMPLETION_STATUS.md](markdown_porting/COMPLETION_STATUS.m
 ### Differenze note
 
 - **Autocomplete relazioni**: Ruby usa ricerca AJAX (livesearch/autocomplete),
-  Python usa Select2 con ricerca. Per dataset piccoli (< 20 elementi) Select2
-  mostra tutte le opzioni subito senza richiedere digitazione (v0.54.0).
+  Python usa Select2 con ricerca. L'elenco completo si apre senza scrivere e
+  si carica a gruppi di 25 voci scorrendo.
 - **Export EAD da Ruby**: il template EAD di Ruby ha bug di nil-handling su
   dati importati da AEF Python (es. `fond_type` nil, `source_type` nil).
   Workaround: assegnare valori non-nil dalla console Ruby prima dell'export EAD.
@@ -703,7 +703,7 @@ python -m pytest tests_e2e
 python tests_bundle/smoke_bundle.py dist/archimista
 
 # Prova dell'installer: solo su Windows, dove Archimista non è già installato
-python tests_bundle/smoke_installer.py output/Archimista-Setup-0.62.0.exe
+python tests_bundle/smoke_installer.py output/Archimista-Setup-0.63.0.exe
 
 # Test regressione Python vs Ruby (richiede file Ruby in tests/regression/ruby_output/)
 python tests/regression/test_ruby_comparison.py

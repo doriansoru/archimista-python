@@ -5,7 +5,7 @@ from archimista_python.archive.models import (
     Term, Fond
 )
 from archimista_python.archive.forms.rows import KeepingForm, keep_value
-from archimista_python.archive.widgets import TextileArea, FondSelect2Widget, auto_select_threshold
+from archimista_python.archive.widgets import TextileArea, FondSelect2Widget
 from datetime import datetime
 
 class ProjectForm(KeepingForm):
@@ -192,10 +192,6 @@ class RelProjectFondForm(forms.ModelForm):
     class Meta:
         model = RelProjectFond
         fields = ['fond']
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        auto_select_threshold(self, 'fond', threshold=20)
 
 # Formset
 ProjectUrlFormSet = inlineformset_factory(Project, ProjectUrl, form=ProjectUrlForm, extra=1, can_delete=True)

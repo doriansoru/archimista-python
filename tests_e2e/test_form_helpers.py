@@ -12,8 +12,8 @@ def _suggested(page, field, text, wanted):
     """Aspetta che fra i suggerimenti del campo ci sia la voce."""
     page.fill(f'[name="{field}"]', text)
     page.wait_for_function(
-        '([name, wanted]) => { const f = document.querySelector(`[name="${name}"]`);'
-        ' return f.list && [...f.list.options].some(o => o.value === wanted); }', arg=[field, wanted])
+        'wanted => [...document.querySelectorAll("#suggestions:not([hidden]) [role=option]")]'
+        '.some(o => o.dataset.value === wanted)', arg=wanted)
 
 
 def _choose(page, select_name, text):
@@ -62,6 +62,21 @@ def test_editor_suggestions(logged_in_page, base_url, fond_pk):
     page.wait_for_load_state('networkidle')
     _open(page, f'{base_url}/fonds/{fond_pk}/edit/', '#editors-tab')
     _suggested(page, 'fond_editors-0-name', 'bian', 'Ada Bianchi')
+    # chi non ricorda il nome: basta un clic, senza scrivere
+    page.fill('[name="fond_editors-0-name"]', '')
+    page.keyboard.press('Escape')
+    page.click('[name="fond_editors-0-qualifier"]')
+    page.click('[name="fond_editors-0-name"]')
+    page.click('#suggestions [role="option"]:has-text("Ada Bianchi")')
+    assert page.input_value('[name="fond_editors-0-name"]') == 'Ada Bianchi'
+    assert page.locator('#suggestions').is_hidden()
+    # anche nelle righe aggiunte, e dalla tastiera
+    page.click('.add-formset-btn[data-prefix="fond_editors"], .add-formset-link[data-prefix="fond_editors"]')
+    page.focus('[name="fond_editors-1-name"]')
+    page.wait_for_selector('#suggestions [role="option"]')
+    page.keyboard.press('ArrowDown')
+    page.keyboard.press('Enter')
+    assert page.input_value('[name="fond_editors-1-name"]') == 'Ada Bianchi'
 
 
 def test_calculate_buttons(logged_in_page, base_url, unit_pk):

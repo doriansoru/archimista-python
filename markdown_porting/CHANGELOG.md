@@ -6,6 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
+- [v0.63.0](#v0-63-0) (24/12/2026): Elenchi aperti senza scrivere
 - [v0.62.0](#v0-62-0) (24/12/2026): Schede e maschere senza voci ripetute
 - [v0.61.0](#v0-61-0) (24/12/2026): Elenchi a scelta uguali ad Archimista Ruby
 - [v0.60.0](#v0-60-0) (24/12/2026): Installer Windows, password dimenticata e sicurezza
@@ -48,6 +49,16 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 - [v0.21.0](#v0-21-0) (03/04/2026): Menu Navigazione e Viste Entità di Servizio
 - [v0.20.0](#v0-20-0) (03/04/2026): Fix Sezione Compilatori Unità
 - [I primi passi](#primi-passi) (2 e 3 aprile 2026): dalla fase 1 alla v0.19.0
+
+---
+
+<a id="v0-63-0"></a>
+
+## Rilascio v0.63.0 - Elenchi aperti senza scrivere (2026-12-24)
+
+### Suggerimenti e menu con ricerca (2026-12-24)
+- Compilatori, luoghi, supporto, tecniche e gli altri campi con suggerimenti: l'elenco si apre entrando nel campo vuoto o con un clic, come in Ruby. Prima bisognava cominciare a scrivere. Una freccia segnala questi campi; si può sempre inserire un testo diverso.
+- Menu con ricerca (complessi, produttori, conservatori, fonti, voci d'indice...): si aprono sull'elenco completo anche quando le voci sono molte (prima, da 20 o 30 in su, servivano almeno due lettere), e in ordine alfabetico; le unità in ordine di sequenza.
 
 ---
 

@@ -3,13 +3,13 @@
 
 def _options(page, name, text=None):
     field = page.locator(f'[name="{name}"]')
-    field.evaluate('f => { f.blur(); f.removeAttribute("list"); }')
+    field.evaluate('f => f.blur()')
     field.focus()
     if text is not None:
         field.fill(text)
-    page.wait_for_function('n => document.querySelector(`[name="${n}"]`).list', arg=name)
-    page.wait_for_timeout(300)
-    return field.evaluate('f => [...f.list.options].map(o => o.value)')
+    page.wait_for_timeout(500)
+    return page.locator('#suggestions:not([hidden]) [role="option"]').evaluate_all(
+        'items => items.map(i => i.dataset.value)')
 
 
 def _show(page, tab):
@@ -40,8 +40,7 @@ def test_suggestions(logged_in_page, base_url, unit_pk):
 
     _show(page, '#iccd')
     options = _options(page, 'iccd_tech-mtx', '')
-    assert 'BN' in options and page.evaluate(
-        "() => [...document.querySelector('#unit-suggestions').options].some(o => o.label.includes('bianco'))")
+    assert 'BN' in options and page.locator('#suggestions small', has_text='bianco').count()
     assert _options(page, 'iccd-denomination', 'zuppi') == ['zuppiera', 'coperchio di zuppiera']  # prima chi comincia così
     wood = _options(page, 'iccd_tech-mtc', 'legno')
     assert len(wood) == 200 and wood[0].startswith('legno')

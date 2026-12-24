@@ -4,7 +4,7 @@ Form per la gestione del Titolario di classificazione.
 
 from django import forms
 from ..models import Classification
-from archimista_python.archive.widgets import ClassificationSelect2Widget, auto_select_threshold
+from archimista_python.archive.widgets import ClassificationSelect2Widget
 
 
 class ClassificationForm(forms.ModelForm):
@@ -38,8 +38,6 @@ class ClassificationForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Set Select2 minimum-input-length=0 if few items
-        auto_select_threshold(self, 'parent', threshold=30)
 
         # Dropdown per classe padre: mostra solo le classificazioni root o di primo livello
         # Escludi self per evitare riferimenti circolari
