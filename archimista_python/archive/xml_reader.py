@@ -38,9 +38,16 @@ def parse(content):
     return root
 
 
+def _tidy_run(match):
+    """Spazi consecutivi: fino all'ultimo rientro diventano uno solo."""
+    run = match[0]
+    indent = re.match(r'(?s:.*)\n[ \t]+', run)
+    return ' ' + run[indent.end():] if indent else run
+
+
 def tidy(text):
     """Toglie i rientri del file, non gli a capo voluti."""
-    return re.sub(r'\s*\n[ \t]+', ' ', text or '')
+    return re.sub(r'\s+', _tidy_run, text or '')
 
 
 class Reader:

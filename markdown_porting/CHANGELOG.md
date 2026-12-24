@@ -6,6 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
+- [Prossima versione](#prossima): Password dimenticata, dati di esempio innocui, controllo di sicurezza finale
 - [v0.59.0](#v0-59-0) (23/12/2026): Interfaccia più comoda e grafica più sobria
 - [v0.58.0](#v0-58-0) (23/12/2026): Tabella e riordino delle unità, maschere come in Ruby
 - [v0.57.0](#v0-57-0) (23/12/2026): Dalla v4: ricerca, export e import XML, report, Textile
@@ -45,6 +46,26 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 - [v0.21.0](#v0-21-0) (03/04/2026): Menu Navigazione e Viste Entità di Servizio
 - [v0.20.0](#v0-20-0) (03/04/2026): Fix Sezione Compilatori Unità
 - [I primi passi](#primi-passi) (2 e 3 aprile 2026): dalla fase 1 alla v0.19.0
+
+---
+
+<a id="prossima"></a>
+
+## Prossima versione - Password dimenticata e controllo di sicurezza finale
+
+### Password dimenticata (2026-12-24)
+- Windows: doppio clic su "Password dimenticata", accanto al programma e nel menu Start. Assegna all'amministratore una password temporanea, senza toccare l'archivio. Istruzioni nella pagina di accesso.
+- La prova del pacchetto nel workflow la esegue davvero prima di pubblicare la release.
+
+### Dati di esempio (2026-12-24)
+- **Non cancellano più un archivio esistente.** Rifacendo la configurazione iniziale, o lanciando `seed.py`, `setup.sh`, `setup.bat` o `manage.py seed_db`, l'archivio veniva svuotato prima di inserirli. Ora si inseriscono solo se è vuoto, e alla domanda la risposta predefinita è no.
+
+### Sicurezza (2026-12-24)
+- CSV: un testo che comincia come una formula (`=`, `+`, `-`, `@`) prende un apostrofo davanti, così Excel e LibreOffice non lo eseguono. I numeri restano numeri.
+- Import AEF e XML: limite ai byte scritti dagli allegati, anche quando lo stesso file è richiamato molte volte.
+- Import: uno zip danneggiato dà un messaggio chiaro e non lascia file temporanei.
+- Textile e import XML: testi con migliaia di punti o spazi di fila non bloccano più la pagina.
+- Linux e macOS: a ogni avvio database, copie e allegati diventano leggibili solo dal proprietario.
 
 ---
 

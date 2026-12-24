@@ -20,7 +20,7 @@ from django.db import models as dj
 from archimista_python.archive import archidate
 from archimista_python.archive import models as m
 from archimista_python.archive.aef_exporter import icar_export as out
-from archimista_python.archive.import_utils import format_size
+from archimista_python.archive.import_utils import check_extracted, format_size
 from archimista_python.archive.xml_reader import (
     XLINK_HREF, Reader, XMLImportError, bounds, event_values, parse,
 )
@@ -73,6 +73,7 @@ class XMLImporter:
         self.path = path
         self.zip = None
         self.files = set()
+        self.extracted = 0  # byte degli allegati scritti finora
         self.created_paths = []
         self.kind = None
         self.codes = {}    # codice nel file -> scheda creata
@@ -239,6 +240,8 @@ class XMLImporter:
         path = path if path in self.files else unquote(path or '')
         if path not in self.files:
             return
+        self.extracted += self.zip.getinfo(path).file_size
+        check_extracted(self.extracted)
         self.r.use(element)
         name = re.sub(r'[^\w.\- ]', '_', os.path.basename(path)).lstrip('.') or 'file'
         token = uuid.uuid4().hex[:16]

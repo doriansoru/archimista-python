@@ -52,9 +52,10 @@ class ImportAEFView(View):
             for chunk in aef_file.chunks():
                 tmp.write(chunk)
 
-        xml = is_xml(tmp_path)
-        importer = XMLImporter(tmp_path) if xml else AEFImporter(tmp_path, user_id=request.user.pk)
+        importer = None
         try:
+            xml = is_xml(tmp_path)
+            importer = XMLImporter(tmp_path) if xml else AEFImporter(tmp_path, user_id=request.user.pk)
             with import_log.recording(aef_file.name, 'AEF', request.user.pk) as log:
                 importer.run()
                 if xml:
@@ -65,9 +66,14 @@ class ImportAEFView(View):
             # Messaggi scritti per l'utente
             importer.remove_created_files()
             return self.page(request, error=str(e))
+        except zipfile.BadZipFile:
+            if importer:
+                importer.remove_created_files()
+            return self.page(request, error='Il pacchetto zip è danneggiato: nessun dato è stato salvato.')
         except Exception:
             logger.exception("Importazione non riuscita")
-            importer.remove_created_files()
+            if importer:
+                importer.remove_created_files()
             return self.page(request, error='Importazione non riuscita: nessun dato è stato salvato. '
                                             'I dettagli sono nel log del server.')
         finally:

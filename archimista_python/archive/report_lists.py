@@ -132,9 +132,18 @@ class UnitList:
                    show(unit.folder_number), show(unit.file_number), show(unit.reference_number)]
 
 
+def csv_text(value):
+    """Un testo che comincia come una formula prende un apostrofo davanti: Excel e LibreOffice
+    lo eseguirebbero aprendo il file, e una scheda importata può venire da chiunque."""
+    if isinstance(value, str) and re.match(r'\s*[=+\-@]|[\t\r]', value) \
+            and not re.fullmatch(r'[+-]?\d+([.,]\d+)?', value):
+        return "'" + value
+    return value
+
+
 def to_csv(records):
     out = io.StringIO(newline='')
-    csv.writer(out).writerows(records)
+    csv.writer(out).writerows([csv_text(value) for value in record] for record in records)
     return out.getvalue().encode('utf-8-sig')  # con il BOM Excel riconosce gli accenti
 
 

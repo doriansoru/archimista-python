@@ -10,6 +10,7 @@ from django.http import HttpResponse
 from django.shortcuts import render
 
 from archimista_python.archive.models import Unit, Fond
+from archimista_python.archive.report_lists import csv_text
 
 
 class ExportUnitsCSVView(View):
@@ -60,7 +61,7 @@ class ExportUnitsCSVView(View):
             fond_name = unit.fond.name if unit.fond else ''
             parent_title = unit.parent.title if unit.parent else ''
 
-            writer.writerow([
+            writer.writerow([csv_text(value) for value in (
                 unit.id,
                 unit.reference_number or '',
                 unit.title or '',
@@ -80,7 +81,7 @@ class ExportUnitsCSVView(View):
                 unit.extent or '',
                 'Sì' if unit.published else 'No',
                 unit.note or '',
-            ])
+            )])
 
         # Build response
         timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')

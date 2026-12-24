@@ -9,7 +9,9 @@ import re
 
 from django.utils.html import escape
 
-LINK = re.compile(r'"([^"\n]+)":(https?://[^\s"<>]+?)(?=[.,;:!?)\]]*(?:\s|\Z))')
+# l'indirizzo prende tutto e poi lascia la punteggiatura finale: cercarla da sinistra, un carattere
+# alla volta, bloccava la pagina sui testi con migliaia di punti di fila
+LINK = re.compile(r'"([^"\n]+)":(https?://[^\s"<>](?:[^\s"<>]*[^\s"<>.,;:!?)\]])?)(?=[.,;:!?)\]]*(?:\s|\Z))')
 BOLD = re.compile(r'(\A|[\s(\["\'])\*(?=\S)([^*\n]*?\S)\*(?=\Z|[\s.,;:!?)\]"\'])')
 ITALIC = re.compile(r'(\A|[\s(\["\'])_(?=\S)([^_\n]*?\S)_(?=\Z|[\s.,;:!?)\]"\'])')
 PATTERNS = ((LINK, 'link'), (BOLD, 'bold'), (ITALIC, 'italic'))

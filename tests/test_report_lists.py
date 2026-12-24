@@ -73,12 +73,13 @@ def run():
             resp = get(name, format='csv')
             assert f'filename="{name}-' in resp['Content-Disposition']
             table = list(csv.reader(io.StringIO(resp.content.decode('utf-8-sig'))))
-            assert len(table) == 4 and table[1] == expected and table[3][4] == '=1+1 "è" <b>', table
+            assert len(table) == 4 and table[1] == expected and table[3][4] == '\'=1+1 "è" <b>', table
             book = zipfile.ZipFile(io.BytesIO(get(name, format='xlsx').content))
             for part in book.namelist():
                 ElementTree.fromstring(book.read(part))
             sheet = ElementTree.fromstring(book.read('xl/worksheets/sheet1.xml'))
             found = [[''.join(cell.itertext()) for cell in row] for row in sheet[0]]
+            table[3][4] = '=1+1 "è" <b>'  # l'apostrofo serve solo al CSV: in Excel le celle sono testi
             assert found == table, found
     test("Unità in CSV ed Excel: stesse righe, testi intatti", _files)
 

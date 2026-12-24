@@ -63,6 +63,13 @@ class UnsafeAEFError(AEFError):
     """Il pacchetto AEF contiene percorsi non sicuri (es. '../')."""
 
 
+def check_extracted(size):
+    """Limite ai byte scritti: lo stesso allegato può essere richiamato (e copiato) moltissime volte."""
+    if size > settings.AEF_MAX_UNCOMPRESSED_SIZE:
+        raise AEFError('Gli allegati del pacchetto superano la dimensione massima di '
+                       f'{format_size(settings.AEF_MAX_UNCOMPRESSED_SIZE)}.')
+
+
 def _check_safe_digital_object_path(access_token, file_name):
     """Verifica che token e nome file non possano uscire da media/digital_objects.
 
@@ -87,6 +94,7 @@ class AEFImporter:
         self.zip_path = zip_path
         self.user_id = user_id  # chi importa: diventa created_by/updated_by
         self.zip_names = set()
+        self.extracted = 0  # byte degli allegati scritti finora
         self.created_paths = []  # file e cartelle da rimuovere se l'import fallisce
         self.group_id = Group.objects.get_or_create(id=group_id, defaults={'name': 'Imported Group'})[0]
         self.id_map = {} # Maps (model_class, legacy_id) -> new_object_id
@@ -421,6 +429,8 @@ class AEFImporter:
                 real_base = os.path.realpath(base_dir)
                 if os.path.commonpath([real_base, os.path.realpath(full_path)]) != real_base:
                     raise UnsafeAEFError(f"Percorso non valido nel pacchetto AEF: {zip_internal_path!r}")
+                self.extracted += z.getinfo(zip_internal_path).file_size
+                check_extracted(self.extracted)
                 os.makedirs(target_dir)
                 self.created_paths.append(target_dir)
                 with z.open(zip_internal_path) as source, open(full_path, 'wb') as target:
