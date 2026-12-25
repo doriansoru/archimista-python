@@ -119,6 +119,11 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'archive:archive_tree' %}">Albero</a>
                     </li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" id="help-link" href="{{ help_url }}" target="archimista-manuale" title="Aiuto su questa pagina (F1)" aria-label="Aiuto su questa pagina"><i class="bi bi-question-circle"></i></a>
+                    </li>
+                    {% endif %}
                 </ul>
             </div>
         </div>
@@ -143,6 +148,12 @@
         </div>
     </div>
     <script>
+    // F1: il manuale alla parte che riguarda questa pagina, in un'altra scheda del browser
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'F1') return;
+        event.preventDefault();
+        window.open(document.getElementById('help-link').href, 'archimista-manuale');
+    });
     // In una finestra, per non lasciare una maschera a metà; se non si carica, il collegamento apre la pagina
     $('#about-link').on('click', function (event) {
         if (event.ctrlKey || event.metaKey || event.shiftKey) return;

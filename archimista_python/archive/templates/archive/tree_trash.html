@@ -12,10 +12,7 @@
             </a>
         </div>
 
-        <div class="alert alert-warning">
-            <i class="bi bi-exclamation-triangle"></i>
-            I complessi nel cestino possono essere ripristinati o eliminati definitivamente.
-        </div>
+        <p class="text-muted">I livelli tolti dall'albero. "Ripristina" rimette il livello dov'era, con tutto quello che contiene.</p>
 
         {% if trashed_fonds %}
         <div class="card shadow-sm border-0">
@@ -24,7 +21,8 @@
                     <thead class="table-light">
                         <tr>
                             <th>Nome</th>
-                            <th>Eliminato il</th>
+                            <th>Era in</th>
+                            <th>Tolto il</th>
                             <th class="text-end">Azioni</th>
                         </tr>
                     </thead>
@@ -35,6 +33,7 @@
                                 <i class="bi bi-folder-fill text-warning"></i>
                                 <strong>{{ fond.name|default:"Senza nome" }}</strong>
                             </td>
+                            <td>{% for f in fond.ancestor_nodes %}{{ f.name|default:"Senza nome" }}{% if not forloop.last %} › {% endif %}{% endfor %}</td>
                             <td class="text-muted">{{ fond.updated_at|date:"d/m/Y H:i" }}</td>
                             <td class="text-end">
                                 <form method="POST" action="{% url 'archive:tree_restore_subtree' fond.id %}" class="d-inline requires-edit">

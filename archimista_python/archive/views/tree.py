@@ -242,23 +242,14 @@ def tree_move_to_trash(request, fond_id):
         return json_error(e)
 
 
-def tree_trash_view(request, root_id):
-    """Mostra i fondi eliminati (cestino).
-    Ruby: GET /fonds/:root_id/trash
+def tree_trash_view(request):
+    """Cestino: i livelli tolti da qualunque complesso, a ogni profondità.
+
+    Un livello dentro un altro nel cestino non si elenca: torna insieme a quello che lo contiene.
     """
-    root_fond = get_object_or_404(Fond, pk=root_id)
-    trashed_roots = root_fond.descendants.filter(
-        trashed=True,
-        parent__isnull=False  # solo i "root" trashed (figli diretti del root che sono stati trashed)
-    ).order_by('-updated_at')
-
-    # Se il root stesso ha figli trashed diretti
-    trashed_children = root_fond.children.filter(trashed=True).order_by('-updated_at')
-
-    return render(request, 'archive/tree_trash.html', {
-        'root_fond': root_fond,
-        'trashed_fonds': trashed_children,
-    })
+    trashed = [fond for fond in Fond.objects.filter(trashed=True).order_by('-updated_at')
+               if not any(ancestor.trashed for ancestor in fond.ancestor_nodes)]
+    return render(request, 'archive/tree_trash.html', {'trashed_fonds': trashed})
 
 
 @require_http_methods(["PUT", "POST"])
@@ -279,6 +270,10 @@ def tree_restore_subtree(request, fond_id):
             descendants = fond.descendants
             descendants.update(trashed=False, trashed_ancestor_id=None)
 
+            _update_units_count(fond.id)
+            if fond.parent:
+                _update_units_count(fond.parent.id)
+
         # Se è una richiesta form (dal template HTML), redirect
         if 'application/json' not in request.headers.get('Content-Type', ''):
             from django.shortcuts import redirect
@@ -288,7 +283,7 @@ def tree_restore_subtree(request, fond_id):
     except Exception as e:
         if 'application/json' not in request.headers.get('Content-Type', ''):
             from django.shortcuts import redirect
-            return redirect('archive:tree_trash', root_id=fond.root.id if fond.root else fond_id)
+            return redirect('archive:tree_trash')
         return json_error(e)
 
 
@@ -378,10 +373,6 @@ def _update_units_count(fond_id):
 
 def archive_tree_view(request):
     """Pagina principale per la navigazione visuale dell'archivio."""
-    # Prendi il primo root fond (se esiste)
-    root_fond = Fond.objects.filter(parent__isnull=True, trashed=False).first()
-    return render(request, 'archive/tree_view.html', {
-        'root_fond': root_fond,
-    })
+    return render(request, 'archive/tree_view.html')
 
 

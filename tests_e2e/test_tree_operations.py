@@ -240,7 +240,7 @@ class TestTreeOperations:
 
     def test_trash_view_loads(self, logged_in_page, base_url, fond_pk):
         """La vista cestino si carica."""
-        logged_in_page.goto(f'{base_url}/tree/{fond_pk}/trash/', wait_until='networkidle')
+        logged_in_page.goto(f'{base_url}/tree/trash/', wait_until='networkidle')
         logged_in_page.wait_for_timeout(500)
         assert '/trash/' in logged_in_page.url
 

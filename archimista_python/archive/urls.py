@@ -10,6 +10,8 @@ urlpatterns = [
     path('password-change/', views.password_change_view, name='password_change'),
 
     path('about/', views.about, name='about'),
+    path('help/', views.manual_index, name='manual_index'),
+    path('help/<slug:name>/', views.manual_page, name='manual_page'),
 
     # Gestione utenti (solo amministratori, vedi permissions.py)
     path('users/', views.UserListView.as_view(), name='user_list'),
@@ -68,7 +70,7 @@ urlpatterns = [
     path('api/tree/node/<int:fond_id>/move/', views.tree_move_node, name='tree_move_node'),
     path('api/tree/node/<int:fond_id>/trash/', views.tree_move_to_trash, name='tree_move_to_trash'),
     path('api/tree/node/<int:fond_id>/restore/', views.tree_restore_subtree, name='tree_restore_subtree'),
-    path('tree/<int:root_id>/trash/', views.tree_trash_view, name='tree_trash'),
+    path('tree/trash/', views.tree_trash_view, name='tree_trash'),
     path('api/tree/<int:root_id>/trashed/', views.tree_trashed_children, name='tree_trashed_children'),
     path('search/', views.GlobalSearchView.as_view(), name='search'),
     

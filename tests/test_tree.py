@@ -81,13 +81,52 @@ def run():
         # Trash view
         root = Fond.objects.filter(parent__isnull=True, trashed=False).first()
         if root:
-            resp = client.get(reverse('archive:tree_trash', args=[root.pk]))
+            resp = client.get(reverse('archive:tree_trash'))
             assert resp.status_code == 200
             # Trash children API
             resp = client.get(reverse('archive:tree_trashed_children', args=[root.pk]))
             assert resp.status_code == 200
 
     test("Albero: create, rename, move, trash, restore, trash view, trashed children", _run_tree_manipulation)
+
+    def _run_trash():
+        from archimista_python.archive.models import Fond, Unit
+
+        def make(name, parent=None):
+            return Fond.objects.create(name=name, parent=parent, created_by=admin_user.pk, updated_by=admin_user.pk)
+
+        def trash(fond):
+            assert client.put(reverse('archive:tree_move_to_trash', args=[fond.pk])).status_code == 200
+
+        def listed(fond):
+            page = client.get(reverse('archive:tree_trash')).content.decode()
+            return reverse('archive:tree_restore_subtree', args=[fond.pk]) in page
+
+        def restore(fond):
+            url = reverse('archive:tree_restore_subtree', args=[fond.pk])
+            assert client.post(url).url == reverse('archive:archive_tree')
+        # un complesso che non è il primo, e un livello che non è subito sotto la radice
+        root = make('Cestino radice')
+        series = make('Cestino serie', root)
+        sub = make('Cestino sottoserie', series)
+        unit = Unit.objects.create(title='Resta', fond=sub, created_by=admin_user.pk, updated_by=admin_user.pk)
+        assert Fond.objects.filter(parent=None, trashed=False).first().pk != root.pk
+        assert not listed(sub)
+        trash(sub)
+        assert listed(sub) and not listed(series)
+        assert 'Cestino radice › Cestino serie' in client.get(reverse('archive:tree_trash')).content.decode()
+        restore(sub)
+        assert not listed(sub) and not Fond.objects.get(pk=sub.pk).trashed
+        assert Unit.objects.get(pk=unit.pk).fond_id == sub.pk
+        assert Fond.objects.get(pk=sub.pk).units_count == 1
+        # uno dentro l'altro: si elenca solo quello che li contiene, e tornano insieme
+        trash(sub)
+        trash(series)
+        assert listed(series) and not listed(sub)
+        restore(series)
+        assert not Fond.objects.filter(pk__in=[series.pk, sub.pk], trashed=True).exists()
+
+    test("Albero: cestino di ogni complesso e a ogni livello", _run_trash)
 
     def _run_tree_positions():
         """Il livello resta dove lo si lascia; gli id arrivano come testo, come dal browser."""

@@ -56,3 +56,9 @@ h3 { font-size: 1.35rem; }
 
 /* Informazioni su Archimista */
 .about h3 { font-size: 1.1rem; margin-top: 1.5rem; }
+
+/* Manuale */
+.manual article { max-width: 48rem; }
+.manual h2 { font-size: 1.35rem; margin-top: 2rem; }
+.manual h3 { font-size: 1.1rem; margin-top: 1.5rem; }
+.manual :target { background: #fff3cd; }

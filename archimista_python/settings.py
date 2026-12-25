@@ -113,6 +113,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'archimista_python.archive.permissions.role_context',
+                'archimista_python.archive.manual.help_context',
             ],
         },
     },

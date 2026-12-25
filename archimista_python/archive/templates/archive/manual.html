@@ -1,0 +1,37 @@
+{% extends "archive/base.html" %}
+{% block title %}{% if title %}{{ title }} - {% endif %}Manuale - Archimista{% endblock %}
+{% block content %}
+<div class="row manual">
+    <nav class="col-lg-3 mb-4" aria-label="Manuale">
+        <form action="{% url 'archive:manual_index' %}" method="get" class="mb-3">
+            <input class="form-control" type="search" name="q" value="{{ manual_query }}"
+                placeholder="Cerca nel manuale..." aria-label="Cerca nel manuale">
+        </form>
+        <ul class="list-unstyled">
+            <li><a href="{% url 'archive:manual_index' %}">Indice</a></li>
+            {% for name, page_title in pages.items %}
+            <li class="mt-1">
+                <a href="{% url 'archive:manual_page' name %}"{% if name == current %} class="fw-bold" aria-current="page"{% endif %}>{{ page_title }}</a>
+                {% if name == current %}
+                <ul class="list-unstyled ps-3 small">
+                    {% for anchor, heading in headings %}<li><a href="#{{ anchor }}">{{ heading }}</a></li>{% endfor %}
+                </ul>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </nav>
+    <article class="col-lg-9">
+        {% if results is not None %}
+        <h1>Risultati per "{{ manual_query }}"</h1>
+        {% for result in results %}
+        <p><a href="{{ result.url }}" class="fw-bold">{{ result.title }}</a> <span class="text-muted">· {{ result.page }}</span><br>{{ result.text|truncatewords:30 }}</p>
+        {% empty %}
+        <p>Nessuna sezione del manuale contiene queste parole.</p>
+        {% endfor %}
+        {% else %}
+        {{ text }}
+        {% endif %}
+    </article>
+</div>
+{% endblock %}

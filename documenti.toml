@@ -23,6 +23,7 @@ elenco = [
     "archimista_python/archive/*.py",
     "archimista_python/archive/*/*.py",
     "tests_bundle/*.py",
+    "tutorial/*.py",
 ]
 
 ["INSTALLER_BUILD.md"]
@@ -63,3 +64,48 @@ contenuto = ["tests/regression/*.py", "generate_reference_aef.py"]
 
 ["tests/schemas/README.md"]
 elenco = ["tests/schemas/*"]
+
+["manuale/README.md"]
+contenuto = ["manuale/video.json"]
+elenco = ["manuale/*.md"]
+
+["manuale/primi-passi.md"]
+contenuto = [
+    "archimista_launcher.py",
+    "archimista_python/db_backup.py",
+    "archimista_python/archive/login_lock.py",
+    "archimista_python/archive/templates/archive/base.html",
+    "archimista_python/archive/templates/archive/login.html",
+    "archimista_python/archive/templates/archive/password_change.html",
+    "archimista_python/archive/templates/archive/partials/_form_*.html",
+]
+
+["manuale/complessi-e-albero.md"]
+contenuto = [
+    "archimista_python/archive/duplicate.py",
+    "archimista_python/archive/views/fond.py",
+    "archimista_python/archive/views/tree.py",
+    "archimista_python/archive/templates/archive/duplicate.html",
+    "archimista_python/archive/templates/archive/fond_[!u]*.html",
+    "archimista_python/archive/templates/archive/fonds/partials/*.html",
+    "archimista_python/archive/templates/archive/partials/_level*.html",
+    "archimista_python/archive/templates/archive/tree_*.html",
+]
+
+["manuale/unita-e-tabella.md"]
+contenuto = [
+    "archimista_python/archive/archidate.py",
+    "archimista_python/archive/duplicate.py",
+    "archimista_python/archive/unit_order.py",
+    "archimista_python/archive/unit_table.py",
+    "archimista_python/archive/forms/unit.py",
+    "archimista_python/archive/views/unit*.py",
+    "archimista_python/archive/templates/archive/duplicate.html",
+    "archimista_python/archive/templates/archive/fond_units_table.html",
+    "archimista_python/archive/templates/archive/unit_*.html",
+    "archimista_python/archive/templates/archive/units/partials/_tab_*.html",
+    "archimista_python/archive/templates/archive/partials/_archidate*.html",
+    "archimista_python/archive/templates/archive/partials/_reorder_units.html",
+    "archimista_python/static/units/calculate.js",
+    "archimista_python/static/units/table.js",
+]

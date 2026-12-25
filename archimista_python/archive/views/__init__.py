@@ -109,6 +109,7 @@ from archimista_python.archive.views.advanced_search import (
 )
 
 from archimista_python.archive.views.about import about
+from archimista_python.archive.views.manual import manual_index, manual_page
 from archimista_python.archive.views.users import (
     UserListView, UserCreateView, UserUpdateView, UserResetPasswordView,
 )

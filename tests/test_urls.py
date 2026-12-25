@@ -31,6 +31,7 @@ def run():
         'archive:logout',
         'archive:password_change',
         'archive:about',
+        'archive:manual_index',
     ]
 
     for url_name in url_names:

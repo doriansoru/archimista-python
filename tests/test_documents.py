@@ -33,7 +33,7 @@ def run():
         # storia e piani: non descrivono il programma com'è
         excluded = {'markdown_porting/CHANGELOG.md', 'markdown_porting/WORK_PLAN.md',
                     'markdown_porting/MIGRATION_WALKTHROUGH.md'}
-        found = {p.relative_to(documenti.ROOT).as_posix() for pattern in ('*.md', 'markdown_porting/*.md')
+        found = {p.relative_to(documenti.ROOT).as_posix() for pattern in ('*.md', 'markdown_porting/*.md', 'manuale/*.md')
                  for p in documenti.ROOT.glob(pattern)}
         assert found <= linked | excluded, f'Non sono in documenti.toml: {found - linked - excluded}'
     test("documenti.toml: collegamenti validi, nessun documento dimenticato", _)

@@ -138,7 +138,8 @@ def check(folder, log):
         assert resp.status_code == 200, resp.text[:300]
         fond_id = resp.json()['id']
 
-        for path in (f'/fonds/{fond_id}/', f'/fonds/{fond_id}/edit/', '/users/', '/admin/', '/about/'):
+        for path in (f'/fonds/{fond_id}/', f'/fonds/{fond_id}/edit/', '/users/', '/admin/', '/about/', '/help/',
+                     '/help/primi-passi/'):
             assert s.get(BASE + path, timeout=20).status_code == 200, path
         print('OK pagine principali')
 

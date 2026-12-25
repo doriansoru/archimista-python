@@ -28,15 +28,9 @@
                         <i class="bi bi-dash-lg"></i> Rimuovi livello
                     </span>
                     <div class="vr mx-1"></div>
-                    {% if root_fond %}
-                    <a href="{% url 'archive:tree_trash' root_fond.id %}" id="tree-trash-link" class="btn btn-sm btn-outline-secondary" title="Cestino">
+                    <a href="{% url 'archive:tree_trash' %}" id="tree-trash-link" class="btn btn-sm btn-outline-secondary" title="Cestino">
                         <i class="bi bi-trash"></i> Cestino
                     </a>
-                    {% else %}
-                    <span id="tree-trash-link" class="btn btn-sm btn-outline-secondary disabled" title="Cestino">
-                        <i class="bi bi-trash"></i> Cestino
-                    </span>
-                    {% endif %}
                     <div class="ms-auto text-muted small" id="tree-status">Doppio clic per aprire una scheda</div>
                 </div>
             </div>
@@ -293,8 +287,6 @@ $(function () {
                     $('#tree-open-node').addClass('disabled').removeAttr('href');
                     $('#tree-rename-node').prop('disabled', true);
                     $('#tree-status').text('Livello spostato nel cestino');
-                    // Mostra il link al cestino se non era visibile
-                    $('#tree-trash-link').removeClass('disabled').prop('disabled', false);
                 } else {
                     alert('Errore nell\'eliminazione');
                 }

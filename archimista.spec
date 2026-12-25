@@ -153,6 +153,8 @@ hiddenimports = [
     'archimista_python.archive.views.import_view',
     'archimista_python.archive.views.reports',
     'archimista_python.archive.report_lists',
+    'archimista_python.archive.manual',
+    'archimista_python.archive.views.manual',
     'archimista_python.archive.views.about',
     'archimista_python.version',
     'archimista_python.archive.views.auth',
@@ -207,6 +209,9 @@ if templates_dir.exists():
 # Licenza e crediti, per "Informazioni su Archimista"
 datas.append((str(PROJECT / 'LICENSE'), '.'))
 datas.append((str(PROJECT / 'archimista_python' / 'crediti.md'), 'archimista_python'))
+
+# Manuale
+datas.append((str(PROJECT / 'manuale'), 'manuale'))
 
 # Static files
 static_dir = PROJECT / 'archimista_python' / 'static'

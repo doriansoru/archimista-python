@@ -6,6 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
+- [v0.66.0](#v0-66-0) (25/12/2026): Manuale nel programma
 - [v0.65.0](#v0-65-0) (25/12/2026): Informazioni su Archimista
 - [v0.64.0](#v0-64-0) (25/12/2026): Duplica unità e complessi
 - [v0.63.0](#v0-63-0) (24/12/2026): Elenchi aperti senza scrivere
@@ -51,6 +52,24 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 - [v0.21.0](#v0-21-0) (03/04/2026): Menu Navigazione e Viste Entità di Servizio
 - [v0.20.0](#v0-20-0) (03/04/2026): Fix Sezione Compilatori Unità
 - [I primi passi](#primi-passi) (2 e 3 aprile 2026): dalla fase 1 alla v0.19.0
+
+---
+
+<a id="v0-66-0"></a>
+
+## Rilascio v0.66.0 - Manuale nel programma (2026-12-25)
+
+### Manuale (2026-12-25)
+- F1, o il "?" in alto a destra, apre il manuale alla parte che riguarda la pagina in cui ci si trova, in un'altra scheda del browser. Funziona senza connessione e ha una ricerca.
+- Prime tre pagine: primi passi, complessi e albero, unità e tabella. Le altre sono da scrivere.
+- Le pagine sono in `manuale/` e si leggono anche su GitHub.
+
+### Video tutorial (2026-12-25)
+- `tutorial/genera.py` gira i video da solo, su un archivio inventato: i primi due sono "Il primo complesso archivistico" e "Schedare in tabella". Si aprono dal manuale, accanto alla sezione che riguardano (serve la connessione).
+
+### Cestino dell'albero (2026-12-25)
+- Mostra i livelli tolti da tutti i complessi, a ogni profondità, e dove si trovavano. Prima comparivano solo quelli subito sotto il primo complesso: gli altri restavano nel database, ma non si potevano ripristinare. Ora si ritrovano anche quelli tolti in passato.
+- Tolta dalla pagina la frase sull'eliminazione definitiva, che non c'è.
 
 ---
 

@@ -144,6 +144,6 @@ def run():
         # Create a fresh child in trash
         Fond.objects.create(name='Trashed Child', parent=root, trashed=True,
                            trashed_ancestor_id=root.pk, created_by=1, updated_by=1)
-        resp = c.get(reverse('archive:tree_trash', args=[root.pk]))
+        resp = c.get(reverse('archive:tree_trash'))
         assert resp.status_code == 200, f"Tree trash view failed: {resp.status_code}"
     test("Albero: vista cestino con dati", _test_tree_trash_with_data)
