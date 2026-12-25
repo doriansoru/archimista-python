@@ -1,0 +1,65 @@
+# Le "chiavi esterne" dei documenti: da quali file dipende ognuno. Le legge documenti.py.
+#
+#   contenuto  il documento va riletto quando il file cambia (o nasce, o sparisce)
+#   elenco     va riletto solo quando un file nasce o sparisce
+#
+# "file.md#Titolo" collega una sola sezione di un altro documento. Valgono * e **.
+# Un documento nuovo si aggiunge qui, poi: python documenti.py --visto <documento>
+
+["README.md"]
+contenuto = [
+    "archimista_python/archive/urls.py",
+    "archimista_python/archive/permissions.py",
+    "archimista_python/password_reset.py",
+    "requirements.txt",
+    "setup.sh",
+    "setup.bat",
+    "markdown_porting/COMPLETION_STATUS.md#Che cosa c'è",
+]
+elenco = [
+    "*.py",
+    "*.bat",
+    "archimista_python/*.py",
+    "archimista_python/archive/*.py",
+    "archimista_python/archive/*/*.py",
+    "tests_bundle/*.py",
+]
+
+["INSTALLER_BUILD.md"]
+contenuto = [
+    "archimista.spec",
+    "archimista_installer.iss",
+    "archimista_launcher.py",
+    "build_all.bat",
+    "build_installer.bat",
+    "requirements-build.txt",
+    ".github/workflows/build-windows.yml",
+]
+
+["markdown_porting/COMPLETION_STATUS.md"]
+contenuto = [
+    "archimista_python/archive/urls.py",
+    "README.md#Funzionalità",
+]
+elenco = ["archimista_python/archive/views/*.py", "archimista_python/archive/aef_exporter/*.py"]
+
+["markdown_porting/RUBY_VS_PYTHON_COMPARISON.md"]
+contenuto = ["archimista_python/archive/forms/*.py"]
+
+["markdown_porting/VOCABOLARI_GUIDA.md"]
+contenuto = [
+    "archimista_python/archive/vocabularies.py",
+    "archimista_python/archive/languages.py",
+    "seed_vocabularies.py",
+    "seed_source_types.py",
+]
+elenco = ["archimista_python/static/units/*.json"]
+
+["archimista_python/static/vendor/README.md"]
+elenco = ["archimista_python/static/vendor/*/LICENSE*"]
+
+["tests/regression/README.md"]
+contenuto = ["tests/regression/*.py", "generate_reference_aef.py"]
+
+["tests/schemas/README.md"]
+elenco = ["tests/schemas/*"]

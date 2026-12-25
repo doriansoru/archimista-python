@@ -153,6 +153,8 @@ hiddenimports = [
     'archimista_python.archive.views.import_view',
     'archimista_python.archive.views.reports',
     'archimista_python.archive.report_lists',
+    'archimista_python.archive.views.about',
+    'archimista_python.version',
     'archimista_python.archive.views.auth',
     'archimista_python.archive.views.entities',
     'archimista_python.archive.views.classifications',
@@ -201,6 +203,10 @@ except Exception:
 templates_dir = PROJECT / 'archimista_python' / 'archive' / 'templates'
 if templates_dir.exists():
     datas.append((str(templates_dir), 'archimista_python/archive/templates'))
+
+# Licenza e crediti, per "Informazioni su Archimista"
+datas.append((str(PROJECT / 'LICENSE'), '.'))
+datas.append((str(PROJECT / 'archimista_python' / 'crediti.md'), 'archimista_python'))
 
 # Static files
 static_dir = PROJECT / 'archimista_python' / 'static'

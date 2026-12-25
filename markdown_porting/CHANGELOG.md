@@ -6,6 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
+- [v0.65.0](#v0-65-0) (25/12/2026): Informazioni su Archimista
 - [v0.64.0](#v0-64-0) (25/12/2026): Duplica unità e complessi
 - [v0.63.0](#v0-63-0) (24/12/2026): Elenchi aperti senza scrivere
 - [v0.62.0](#v0-62-0) (24/12/2026): Schede e maschere senza voci ripetute
@@ -50,6 +51,20 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 - [v0.21.0](#v0-21-0) (03/04/2026): Menu Navigazione e Viste Entità di Servizio
 - [v0.20.0](#v0-20-0) (03/04/2026): Fix Sezione Compilatori Unità
 - [I primi passi](#primi-passi) (2 e 3 aprile 2026): dalla fase 1 alla v0.19.0
+
+---
+
+<a id="v0-65-0"></a>
+
+## Rilascio v0.65.0 - Informazioni su Archimista (2026-12-25)
+
+### Informazioni su Archimista (2026-12-25)
+- Nel menu dell'utente, "Informazioni su Archimista" apre una finestra con versione, licenza e crediti. Prima il programma non diceva la propria versione.
+- L'installer comprende il testo della licenza, che mancava.
+
+### Documenti (2026-12-25)
+- `documenti.py` dice quali documenti rileggere quando cambiano i file da cui dipendono (collegamenti in `documenti.toml`), e riporta versione e crediti dove si ripetono. Il numero di versione si scrive solo qui, i crediti solo in `archimista_python/crediti.md`.
+- Nuova dipendenza: Markdown. Chi usa i sorgenti deve rilanciare `pip install -r requirements.txt`.
 
 ---
 

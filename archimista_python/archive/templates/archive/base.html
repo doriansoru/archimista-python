@@ -64,6 +64,7 @@
                             <li><a class="dropdown-item" href="{% url 'archive:user_list' %}">Utenti</a></li>
                             {% endif %}
                             <li><a class="dropdown-item" href="{% url 'archive:password_change' %}">Cambia password</a></li>
+                            <li><a class="dropdown-item" id="about-link" href="{% url 'archive:about' %}">Informazioni su Archimista</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{% url 'archive:logout' %}">Esci</a></li>
                         </ul>
@@ -129,6 +130,31 @@
         {% block content %}
         {% endblock %}
     </div>
+    {% if user.is_authenticated %}
+    <div class="modal fade" id="about-window" tabindex="-1" aria-labelledby="about-title" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="about-title">Informazioni su Archimista</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+                </div>
+                <div class="modal-body"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+    // In una finestra, per non lasciare una maschera a metà; se non si carica, il collegamento apre la pagina
+    $('#about-link').on('click', function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        const url = this.href;
+        $.get(url).done(function (html) {
+            $('#about-window .modal-body').html(html).find('a').attr({target: '_blank', rel: 'noopener'});
+            bootstrap.Modal.getOrCreateInstance('#about-window').show();
+        }).fail(function () { window.location = url; });
+    });
+    </script>
+    {% endif %}
     {% block end_scripts %}{% endblock %}
 </body>
 

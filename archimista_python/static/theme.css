@@ -53,3 +53,6 @@ h3 { font-size: 1.35rem; }
 .levels summary { cursor: pointer; }
 .levels .level-content { margin-left: .45rem; padding-left: 1.1rem; border-left: 1px solid #dee2e6; }
 .levels .level-empty { padding-left: 1.05rem; }
+
+/* Informazioni su Archimista */
+.about h3 { font-size: 1.1rem; margin-top: 1.5rem; }

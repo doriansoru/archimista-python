@@ -6,6 +6,7 @@ django-select2==8.4.8
 django-extensions==4.1
 idna==3.22
 lxml==6.2.1
+Markdown==3.11.5
 pillow==13.0.0
 playwright>=1.66.0
 pytest>=9.2.0

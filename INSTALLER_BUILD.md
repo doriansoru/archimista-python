@@ -28,7 +28,7 @@ The build process has **two stages**:
 │  └──────────┬───────────┘    └──────────────────────────────┘  │
 │             │                                                   │
 │             ▼                                                   │
-│  output\Archimista-Setup-0.64.0.exe ← Final distributable       │
+│  output\Archimista-Setup-0.65.0.exe ← Final distributable       │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -62,12 +62,12 @@ pip install -r requirements.txt
 ## Quick Build (One-Click)
 
 ```cmd
-build_all.bat 0.64.0
+build_all.bat 0.65.0
 ```
 
 If successful, the final installer appears in:
 ```
-output\Archimista-Setup-0.64.0.exe
+output\Archimista-Setup-0.65.0.exe
 ```
 
 ---
@@ -114,7 +114,7 @@ At first run, the launcher will:
 
 ```cmd
 REM Make sure Stage 1 completed successfully first
-iscc.exe /DMyAppVersion=0.64.0 archimista_installer.iss
+iscc.exe /DMyAppVersion=0.65.0 archimista_installer.iss
 ```
 
 Or open `archimista_installer.iss` in the Inno Setup IDE and click **Build → Compile**.
@@ -129,12 +129,12 @@ Or open `archimista_installer.iss` in the Inno Setup IDE and click **Build → C
 
 **Test it** (not where Archimista is already installed):
 ```cmd
-python tests_bundle\smoke_installer.py output\Archimista-Setup-0.64.0.exe
+python tests_bundle\smoke_installer.py output\Archimista-Setup-0.65.0.exe
 ```
 
 **Output:**
 ```
-output\Archimista-Setup-0.64.0.exe
+output\Archimista-Setup-0.65.0.exe
 ```
 
 **File size:** ~42 MB (includes Python + all dependencies; about 150 MB installed)
@@ -208,7 +208,7 @@ Double-click `Password dimenticata.bat` next to `Archimista.exe` (also in the St
 
 Pass it to the compiler (the GitHub workflow does this for you):
 ```cmd
-iscc.exe /DMyAppVersion=0.64.0 archimista_installer.iss
+iscc.exe /DMyAppVersion=0.65.0 archimista_installer.iss
 ```
 
 ### Add an Application Icon

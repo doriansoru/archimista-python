@@ -48,6 +48,8 @@ della GNU GPL v2.
 
 ## Crediti
 
+<!-- crediti:inizio (si modificano in archimista_python/crediti.md, poi: python documenti.py --aggiorna) -->
+
 ### Progetto originale Archimista (Ruby on Rails)
 
 **Promozione e finanziamento** (2018–in corso)
@@ -104,7 +106,14 @@ cronologici, con i relativi test. Il codice prodotto è di esclusiva
 titolarità dello sviluppatore umano che ne ha guidato, verificato e validato
 ogni modifica.
 
-**Versione corrente**: v0.64.0
+### Librerie
+
+Django, django-select2, WeasyPrint, lxml, Pillow e Markdown per Python; jQuery, Bootstrap, Bootstrap Icons,
+jsTree, Font Awesome e Quill nelle pagine. Ognuna ha la propria licenza libera.
+
+<!-- crediti:fine -->
+
+**Versione corrente**: v0.65.0
 
 **Stato del porting**: le funzionalità principali di Archimista Ruby sono state
 replicate in Python/Django, con l'aggiunta di export XML (SAN, EAD/ICAR-IMPORT,
@@ -150,6 +159,7 @@ METS; per i backup usare l'AEF), refactoring modulare dell'AEF exporter e **inst
 - **Ricerca avanzata**: in tutti i campi, senza distinguere maiuscole e accenti; tutte le parole, almeno una o frase esatta; filtri per tipo di scheda, fondo (sottofondi compresi), tipo, pubblicati
 - **Autori**: di ogni scheda si registrano autore e ultimo autore
 - **Compilatori**: gestione dei curatori delle schede
+- **Informazioni su Archimista**, nel menu dell'utente: versione, licenza e crediti
 
 ### In più rispetto ad Archimista
 
@@ -365,7 +375,7 @@ Lo script:
 | `archimista.spec` | Specifica PyInstaller (import, data files, esclusioni) |
 | `build_installer.bat` | Script build PyInstaller (Fase 1) |
 | `archimista_installer.iss` | Script Inno Setup (Fase 2) |
-| `build_all.bat` | Orchestratore one-click (entrambe le fasi); la versione come argomento: `build_all.bat 0.64.0` |
+| `build_all.bat` | Orchestratore one-click (entrambe le fasi); la versione come argomento: `build_all.bat 0.65.0` |
 | `Password dimenticata.bat` | Il doppio clic per l'amministratore: lancia `Archimista.exe --password-dimenticata` |
 | `requirements-build.txt` | Dipendenze di build (PyInstaller) |
 | `INSTALLER_BUILD.md` | Documentazione completa del processo di build |
@@ -480,6 +490,7 @@ archimista-python/
 ├── Password dimenticata.bat           # Nuova password per l'amministratore (Windows)
 ├── INSTALLER_BUILD.md                 # Documentazione installer
 │
+├── documenti.py, documenti.toml       # Documenti da rileggere, versione e crediti (vedi Sviluppo)
 ├── test_server.py, tests/             # Test server
 ├── tests_e2e/                         # Test nel browser (Playwright)
 ├── tests_bundle/                      # Prova del pacchetto PyInstaller e dell'installer
@@ -490,6 +501,7 @@ archimista-python/
     ├── formats/it/formats.py          # Formati delle date nei campi
     ├── db_backup.py                   # Copia del database a ogni avvio
     ├── file_permissions.py            # Dati leggibili solo dal proprietario (Linux, macOS)
+    ├── crediti.md, version.py         # Per "Informazioni su Archimista" e per il README
     ├── password_reset.py              # Password dimenticata dall'amministratore
     ├── static/vendor/                 # jQuery, Bootstrap, jsTree, icone (copie locali)
     │
@@ -704,7 +716,7 @@ python -m pytest tests_e2e
 python tests_bundle/smoke_bundle.py dist/archimista
 
 # Prova dell'installer: solo su Windows, dove Archimista non è già installato
-python tests_bundle/smoke_installer.py output/Archimista-Setup-0.64.0.exe
+python tests_bundle/smoke_installer.py output/Archimista-Setup-0.65.0.exe
 
 # Test regressione Python vs Ruby (richiede file Ruby in tests/regression/ruby_output/)
 python tests/regression/test_ruby_comparison.py
@@ -713,6 +725,19 @@ python tests/regression/test_ruby_comparison.py
 # (vanno poi rifatti anche i file esportati da Ruby)
 python generate_reference_aef.py
 ```
+
+### Documenti
+
+`documenti.toml` dice da quali file dipende ogni documento. Dopo una modifica:
+
+```bash
+python documenti.py                        # quali documenti rileggere, e per quali file
+python documenti.py --differenze README.md # che cosa è cambiato in quei file
+python documenti.py --visto README.md      # riletto: tace fino alla prossima modifica
+python documenti.py --aggiorna             # riporta versione e crediti dove si ripetono
+```
+
+Il numero di versione si scrive solo nel CHANGELOG, i crediti solo in `archimista_python/crediti.md`.
 
 ### Vocabolari controllati
 
