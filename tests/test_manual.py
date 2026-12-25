@@ -19,12 +19,8 @@ NOT_SCREENS = {
     'unit_cell_update', 'unit_dates_update', 'unit_move_up', 'unit_move_down', 'units_classify',
     'tree_data_root', 'tree_data_children', 'tree_data_children_fonds_only', 'tree_create_node',
     'tree_rename_node', 'tree_move_node', 'tree_move_to_trash', 'tree_restore_subtree', 'tree_trashed_children',
-    'editor_names', 'classification_tree_data', 'fond_export_aef',
+    'editor_names', 'classification_tree_data', 'fond_export_aef', 'export_units_aef',
 }
-# Pagine del manuale ancora da scrivere: F1 apre l'indice. Scritta la pagina, si toglie da qui.
-TO_WRITE = re.compile(
-    r'(creator|custodian|source|institution|document_form|project|editor|heading|anagraphic|classification'
-    r'|user|import|export|report|quality_check|search|advanced_search)(_|$)|(\w+_)?digital_object_')
 
 
 class Page(HTMLParser):
@@ -48,11 +44,9 @@ def run():
         names = {p.name for p in urlpatterns}
         written = set(manual.screens())
         assert written <= names, f'Schermate inesistenti: {written - names}'
-        missing = {n for n in names - written - NOT_SCREENS if not TO_WRITE.match(n)}
+        missing = names - written - NOT_SCREENS
         assert not missing, f'Senza una sezione nel manuale: {missing}'
-        double = {n for n in written if TO_WRITE.match(n)}
-        assert not double, f'Già scritte, da togliere da TO_WRITE: {double}'
-    test("Ogni schermata ha la sua sezione, o è fra quelle da scrivere", _)
+    test("Ogni schermata ha la sua sezione", _)
 
     def _():
         files = {p.stem for p in manual.FOLDER.glob('*.md')} - {'README'}
@@ -79,7 +73,9 @@ def run():
         assert f1('/') == '/help/complessi-e-albero/#lelenco-dei-complessi', f1('/')
         assert f1(f'/fonds/{fond.pk}/units/edit/') == '/help/unita-e-tabella/#schedare-in-tabella'
         assert f1(f'/units/{unit.pk}/edit/') == '/help/unita-e-tabella/#creare-e-modificare-ununità'
-        assert f1('/creators/') == '/help/'
+        assert f1('/creators/') == '/help/produttori-e-conservatori/#i-soggetti-produttori'
+        assert f1(f'/units/{unit.pk}/digital-objects/') == '/help/altre-schede/#oggetti-digitali'
+        assert f1('/help/') == '/help/'
     test("F1 porta alla sezione giusta", _)
 
     def _():
@@ -106,5 +102,5 @@ def run():
                 index = manual.render.__wrapped__('README')
         assert 'https://example.org/v?a=1&amp;b=2' in page and 'Video: Schedare in tabella' in page
         assert page.index('id="schedare-in-tabella"') < page.index('Video:') < page.index('si salva da sola')
-        assert 'Video:' not in other and index.count('Video:') == 1
+        assert 'Video:' not in other and index.count('Video:') == len(videos) - 1
     test("Tutorial video: collegati solo se pubblicati", _)

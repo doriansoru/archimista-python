@@ -187,3 +187,39 @@ def run():
         resp = client.get(reverse('archive:quality_check_index') + '?q=QC+Index')
         assert resp.status_code == 200
     test("QC index: ricerca", _test_qc_index_search)
+
+    def _test_qc_index_many():
+        """Con molte schede l'elenco resta, con i collegamenti a tutte."""
+        from archimista_python.archive.models import Creator, CreatorName, Custodian, CustodianName, Fond
+        for i in range(12):
+            Fond.objects.create(name=f'QCMolti {i}')
+            CreatorName.objects.create(creator=Creator.objects.create(creator_type='C'), name=f'Ente {i}', preferred=True)
+            CustodianName.objects.create(custodian=Custodian.objects.create(), name=f'Archivio {i}', preferred=True)
+        html = client.get(reverse('archive:quality_check_index')).content.decode()
+        for kind, records in (('fond', Fond.objects.filter(parent=None, trashed=False)),
+                              ('creator', Creator.objects.all()), ('custodian', Custodian.objects.all())):
+            for record in records:
+                assert reverse(f'archive:quality_check_{kind}', args=[record.pk]) in html, (kind, record.pk)
+        assert html.count('class="form-control mb-3 filter-list"') == 3
+    test("QC index: molte schede", _test_qc_index_many)
+
+    section("Esporta unità CSV: filtro per fondo")
+
+    def _test_csv_levels():
+        from archimista_python.archive.models import Fond, Unit
+        root = Fond.objects.create(name='CSV radice')
+        series = Fond.objects.create(name='CSV serie', parent=root)
+        sub = Fond.objects.create(name='CSV sottoserie', parent=series)
+        trashed = Fond.objects.create(name='CSV cestino', parent=root, trashed=True)
+        other = Fond.objects.create(name='CSV altro')
+        for title, fond in (('CsvUno', root), ('CsvDue', series), ('CsvTre', sub), ('CsvCestino', trashed), ('CsvAltro', other)):
+            Unit.objects.create(title=title, fond=fond)
+        def csv(**data):
+            return client.post(reverse('archive:export_units_csv'), data).content.decode()
+        text = csv(fond_id=root.pk)
+        assert all(t in text for t in ('CsvUno', 'CsvDue', 'CsvTre')), text
+        assert 'CsvCestino' not in text and 'CsvAltro' not in text, text
+        text = csv(fond_id=root.pk, query='CsvDue')
+        assert 'CsvDue' in text and 'CsvUno' not in text, text
+        assert 'CsvAltro' in csv()
+    test("Comprende tutti i livelli del fondo scelto", _test_csv_levels)

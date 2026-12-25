@@ -11,6 +11,7 @@ import asyncio
 import base64
 import hashlib
 import math
+import os
 import shutil
 import subprocess
 import time
@@ -52,6 +53,8 @@ CURSORE_JS = r"""
     setTimeout(() => r.remove(), 600);
   }, true);
   document.addEventListener('DOMContentLoaded', put);
+  // niente righe rosse del correttore ortografico
+  document.addEventListener('DOMContentLoaded', () => { document.documentElement.spellcheck = false; });
 })();
 """
 
@@ -102,7 +105,7 @@ class Video:
     # --- avvio e chiusura
     async def avvia(self):
         self.pw = await async_playwright().start()
-        self.browser = await self.pw.chromium.launch()
+        self.browser = await self.pw.chromium.launch(channel='chromium', args=['--lang=it'], env={**os.environ, 'LANGUAGE': 'it'})
         self.ctx = await self.browser.new_context(
             viewport={'width': VW, 'height': VH}, device_scale_factor=DPR, locale='it-IT')
         self.ctx.set_default_timeout(10000)
@@ -234,6 +237,26 @@ class Video:
         await self.pausa(0.5)
         await menu.select_option(label=voce)
         await self.pausa(0.4)
+
+    async def cerca_e_scegli(self, menu, voce):
+        """Menu con ricerca (Select2): lo apre e clicca la voce."""
+        await self.clicca(menu)
+        scelta = self.page.locator('.select2-results__option', has_text=voce).first
+        await scelta.wait_for()
+        await self.pausa(0.8)
+        await self.clicca(scelta, 0.5)
+
+    async def scarica(self, loc):
+        """Clicca un pulsante che scarica un file; restituisce il nome del file."""
+        async with self.page.expect_download() as scaricato:
+            await self.clicca(loc)
+        return (await scaricato.value).suggested_filename
+
+    async def allega(self, loc, percorso):
+        """Clicca un campo per i file e sceglie percorso (la finestra del sistema, qui, non si vedrebbe)."""
+        async with self.page.expect_file_chooser() as finestra:
+            await self.clicca(loc)
+        await (await finestra.value).set_files(percorso)
 
     async def scorri(self, loc):
         """Porta loc a metà pagina, con dolcezza."""

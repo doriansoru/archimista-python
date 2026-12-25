@@ -1,6 +1,6 @@
 # Stato del porting
 
-**Aggiornato:** 2026-12-25, per la v0.66.0. Che cosa è cambiato e quando: [CHANGELOG.md](CHANGELOG.md).
+**Aggiornato:** 2026-12-25, per la v0.67.0. Che cosa è cambiato e quando: [CHANGELOG.md](CHANGELOG.md).
 
 ## Che cosa c'è
 
@@ -16,7 +16,7 @@
 | Import | AEF; ICAR-IMPORT, EAD3, EAC-CPF e SCONS2; registro con annullamento |
 | Export | AEF, ICAR-IMPORT, CAT-SAN e METS-SAN; CSV delle unità |
 | Report | inventario, progetto, conservatore (PDF, RTF); struttura, unità, etichette, produttori (PDF, alcuni anche CSV ed Excel) |
-| Altro | manuale con F1 (in costruzione), informazioni su Archimista (versione, licenza, crediti), controllo qualità, utenti con tre ruoli, password dimenticata, copia del database a ogni avvio, installer Windows |
+| Altro | manuale con F1 e video tutorial, informazioni su Archimista (versione, licenza, crediti), controllo qualità, utenti con tre ruoli, password dimenticata, copia del database a ogni avvio, installer Windows |
 
 Scambio con Archimista 4 (Lucca) provato: AEF nei due sensi e ICAR-IMPORT da Python alla 4.
 

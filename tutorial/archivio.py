@@ -69,3 +69,46 @@ def server():
     finally:
         processo.terminate()
         processo.wait(timeout=10)
+
+
+def data(scheda, inizio, fine=None):
+    """Estremi cronologici, con il solo anno."""
+    from datetime import date
+    from archimista_python.archive.models import Event
+    fine = fine or inizio
+    return Event.objects.create(
+        content_object=scheda, preferred=True, start_date_format='Y', end_date_format='Y',
+        start_date_from=date(inizio, 1, 1), start_date_to=date(inizio, 12, 31), start_date_display=str(inizio),
+        end_date_from=date(fine, 1, 1), end_date_to=date(fine, 12, 31), end_date_display=str(fine))
+
+
+def unita(serie, titolo, anno, contenuto, busta):
+    from archimista_python.archive.models import Term, Unit
+    tipo = 'fascicolo o altra unità complessa'
+    n = Unit.objects.filter(fond=serie).count() + 1
+    nuova = Unit.objects.create(
+        fond=serie, title=titolo, content=contenuto, unit_type=tipo,
+        unit_type_term=Term.objects.get(vocabulary__name='units.unit_type', term_value=tipo),
+        position=n, sequence_number=n, tmp_reference_number=n, folder_number=busta, file_number=n,
+        reference_number=f'b. {busta}, fasc. {n}')
+    data(nuova, anno)
+    return nuova
+
+
+def valdoro():
+    """Un piccolo archivio già schedato, per i video che non riguardano la schedatura."""
+    comune = complesso('Comune di Valdoro', 'fondo')
+    comune.description = 'Documenti prodotti dal Comune dalla sua istituzione al secondo dopoguerra.'
+    comune.save()
+    data(comune, 1861, 1950)
+    carteggio = complesso('Carteggio amministrativo', 'serie', comune)
+    data(carteggio, 1898, 1912)
+    unita(carteggio, 'Acquedotto comunale', 1898, 'Progetto, preventivi e collaudo della condotta dalla sorgente al paese.', 1)
+    unita(carteggio, 'Fiere e mercati', 1901, 'Domande di posteggio e regolamento della fiera di settembre.', 1)
+    unita(carteggio, 'Scuole elementari', 1905, 'Nomine dei maestri, arredi, riparazioni al tetto della scuola.', 1)
+    unita(carteggio, 'Manutenzione delle strade', 1912, 'Perizie e pagamenti per la strada della stazione.', 2)
+    contabilita = complesso('Contabilità', 'serie', comune)
+    data(contabilita, 1899, 1920)
+    unita(contabilita, 'Società operaia di mutuo soccorso', 1899, 'Contributi del Comune alla società.', 3)
+    unita(contabilita, 'Spese per le strade comunali', 1920, 'Mandati di pagamento e ricevute.', 3)
+    return comune

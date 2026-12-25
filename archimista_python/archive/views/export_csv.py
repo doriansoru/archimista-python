@@ -10,6 +10,7 @@ from django.http import HttpResponse
 from django.shortcuts import render
 
 from archimista_python.archive.models import Unit, Fond
+from archimista_python.archive.record_search import RecordSearch
 from archimista_python.archive.report_lists import csv_text
 
 
@@ -31,9 +32,9 @@ class ExportUnitsCSVView(View):
 
         units = Unit.objects.all()
 
-        # Filter by fond
+        # Il complesso scelto con tutti i suoi livelli, cestino escluso
         if fond_id:
-            units = units.filter(fond_id=int(fond_id))
+            units = RecordSearch(fond_id=int(fond_id)).queryset('unit')
 
         # Filter by search query
         if query:

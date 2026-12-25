@@ -113,7 +113,7 @@ jsTree, Font Awesome e Quill nelle pagine. Ognuna ha la propria licenza libera.
 
 <!-- crediti:fine -->
 
-**Versione corrente**: v0.66.0
+**Versione corrente**: v0.67.0
 
 **Stato del porting**: le funzionalità principali di Archimista Ruby sono state
 replicate in Python/Django, con l'aggiunta di export XML (SAN, EAD/ICAR-IMPORT,
@@ -159,7 +159,7 @@ METS; per i backup usare l'AEF), refactoring modulare dell'AEF exporter e **inst
 - **Ricerca avanzata**: in tutti i campi, senza distinguere maiuscole e accenti; tutte le parole, almeno una o frase esatta; filtri per tipo di scheda, fondo (sottofondi compresi), tipo, pubblicati
 - **Autori**: di ogni scheda si registrano autore e ultimo autore
 - **Compilatori**: gestione dei curatori delle schede
-- **[Manuale](manuale/README.md)**: con F1 o il "?" si apre alla parte che riguarda la pagina in cui ci si trova; anche offline, con ricerca (in costruzione)
+- **[Manuale](manuale/README.md)**: con F1 o il "?" si apre alla parte che riguarda la pagina in cui ci si trova; anche offline, con ricerca e video tutorial
 - **Informazioni su Archimista**, nel menu dell'utente: versione, licenza e crediti
 
 ### In più rispetto ad Archimista
@@ -376,7 +376,7 @@ Lo script:
 | `archimista.spec` | Specifica PyInstaller (import, data files, esclusioni) |
 | `build_installer.bat` | Script build PyInstaller (Fase 1) |
 | `archimista_installer.iss` | Script Inno Setup (Fase 2) |
-| `build_all.bat` | Orchestratore one-click (entrambe le fasi); la versione come argomento: `build_all.bat 0.66.0` |
+| `build_all.bat` | Orchestratore one-click (entrambe le fasi); la versione come argomento: `build_all.bat 0.67.0` |
 | `Password dimenticata.bat` | Il doppio clic per l'amministratore: lancia `Archimista.exe --password-dimenticata` |
 | `requirements-build.txt` | Dipendenze di build (PyInstaller) |
 | `INSTALLER_BUILD.md` | Documentazione completa del processo di build |
@@ -720,7 +720,7 @@ python -m pytest tests_e2e
 python tests_bundle/smoke_bundle.py dist/archimista
 
 # Prova dell'installer: solo su Windows, dove Archimista non è già installato
-python tests_bundle/smoke_installer.py output/Archimista-Setup-0.66.0.exe
+python tests_bundle/smoke_installer.py output/Archimista-Setup-0.67.0.exe
 
 # Test regressione Python vs Ruby (richiede file Ruby in tests/regression/ruby_output/)
 python tests/regression/test_ruby_comparison.py
@@ -747,12 +747,12 @@ Il numero di versione si scrive solo nel CHANGELOG, i crediti solo in `archimist
 
 Una pagina per argomento in `manuale/`; l'ordine è quello di `manuale/README.md`. Sotto un titolo,
 `<!-- schermate: fond_list fond_create -->` dice per quali viste (nomi in `archive/urls.py`) F1 apre quella sezione.
-Un test fallisce se una vista nuova non è né nel manuale né fra quelle da scrivere, in `tests/test_manual.py`.
+Un test fallisce se una vista nuova non è nel manuale (le eccezioni sono in `tests/test_manual.py`).
 
 ### Video tutorial
 
 `tutorial/genera.py` apre il programma su un archivio inventato e temporaneo, compie le azioni, legge il testo e monta
-il video con i sottotitoli. Servono `ffmpeg`, Playwright e `piper` con la voce `it_IT-paola-medium` (percorso in `tutorial/motore.py`).
+il video con i sottotitoli. Servono `ffmpeg`, Playwright con Chromium e `piper` con la voce `it_IT-paola-medium` (percorso in `tutorial/motore.py`).
 
 ```bash
 python tutorial/genera.py          # tutti; con 02 solo il secondo

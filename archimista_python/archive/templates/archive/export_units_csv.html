@@ -19,7 +19,7 @@
                         {% csrf_token %}
 
                         <div class="mb-3">
-                            <label for="fond_id" class="form-label fw-bold">Filtro per fondo</label>
+                            <label for="fond_id" class="form-label fw-bold">Filtro per fondo (compresi i sottofondi)</label>
                             <select name="fond_id" id="fond_id" class="form-select">
                                 <option value="">Tutti i fondi</option>
                                 {% for fond in fonds %}

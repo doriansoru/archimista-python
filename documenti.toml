@@ -109,3 +109,77 @@ contenuto = [
     "archimista_python/static/units/calculate.js",
     "archimista_python/static/units/table.js",
 ]
+
+["manuale/produttori-e-conservatori.md"]
+contenuto = [
+    "archimista_python/archive/forms/creator.py",
+    "archimista_python/archive/forms/custodian.py",
+    "archimista_python/archive/views/creator.py",
+    "archimista_python/archive/views/custodian.py",
+    "archimista_python/archive/templates/archive/creator_*.html",
+    "archimista_python/archive/templates/archive/custodian_*.html",
+    "archimista_python/archive/templates/archive/creators/partials/*.html",
+    "archimista_python/archive/templates/archive/custodians/partials/*.html",
+]
+
+["manuale/altre-schede.md"]
+contenuto = [
+    "archimista_python/archive/forms/source.py",
+    "archimista_python/archive/forms/heading.py",
+    "archimista_python/archive/forms/anagraphic.py",
+    "archimista_python/archive/forms/institution.py",
+    "archimista_python/archive/forms/document_form.py",
+    "archimista_python/archive/forms/project.py",
+    "archimista_python/archive/forms/editor.py",
+    "archimista_python/archive/forms/classification.py",
+    "archimista_python/archive/forms/digital_object.py",
+    "archimista_python/archive/templates/archive/source_*.html",
+    "archimista_python/archive/templates/archive/heading_*.html",
+    "archimista_python/archive/templates/archive/anagraphic_*.html",
+    "archimista_python/archive/templates/archive/institution_*.html",
+    "archimista_python/archive/templates/archive/document_form_*.html",
+    "archimista_python/archive/templates/archive/project_*.html",
+    "archimista_python/archive/templates/archive/editor_*.html",
+    "archimista_python/archive/templates/archive/classification_*.html",
+    "archimista_python/archive/templates/archive/digital_object_*.html",
+    "archimista_python/archive/templates/archive/fonds/partials/_tab_relations.html",
+    "archimista_python/archive/templates/archive/units/partials/_tab_sources.html",
+]
+
+["manuale/ricerca-e-controllo.md"]
+contenuto = [
+    "archimista_python/archive/record_search.py",
+    "archimista_python/archive/views/search.py",
+    "archimista_python/archive/views/advanced_search.py",
+    "archimista_python/archive/views/quality_checks.py",
+    "archimista_python/archive/templates/archive/search_results.html",
+    "archimista_python/archive/templates/archive/advanced_search.html",
+    "archimista_python/archive/templates/archive/quality_check_*.html",
+]
+
+["manuale/report.md"]
+contenuto = [
+    "archimista_python/archive/report_content.py",
+    "archimista_python/archive/report_lists.py",
+    "archimista_python/archive/views/reports.py",
+    "archimista_python/archive/templates/archive/report*.html",
+    "archimista_python/archive/templates/archive/_report_list.html",
+]
+
+["manuale/import-ed-export.md"]
+contenuto = [
+    "archimista_python/archive/import_log.py",
+    "archimista_python/archive/views/export_aef.py",
+    "archimista_python/archive/views/export_csv.py",
+    "archimista_python/archive/views/import_view.py",
+    "archimista_python/archive/templates/archive/export_*.html",
+    "archimista_python/archive/templates/archive/import_*.html",
+]
+
+["manuale/utenti.md"]
+contenuto = [
+    "archimista_python/archive/forms/user.py",
+    "archimista_python/archive/permissions.py",
+    "archimista_python/archive/views/users.py",
+    "archimista_python/archive/templates/archive/user_*.html",
+]

@@ -6,6 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
+- [v0.67.0](#v0-67-0) (25/12/2026): Manuale completo e sette video tutorial
 - [v0.66.0](#v0-66-0) (25/12/2026): Manuale nel programma
 - [v0.65.0](#v0-65-0) (25/12/2026): Informazioni su Archimista
 - [v0.64.0](#v0-64-0) (25/12/2026): Duplica unità e complessi
@@ -52,6 +53,22 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 - [v0.21.0](#v0-21-0) (03/04/2026): Menu Navigazione e Viste Entità di Servizio
 - [v0.20.0](#v0-20-0) (03/04/2026): Fix Sezione Compilatori Unità
 - [I primi passi](#primi-passi) (2 e 3 aprile 2026): dalla fase 1 alla v0.19.0
+
+---
+
+<a id="v0-67-0"></a>
+
+## Rilascio v0.67.0 - Manuale completo e sette video tutorial (2026-12-25)
+
+### Manuale (2026-12-25)
+- Sei pagine nuove: produttori e conservatori, altre schede, ricerca e controllo, report, import ed export, utenti. Adesso F1 porta alla sezione giusta da ogni schermata.
+
+### Video tutorial (2026-12-25)
+- Cinque video nuovi: "Il soggetto produttore", "Cercare nell'archivio", "Stampare l'inventario", "Esportare e importare", "Gli utenti". Come gli altri si aprono dal manuale, accanto alla sezione che riguardano (serve la connessione).
+
+### Correzioni (2026-12-25)
+- **Controllo qualità:** con 5 o più complessi principali, o più di 5 produttori o conservatori, al posto dell'elenco c'era una casella di ricerca che non funzionava. Ora l'elenco c'è sempre, con un filtro per nome quando è lungo.
+- **Esporta unità CSV:** scegliendo un fondo escono anche le unità delle sue serie, a ogni livello. Prima solo quelle collegate direttamente, senza avviso.
 
 ---
 

@@ -55,10 +55,18 @@ class QualityCheckIndexView(View):
         custodians = list(Custodian.objects.all().prefetch_related('custodian_names'))
         custodians.sort(key=lambda c: (c.preferred_name.name if c.preferred_name else ''))
 
+        def named(records):
+            return [(r.pk, r.preferred_name.name if r.preferred_name else '') for r in records]
+
         return render(request, 'archive/quality_check_index.html', {
             'fonds': fonds,
-            'creators': creators,
-            'custodians': custodians,
+            'sections': [
+                ('Complessi archivistici', 'archive:quality_check_fond', [(f.pk, f.name) for f in fonds], ''),
+                ('Soggetti produttori', 'archive:quality_check_creator', named(creators),
+                 'Non sono presenti schede soggetto produttore.'),
+                ('Soggetti conservatori', 'archive:quality_check_custodian', named(custodians),
+                 'Non sono presenti schede soggetto conservatore.'),
+            ],
         })
 
 

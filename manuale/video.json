@@ -1,4 +1,9 @@
 {
  "01-complessi": {"titolo": "Il primo complesso archivistico", "url": "https://doriansoru.github.io/archimista-python/01-complessi.mp4"},
- "02-tabella": {"titolo": "Schedare in tabella", "url": "https://doriansoru.github.io/archimista-python/02-tabella.mp4"}
+ "02-tabella": {"titolo": "Schedare in tabella", "url": "https://doriansoru.github.io/archimista-python/02-tabella.mp4"},
+ "03-produttori": {"titolo": "Il soggetto produttore", "url": "https://doriansoru.github.io/archimista-python/03-produttori.mp4"},
+ "04-ricerca": {"titolo": "Cercare nell’archivio", "url": "https://doriansoru.github.io/archimista-python/04-ricerca.mp4"},
+ "05-report": {"titolo": "Stampare l’inventario", "url": "https://doriansoru.github.io/archimista-python/05-report.mp4"},
+ "06-scambio": {"titolo": "Esportare e importare", "url": "https://doriansoru.github.io/archimista-python/06-scambio.mp4"},
+ "07-utenti": {"titolo": "Gli utenti", "url": "https://doriansoru.github.io/archimista-python/07-utenti.mp4"}
 }
