@@ -37,6 +37,9 @@
                     <a href="{% url 'archive:unit_move' unit.pk %}" class="btn btn-outline-secondary" title="Modifica livello nella gerarchia">
                         <i class="fas fa-arrows-alt-v"></i> <span class="d-none d-md-inline">Modifica livello</span>
                     </a>
+                    <a href="{% url 'archive:unit_duplicate' unit.pk %}" class="btn btn-outline-secondary" title="Crea una copia da modificare">
+                        <i class="fas fa-copy"></i> <span class="d-none d-md-inline">Duplica</span>
+                    </a>
                     <a href="{% url 'archive:unit_update' unit.pk %}" class="btn btn-outline-primary">
                         <i class="fas fa-edit"></i> Modifica
                     </a>

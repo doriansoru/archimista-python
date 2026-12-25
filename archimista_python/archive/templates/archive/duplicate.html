@@ -1,0 +1,57 @@
+{% extends 'archive/base.html' %}
+
+{% block title %}Duplica - Archimista{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <form method="post" class="card shadow-sm" id="duplicate-form">
+            {% csrf_token %}
+            <div class="card-header"><h5 class="mb-0">Duplica {% if kind == 'unit' %}unità{% else %}complesso{% endif %}</h5></div>
+            <div class="card-body">
+                <p class="text-muted">Copia di <strong>{% if kind == 'unit' %}{{ record.title|default:"Senza titolo" }}{% else %}{{ record.name|default:"Senza nome" }}{% endif %}</strong>.
+                    Cambia qui quello che la distingue; il resto si modifica nella pagina successiva.</p>
+                {% for field in form %}{% if field.name != 'children' %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    {% if field.name == 'reference_number' %}<div class="text-warning-emphasis small" id="final-used" role="status" hidden><i class="bi bi-exclamation-triangle"></i> Segnatura definitiva già usata in questo complesso.</div>{% endif %}
+                    {% if field.name == 'tmp_reference_string' %}<div class="text-warning-emphasis small" id="temporary-used" role="status" hidden><i class="bi bi-exclamation-triangle"></i> Segnatura provvisoria già usata in questo complesso.</div>{% endif %}
+                </div>
+                {% endif %}{% endfor %}
+                {% if has_children %}
+                <div class="form-check mb-3">
+                    {{ form.children }}
+                    <label class="form-check-label" for="{{ form.children.id_for_label }}">
+                        {% if kind == 'unit' %}Copia anche le sottounità (con le stesse segnature){% else %}Copia anche le serie e i sottofondi{% endif %}
+                    </label>
+                </div>
+                {% endif %}
+                <p class="text-muted small mb-0">Non si copiano gli oggetti digitali e gli identificativi{% if kind == 'fond' %}, né le unità{% endif %}. Produttori, conservatori, fonti e voci d'indice restano gli stessi, collegati anche alla copia.</p>
+            </div>
+            <div class="card-footer text-end">
+                <a href="{% if kind == 'unit' %}{% url 'archive:unit_detail' record.pk %}{% else %}{% url 'archive:fond_detail' record.pk %}{% endif %}" class="btn btn-outline-secondary me-2">Annulla</a>
+                <button type="submit" class="btn btn-primary">Crea la copia</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% if used %}
+{{ used|json_script:"used-numbers" }}
+<script>
+(function () {
+    var used = JSON.parse(document.getElementById('used-numbers').textContent);
+    var form = document.getElementById('duplicate-form');
+    function value(name) { return form.elements[name].value.trim(); }
+    function check() {
+        document.getElementById('final-used').hidden = !used.final.includes(value('reference_number'));
+        document.getElementById('temporary-used').hidden =
+            !used.temporary.includes(value('tmp_reference_number') + '|' + value('tmp_reference_string'));
+    }
+    form.addEventListener('input', check);
+    check();
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,6 +1,6 @@
 # Stato del porting
 
-**Aggiornato:** 2026-12-24, per la v0.63.0. Che cosa è cambiato e quando: [CHANGELOG.md](CHANGELOG.md).
+**Aggiornato:** 2026-12-25, per la v0.64.0. Che cosa è cambiato e quando: [CHANGELOG.md](CHANGELOG.md).
 
 ## Che cosa c'è
 
@@ -11,6 +11,7 @@
 | Vocabolari | gli stessi valori di Ruby: [VOCABOLARI_GUIDA.md](VOCABOLARI_GUIDA.md) |
 | Albero | creare, rinominare, trascinare, cestino e ripristino; unità spostabili di livello e in blocco sotto un altro complesso; riordino delle unità per segnatura, titolo o data |
 | Tabella delle unità | celle e date modificabili, colonne a scelta, aggiunta ed eliminazione di più unità, segnatura provvisoria aumentata o diminuita di 1 da un numero all'altro |
+| Duplica | unità e complessi, a ogni livello; sottounità e livelli inferiori a richiesta |
 | Ricerca | in tutti i campi, con filtri |
 | Import | AEF; ICAR-IMPORT, EAD3, EAC-CPF e SCONS2; registro con annullamento |
 | Export | AEF, ICAR-IMPORT, CAT-SAN e METS-SAN; CSV delle unità |
@@ -47,8 +48,8 @@ Lo storico delle modifiche non c'è: di ogni scheda si registrano solo autore e 
 
 | Comando | Contenuto |
 |---------|-----------|
-| `python test_server.py` | 505 test: schede, import ed export, permessi, report |
-| `python -m pytest tests_e2e` | 62 test nel browser, compreso il giro completo di chi scheda |
+| `python test_server.py` | 511 test: schede, import ed export, permessi, report |
+| `python -m pytest tests_e2e` | 63 test nel browser, compreso il giro completo di chi scheda |
 | `python tests/regression/test_ruby_comparison.py` | confronto con i file esportati da Ruby |
 | `python tests_bundle/smoke_bundle.py dist/archimista` | prova del pacchetto |
 | `python tests_bundle/smoke_installer.py <installer>` | installazione, uso, aggiornamento, disinstallazione (solo Windows) |

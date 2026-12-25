@@ -6,6 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
+- [v0.64.0](#v0-64-0) (25/12/2026): Duplica unità e complessi
 - [v0.63.0](#v0-63-0) (24/12/2026): Elenchi aperti senza scrivere
 - [v0.62.0](#v0-62-0) (24/12/2026): Schede e maschere senza voci ripetute
 - [v0.61.0](#v0-61-0) (24/12/2026): Elenchi a scelta uguali ad Archimista Ruby
@@ -49,6 +50,17 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 - [v0.21.0](#v0-21-0) (03/04/2026): Menu Navigazione e Viste Entità di Servizio
 - [v0.20.0](#v0-20-0) (03/04/2026): Fix Sezione Compilatori Unità
 - [I primi passi](#primi-passi) (2 e 3 aprile 2026): dalla fase 1 alla v0.19.0
+
+---
+
+<a id="v0-64-0"></a>
+
+## Rilascio v0.64.0 - Duplica unità e complessi (2026-12-25)
+
+### Duplica (2026-12-25)
+- Unità e complessi: "Duplica" crea una copia della scheda, con date, righe, scheda speciale e collegamenti, e la apre in modifica. Prima chiede titolo e segnature (o la denominazione), già compilati come nell'originale; un avviso segnala una segnatura già usata nel complesso, senza bloccare.
+- Le sottounità, o le serie e i sottofondi, si copiano solo se richiesto. Le unità di un complesso mai.
+- Non si copiano oggetti digitali, identificativi e riferimenti all'importazione. Produttori, conservatori, fonti e voci d'indice non si duplicano: la copia è collegata agli stessi.
 
 ---
 

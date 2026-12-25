@@ -104,7 +104,7 @@ cronologici, con i relativi test. Il codice prodotto è di esclusiva
 titolarità dello sviluppatore umano che ne ha guidato, verificato e validato
 ogni modifica.
 
-**Versione corrente**: v0.63.0
+**Versione corrente**: v0.64.0
 
 **Stato del porting**: le funzionalità principali di Archimista Ruby sono state
 replicate in Python/Django, con l'aggiunta di export XML (SAN, EAD/ICAR-IMPORT,
@@ -156,6 +156,7 @@ METS; per i backup usare l'AEF), refactoring modulare dell'AEF exporter e **inst
 Funzioni che non ci sono né in Archimista 3.1.1 né nella 4.0 di Lucca. Quelle riprese dalla 4.0 sono nei [Crediti](#archimista-40-provincia-di-lucca).
 
 - **Tabella delle unità**: "Aumenta di 1" o "Diminuisci di 1" la segnatura provvisoria, da un numero all'altro, per far posto a un'unità; "Salva e passa alla successiva" per datare molte unità di seguito
+- **Duplica** un'unità o un complesso: la copia si apre in modifica, per cambiare solo quello che è diverso
 - **Precedente e successiva** nella scheda dell'unità, nell'ordine del complesso
 - **Riordino ed elenchi**: le segnature seguono i numeri ("b. 2" prima di "b. 10") e quelle vuote vanno in fondo
 - **Titolario di classificazione**, con le unità assegnate a ogni voce
@@ -364,7 +365,7 @@ Lo script:
 | `archimista.spec` | Specifica PyInstaller (import, data files, esclusioni) |
 | `build_installer.bat` | Script build PyInstaller (Fase 1) |
 | `archimista_installer.iss` | Script Inno Setup (Fase 2) |
-| `build_all.bat` | Orchestratore one-click (entrambe le fasi); la versione come argomento: `build_all.bat 0.63.0` |
+| `build_all.bat` | Orchestratore one-click (entrambe le fasi); la versione come argomento: `build_all.bat 0.64.0` |
 | `Password dimenticata.bat` | Il doppio clic per l'amministratore: lancia `Archimista.exe --password-dimenticata` |
 | `requirements-build.txt` | Dipendenze di build (PyInstaller) |
 | `INSTALLER_BUILD.md` | Documentazione completa del processo di build |
@@ -703,7 +704,7 @@ python -m pytest tests_e2e
 python tests_bundle/smoke_bundle.py dist/archimista
 
 # Prova dell'installer: solo su Windows, dove Archimista non è già installato
-python tests_bundle/smoke_installer.py output/Archimista-Setup-0.63.0.exe
+python tests_bundle/smoke_installer.py output/Archimista-Setup-0.64.0.exe
 
 # Test regressione Python vs Ruby (richiede file Ruby in tests/regression/ruby_output/)
 python tests/regression/test_ruby_comparison.py
