@@ -1,6 +1,6 @@
 # Stato del porting
 
-**Aggiornato:** 2026-12-25, per la v0.67.0. Che cosa è cambiato e quando: [CHANGELOG.md](CHANGELOG.md).
+**Aggiornato:** 2026-12-26, per la v0.67.1. Che cosa è cambiato e quando: [CHANGELOG.md](CHANGELOG.md).
 
 ## Che cosa c'è
 
@@ -48,8 +48,8 @@ Lo storico delle modifiche non c'è: di ogni scheda si registrano solo autore e 
 
 | Comando | Contenuto |
 |---------|-----------|
-| `python test_server.py` | 523 test: schede, import ed export, permessi, report |
-| `python -m pytest tests_e2e` | 65 test nel browser, compreso il giro completo di chi scheda |
+| `python test_server.py` | 525 test: schede, import ed export, permessi, report |
+| `python -m pytest tests_e2e` | 67 test nel browser, compreso il giro completo di chi scheda |
 | `python tests/regression/test_ruby_comparison.py` | confronto con i file esportati da Ruby |
 | `python tests_bundle/smoke_bundle.py dist/archimista` | prova del pacchetto |
 | `python tests_bundle/smoke_installer.py <installer>` | installazione, uso, aggiornamento, disinstallazione (solo Windows) |

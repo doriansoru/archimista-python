@@ -5,5 +5,7 @@
  "04-ricerca": {"titolo": "Cercare nell’archivio", "url": "https://doriansoru.github.io/archimista-python/04-ricerca.mp4"},
  "05-report": {"titolo": "Stampare l’inventario", "url": "https://doriansoru.github.io/archimista-python/05-report.mp4"},
  "06-scambio": {"titolo": "Esportare e importare", "url": "https://doriansoru.github.io/archimista-python/06-scambio.mp4"},
- "07-utenti": {"titolo": "Gli utenti", "url": "https://doriansoru.github.io/archimista-python/07-utenti.mp4"}
+ "07-utenti": {"titolo": "Gli utenti", "url": "https://doriansoru.github.io/archimista-python/07-utenti.mp4"},
+ "08-scheda-unita": {"titolo": "La scheda di un’unità", "url": "https://doriansoru.github.io/archimista-python/08-scheda-unita.mp4"},
+ "09-ordine": {"titolo": "Mettere ordine", "url": "https://doriansoru.github.io/archimista-python/09-ordine.mp4"}
 }

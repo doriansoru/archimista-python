@@ -60,6 +60,7 @@ Eliminando una classe si eliminano anche quelle che contiene. Le unità restano,
 
 ## Oggetti digitali
 <!-- schermate: digital_object_list digital_object_create digital_object_edit digital_object_detail digital_object_delete fond_digital_object_list fond_digital_object_create fond_digital_object_edit fond_digital_object_delete unit_digital_object_list unit_digital_object_create unit_digital_object_edit unit_digital_object_delete creator_digital_object_list creator_digital_object_create creator_digital_object_edit creator_digital_object_delete custodian_digital_object_list custodian_digital_object_create custodian_digital_object_edit custodian_digital_object_delete source_digital_object_list source_digital_object_create source_digital_object_edit source_digital_object_delete -->
+<!-- video: 08-scheda-unita -->
 
 Immagini, PDF e video da allegare a complessi, unità, produttori, conservatori e fonti.
 

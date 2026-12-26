@@ -36,6 +36,7 @@ Ogni unità ha un estremo iniziale e uno finale. Per ognuno si sceglie prima il 
 
 ## La scheda di un'unità
 <!-- schermate: unit_detail -->
+<!-- video: 08-scheda-unita -->
 
 **Precedente** e **Successiva** scorrono le unità del complesso senza tornare all'elenco. Da qui si arriva anche a **Duplica**, **Modifica livello** e **Oggetti digitali**, per allegare immagini e file.
 
@@ -58,6 +59,7 @@ Per molte unità di seguito è il modo più veloce. Nella scheda del complesso, 
 **+ Aggiungi unità** ne crea fino a 200 per volta, con lo stesso titolo e, se vuoi, la segnatura provvisoria numerata da un numero in poi. Poi si correggono i titoli in tabella.
 
 ### Far posto a un'unità
+<!-- video: 09-ordine -->
 
 **Aumenta di 1** sposta avanti i numeri della segnatura provvisoria. Per portare la 84 al posto 21:
 
@@ -73,11 +75,13 @@ Cambia solo l'ordine, non le schede.
 
 ## Duplicare un'unità
 <!-- schermate: unit_duplicate -->
+<!-- video: 08-scheda-unita -->
 
 **Duplica** è comodo per schede quasi uguali. Chiede titolo e segnature della copia, poi la apre in modifica. Un avviso segnala una segnatura già usata nel complesso, ma non impedisce di salvare. Le sottounità si copiano solo se lo chiedi; oggetti digitali e identificativi mai.
 
 ## Sottounità
 <!-- schermate: unit_move -->
+<!-- video: 09-ordine -->
 
 Un'unità può contenerne altre, fino a tre livelli: unità, sottounità, sottosottounità. Per crearne una, scegli l'**Unità padre** nella maschera.
 

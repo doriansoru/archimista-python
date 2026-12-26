@@ -101,6 +101,6 @@ def run():
                 page, other = manual.render.__wrapped__('unita-e-tabella'), manual.render.__wrapped__('primi-passi')
                 index = manual.render.__wrapped__('README')
         assert 'https://example.org/v?a=1&amp;b=2' in page and 'Video: Schedare in tabella' in page
-        assert page.index('id="schedare-in-tabella"') < page.index('Video:') < page.index('si salva da sola')
+        assert page.index('id="schedare-in-tabella"') < page.index('Video: Schedare in tabella') < page.index('si salva da sola')
         assert 'Video:' not in other and index.count('Video:') == len(videos) - 1
     test("Tutorial video: collegati solo se pubblicati", _)

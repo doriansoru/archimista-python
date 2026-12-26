@@ -96,9 +96,9 @@
 </div>
 
 <script>
-$(function() {
-    var currentAction = null;
+var currentAction = null;  // la usa anche confirmMove()
 
+$(function() {
     $('input[name="move_action"]').on('change', function() {
         var action = $(this).val();
         currentAction = action;

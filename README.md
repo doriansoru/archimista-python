@@ -113,7 +113,7 @@ jsTree, Font Awesome e Quill nelle pagine. Ognuna ha la propria licenza libera.
 
 <!-- crediti:fine -->
 
-**Versione corrente**: v0.67.0
+**Versione corrente**: v0.67.1
 
 **Stato del porting**: le funzionalità principali di Archimista Ruby sono state
 replicate in Python/Django, con l'aggiunta di export XML (SAN, EAD/ICAR-IMPORT,
@@ -376,7 +376,7 @@ Lo script:
 | `archimista.spec` | Specifica PyInstaller (import, data files, esclusioni) |
 | `build_installer.bat` | Script build PyInstaller (Fase 1) |
 | `archimista_installer.iss` | Script Inno Setup (Fase 2) |
-| `build_all.bat` | Orchestratore one-click (entrambe le fasi); la versione come argomento: `build_all.bat 0.67.0` |
+| `build_all.bat` | Orchestratore one-click (entrambe le fasi); la versione come argomento: `build_all.bat 0.67.1` |
 | `Password dimenticata.bat` | Il doppio clic per l'amministratore: lancia `Archimista.exe --password-dimenticata` |
 | `requirements-build.txt` | Dipendenze di build (PyInstaller) |
 | `INSTALLER_BUILD.md` | Documentazione completa del processo di build |
@@ -720,7 +720,7 @@ python -m pytest tests_e2e
 python tests_bundle/smoke_bundle.py dist/archimista
 
 # Prova dell'installer: solo su Windows, dove Archimista non è già installato
-python tests_bundle/smoke_installer.py output/Archimista-Setup-0.67.0.exe
+python tests_bundle/smoke_installer.py output/Archimista-Setup-0.67.1.exe
 
 # Test regressione Python vs Ruby (richiede file Ruby in tests/regression/ruby_output/)
 python tests/regression/test_ruby_comparison.py

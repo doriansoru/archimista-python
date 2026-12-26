@@ -194,6 +194,8 @@
   "tutorial/05_report.py": "presente",
   "tutorial/06_scambio.py": "presente",
   "tutorial/07_utenti.py": "presente",
+  "tutorial/08_scheda_unita.py": "presente",
+  "tutorial/09_ordine.py": "presente",
   "tutorial/archivio.py": "presente",
   "tutorial/genera.py": "presente",
   "tutorial/motore.py": "presente"
@@ -217,7 +219,7 @@
   "manuale/ricerca-e-controllo.md": "presente",
   "manuale/unita-e-tabella.md": "presente",
   "manuale/utenti.md": "presente",
-  "manuale/video.json": "b774fab0c56158ff173c129b8fdcf8dbcc45e3bc"
+  "manuale/video.json": "ce7054f96af86e9fce38a521e61b03724e9e2a91"
  },
  "manuale/altre-schede.md": {
   "archimista_python/archive/forms/anagraphic.py": "006b3565d1bd7177be56ca09a38d3353328d56c8",
@@ -375,7 +377,7 @@
   "archimista_python/archive/templates/archive/unit_detail.html": "b078df955b80b1da6d9b7679e597c78415b0b263",
   "archimista_python/archive/templates/archive/unit_form.html": "a83b20c7f2aa7faa996330fc0b236164c97a4376",
   "archimista_python/archive/templates/archive/unit_list.html": "c598934b8e583a5de7ce6624e2b728885d4b15d8",
-  "archimista_python/archive/templates/archive/unit_move.html": "e43536e1bcd8cb87b63262924086012bf56e3577",
+  "archimista_python/archive/templates/archive/unit_move.html": "39eddf21eaf35cacd5e0027469be04012c55552f",
   "archimista_python/archive/templates/archive/units/partials/_tab_access.html": "f8e8e6165beb8f866d89b40a88b116d21d37a156",
   "archimista_python/archive/templates/archive/units/partials/_tab_description.html": "a4b18b75ff01123a9e667338c93485fc546c0d34",
   "archimista_python/archive/templates/archive/units/partials/_tab_editors.html": "e612dd227f80cee3100e4820721a34e595a0f109",

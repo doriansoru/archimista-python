@@ -6,6 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
+- [v0.67.1](#v0-67-1) (26/12/2026): Modifica livello corretto e due video tutorial
 - [v0.67.0](#v0-67-0) (25/12/2026): Manuale completo e sette video tutorial
 - [v0.66.0](#v0-66-0) (25/12/2026): Manuale nel programma
 - [v0.65.0](#v0-65-0) (25/12/2026): Informazioni su Archimista
@@ -53,6 +54,18 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 - [v0.21.0](#v0-21-0) (03/04/2026): Menu Navigazione e Viste Entità di Servizio
 - [v0.20.0](#v0-20-0) (03/04/2026): Fix Sezione Compilatori Unità
 - [I primi passi](#primi-passi) (2 e 3 aprile 2026): dalla fase 1 alla v0.19.0
+
+---
+
+<a id="v0-67-1"></a>
+
+## Rilascio v0.67.1 - Modifica livello corretto e due video tutorial (2026-12-26)
+
+### Correzioni (2026-12-26)
+- **Modifica livello:** nella scheda di un'unità il pulsante "Trasforma" non faceva niente, quindi non si poteva mettere un'unità sotto un'altra né riportarla su. Ora funziona.
+
+### Video tutorial (2026-12-26)
+- Due video nuovi: "La scheda di un'unità" (campi, oggetti digitali, Successiva, Duplica) e "Mettere ordine" (far posto a un'unità, sottounità, spostare una serie nell'albero).
 
 ---
 
