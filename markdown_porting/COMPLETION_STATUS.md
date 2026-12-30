@@ -1,6 +1,6 @@
 # Stato del porting
 
-**Aggiornato:** 2026-12-26, per la v0.67.1. Che cosa è cambiato e quando: [CHANGELOG.md](CHANGELOG.md).
+**Aggiornato:** 2026-12-30, per la v0.68.0. Che cosa è cambiato e quando: [CHANGELOG.md](CHANGELOG.md).
 
 ## Che cosa c'è
 
@@ -10,7 +10,8 @@
 | Maschere | campi, menu, relazioni e obblighi di Ruby: [RUBY_VS_PYTHON_COMPARISON.md](RUBY_VS_PYTHON_COMPARISON.md) |
 | Vocabolari | gli stessi valori di Ruby: [VOCABOLARI_GUIDA.md](VOCABOLARI_GUIDA.md) |
 | Albero | creare, rinominare, trascinare, cestino e ripristino; unità spostabili di livello e in blocco sotto un altro complesso; riordino delle unità per segnatura, titolo o data |
-| Tabella delle unità | celle e date modificabili, colonne a scelta, aggiunta ed eliminazione di più unità, segnatura provvisoria aumentata o diminuita di 1 da un numero all'altro |
+| Tabella delle unità | celle e date modificabili, colonne a scelta, aggiunta ed eliminazione di più unità |
+| Fai posto | un'unità a un altro numero, posto vuoto aperto o chiuso; segnature aggiornate a richiesta; anteprima |
 | Duplica | unità e complessi, a ogni livello; sottounità e livelli inferiori a richiesta |
 | Ricerca | in tutti i campi, con filtri |
 | Import | AEF; ICAR-IMPORT, EAD3, EAC-CPF e SCONS2; registro con annullamento |

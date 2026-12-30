@@ -58,14 +58,23 @@ Per molte unità di seguito è il modo più veloce. Nella scheda del complesso, 
 
 **+ Aggiungi unità** ne crea fino a 200 per volta, con lo stesso titolo e, se vuoi, la segnatura provvisoria numerata da un numero in poi. Poi si correggono i titoli in tabella.
 
-### Far posto a un'unità
+## Far posto a un'unità
+<!-- schermate: fond_make_room -->
 <!-- video: 09-ordine -->
 
-**Aumenta di 1** sposta avanti i numeri della segnatura provvisoria. Per portare la 84 al posto 21:
+**Fai posto**, nella scheda del complesso o in tabella, cambia il numero della segnatura provvisoria e fa scorrere le altre unità:
 
-1. **Aumenta di 1**, da 21 a 83;
-2. scrivi 21 nella vecchia 84;
-3. **Riordina** per segnatura provvisoria.
+- **Sposta un'unità:** scegli quale, e subito dopo quale altra va. Per esempio la 84 dopo la 20: diventa la 21, quelle dalla 21 alla 83 avanzano di uno e l'elenco si riordina.
+- **Lascia un posto vuoto:** scegli dopo quale unità, e quelle che seguono avanzano di uno. Per esempio dopo la 3 si libera il 4.
+- **Chiudi un posto vuoto:** scegli quale fra quelli che ci sono, e le unità successive tornano indietro di uno, per esempio dopo un'eliminazione.
+
+Il posto vuoto si vede nell'elenco, come una riga gialla fra le unità. **Aggiungi qui** apre una scheda nuova con il numero già scritto; quando la salvi, l'unità va in quel punto. **Chiudi il posto** lo toglie.
+
+**Anteprima** mostra che cosa cambierebbe. Finché non premi **Applica** non cambia niente.
+
+Se la segnatura contiene lo stesso numero, per esempio `FOTO_021`, di solito resta com'è. Per cambiarla insieme al numero spunta **Aggiorna anche le segnature che finiscono con quel numero**. Non farlo se le segnature sono già scritte sugli originali o nei nomi dei file, perché quelli non cambiano. Una segnatura definitiva non cambia mai se l'unità ha busta o fascicolo.
+
+La scheda del complesso mostra la segnatura provvisoria solo se manca la definitiva: i numeri si vedono sempre in tabella.
 
 ## Riordinare
 

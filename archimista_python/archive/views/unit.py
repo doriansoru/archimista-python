@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import DetailView, DeleteView, View
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.db import transaction
 from django.db import models
 from django.contrib.contenttypes.models import ContentType
@@ -9,6 +9,7 @@ from archimista_python.archive.forms import events_valid
 from archimista_python.archive.forms.rows import rows_valid
 from archimista_python.archive.models import Unit, Event
 from archimista_python.archive.forms import UnitForm
+from archimista_python.archive.unit_order import place_by_number
 from archimista_python.archive.views.fond import unit_rows
 from archimista_python.archive.views.unit_formsets import (
     UnitExtensionsHandler,
@@ -35,6 +36,8 @@ class UnitCreateView(View):
             initial['fond'] = fond_id
         if parent_id:
             initial['parent'] = parent_id
+        if request.GET.get('place', '').isdecimal():  # "Aggiungi qui", da un posto vuoto
+            initial['tmp_reference_number'] = request.GET['place']
         unit_form = UnitForm(initial=initial)
 
         # Build all formsets via handlers
@@ -81,6 +84,9 @@ class UnitCreateView(View):
             SpecialCardsHandler.save_all(unit, cards, 'sc2_tsk' in unit_form.changed_data)
             ICCDHandler.save_all(unit, iccd_form, iccd_tech_form, iccd_formsets)
 
+            if unit.fond and request.GET.get('place'):
+                place_by_number(unit)
+                return redirect(reverse('archive:fond_detail', args=[unit.fond.pk]) + f'#unita-{unit.pk}')
             if unit.fond:
                 return redirect('archive:fond_detail', pk=unit.fond.pk)
             return redirect('archive:unit_detail', pk=unit.pk)

@@ -1,0 +1,4 @@
+{# Posto vuoto fra due unità: empty (first, last), fond #}
+<span><i class="bi bi-dash-square-dotted" aria-hidden="true"></i> {% if empty.first == empty.last %}Posto vuoto: <strong>{{ empty.first }}</strong>{% else %}Posti vuoti: <strong>da {{ empty.first }} a {{ empty.last }}</strong>{% endif %}</span>
+<a href="{% url 'archive:unit_create' %}?fond={{ fond.pk }}&amp;place={{ empty.first }}" class="btn btn-sm btn-primary ms-3">+ Aggiungi qui</a>
+<a href="{% url 'archive:fond_make_room' fond.pk %}?action=close&amp;number={{ empty.first }}{% if table %}&amp;table=1{% endif %}" class="btn btn-sm btn-outline-secondary ms-1" title="Fa tornare indietro di uno le unità successive">Chiudi il posto</a>

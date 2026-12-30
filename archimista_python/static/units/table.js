@@ -79,8 +79,9 @@
             mark(cell, '');
         } else if ((event.key === 'Enter' && !event.shiftKey) || arrows) {
             event.preventDefault();
-            const row = cell.closest('tr');
-            const next = arrows === -1 ? row.previousElementSibling : row.nextElementSibling;
+            const move = (row) => arrows === -1 ? row.previousElementSibling : row.nextElementSibling;
+            let next = move(cell.closest('tr'));
+            while (next && next.classList.contains('empty-place')) next = move(next);
             const target = next && next.querySelector('[data-field="' + cell.dataset.field + '"]');
             if (target) { target.focus(); target.select(); } else { cell.blur(); }
         }
@@ -113,6 +114,16 @@
         leaving = true;
         form.submit();
     }));
+
+    // Anche "Fai posto" lavora sui numeri salvati
+    document.getElementById('make-room').addEventListener('click', async (event) => {
+        const link = event.currentTarget;
+        event.preventDefault();
+        await queue;
+        if (failed.size) { failed.values().next().value.scrollIntoView({ block: 'center' }); return; }
+        leaving = true;
+        location.href = link.href;
+    });
 
     // Estremi cronologici: la maschera della scheda, in una finestra
     const datesModal = document.getElementById('dates-modal');

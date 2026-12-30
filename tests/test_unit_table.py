@@ -1,4 +1,6 @@
 """Test: tabella delle unità — celle, colonne, aggiunta in blocco, numeri provvisori, eliminazione."""
+import re
+
 from django.urls import reverse
 
 from tests import admin_user, client, section, test
@@ -106,26 +108,107 @@ def run():
         assert client.get(reverse('archive:unit_dates_update', args=[999999])).status_code == 404
     test("Tabella: la data si scrive dalla finestra, con le regole della scheda", _dates)
 
-    def _shift():
+    def _room():
+        room = reverse('archive:fond_make_room', args=[fond.pk])
+
+        def preview(**data):
+            return client.get(room, data).content.decode()
+
+        def at(number):
+            return Unit.objects.get(fond=fond, tmp_reference_number=number).pk
+
+        def apply(**data):
+            token = re.search(r'name="token" value="(\w+)"', preview(**data))
+            assert token, data
+            return post('fond_make_room', token=token[1], **data)
         assert numbers() == [119, 120, 121, 122, 123, None]
         elsewhere = Unit.objects.create(title='Altrove', fond=serie, tmp_reference_number=121)
-        # la 123 va al posto 121
+        for u in Unit.objects.filter(fond=fond, tmp_reference_number__isnull=False):
+            Unit.objects.filter(pk=u.pk).update(tmp_reference_string=f'F_0{u.tmp_reference_number}', reference_number='fuori serie')
         last = Unit.objects.get(fond=fond, tmp_reference_number=123)
-        assert 'aumentate di 1: 2' in post('fond_units_update_numbers', first=121, last=122, step=1)
-        assert numbers() == [119, 120, 122, 123, 123, None]
-        cell(last, 'tmp_reference_number', '121')
-        page = post('fond_reorder_units', criterion='tmp_reference_number', direction='asc', table='1')
-        assert 'id="units-table"' in page and numbers() == [119, 120, 121, 122, 123, None]
-        assert Unit.objects.filter(fond=fond).order_by('position')[2].pk == last.pk
-        post('fond_units_update_numbers', first=121, last='', step=1)
+        texts = lambda: list(Unit.objects.filter(fond=fond, tmp_reference_number__isnull=False).order_by('position').values_list('tmp_reference_string', flat=True))
+
+        assert 'id="room-preview"' not in client.get(room).content.decode()
+        page = preview(action='move', unit=last.pk, after=at(120))
+        assert '3 unità cambiano numero' in page and 'in 3 unità finiscono' in page and 'F_0122</strong>' not in page
+        assert numbers() == [119, 120, 121, 122, 123, None], "l'anteprima non cambia niente"
+        # la 123 va al posto 121, le segnature restano
+        assert 'spostata al numero 121' in apply(action='move', unit=last.pk, after=at(120))
+        assert numbers() == [119, 120, 121, 122, 123, None] and Unit.objects.filter(fond=fond).order_by('position')[2].pk == last.pk
+        assert texts() == ['F_0119', 'F_0120', 'F_0123', 'F_0121', 'F_0122']
+        # e ritorno, in avanti
+        apply(action='move', unit=last.pk, after=at(123))
+        assert texts() == ['F_0119', 'F_0120', 'F_0121', 'F_0122', 'F_0123']
+        # con le segnature: seguono il posto; quelle che non finiscono col numero restano
+        assert 'F_0122</strong>' in preview(action='move', unit=last.pk, after=at(120), codes='1')
+        apply(action='move', unit=last.pk, after=at(120), codes='1')
+        last.refresh_from_db()
+        assert texts() == ['F_0119', 'F_0120', 'F_0121', 'F_0122', 'F_0123']
+        assert (last.tmp_reference_string, last.reference_number, last.updated_by) == ('F_0121', 'fuori serie', admin_user.pk)
+        # posto vuoto: si apre e si chiude; in tabella si torna alla tabella
+        page = apply(action='open', after=at(120), table='1')
+        assert 'id="units-table"' in page and 'id="posto-121"' in page
+        assert 'id="posto-' not in client.get(url + '?subtree=1').content.decode()
         assert numbers() == [119, 120, 122, 123, 124, None]
-        post('fond_units_update_numbers', first=122, step=-1)
+        assert 'già libero' in preview(action='open', after=at(120))
+        apply(action='close', number=121)
         assert numbers() == [119, 120, 121, 122, 123, None]
-        for wrong in ({'first': '', 'step': 1}, {'first': 5, 'last': 4, 'step': 1}, {'first': 1, 'step': 7}, {'first': 0, 'step': -1}):
-            assert 'alert-danger' in post('fond_units_update_numbers', **wrong), wrong
+        assert '1 – prima di 119' in client.get(room).content.decode()
+        # nel posto lasciato vuoto si sposta solo quella; senza numero, all'inizio: le altre avanzano
+        apply(action='open', after=at(120))
+        assert '<option value="121">121 – dopo 120' in client.get(room).content.decode()
+        assert '1 unità cambia numero' in preview(action='move', unit=at(124), after=at(120))
+        apply(action='move', unit=at(124), after=at(120))
+        assert numbers() == [119, 120, 121, 122, 123, None]
+        apply(action='move', unit=last.pk, after=at(120))
+        blank = Unit.objects.get(fond=fond, tmp_reference_number=None)
+        apply(action='move', unit=blank.pk, after='start')
+        assert numbers() == [119, 120, 121, 122, 123, 124]
+        Unit.objects.filter(pk=blank.pk).update(tmp_reference_number=None)
+        apply(action='close', number=119)
+        post('fond_reorder_units', criterion='tmp_reference_number', direction='asc')
+        assert numbers() == [119, 120, 121, 122, 123, None]
+        for wrong in ({'action': 'move', 'after': at(119)}, {'action': 'move', 'unit': elsewhere.pk, 'after': at(119)}, {'action': 'x', 'number': 1},
+                      {'action': 'move', 'unit': last.pk, 'after': at(120)}, {'action': 'move', 'unit': last.pk, 'after': last.pk},
+                      {'action': 'open', 'after': ''}, {'action': 'open', 'after': elsewhere.pk}, {'action': 'open', 'after': blank.pk},
+                      {'action': 'open', 'after': at(123)}, {'action': 'close', 'number': ''}, {'action': 'close', 'number': -1},
+                      {'action': 'close', 'number': 120}, {'action': 'close', 'number': 500}):
+            page = preview(**wrong)
+            assert 'alert-danger' in page and 'id="room-preview"' not in page, wrong
+            assert 'alert-danger' in post('fond_make_room', **wrong), wrong
+        assert 'ricontrolla' in post('fond_make_room', action='open', after=at(119), token='vecchia')
         elsewhere.refresh_from_db()
         assert numbers() == [119, 120, 121, 122, 123, None] and elsewhere.tmp_reference_number == 121
-    test("Tabella: aumenta di 1, da un numero all'altro", _shift)
+    test("Fai posto: sposta, apre e chiude un posto, con anteprima", _room)
+
+    def _codes():
+        from archimista_python.archive.make_room import Plan
+        other = Fond.objects.create(name='Zeri')
+        for n in (98, 99, 100):
+            Unit.objects.create(title=str(n), fond=other, tmp_reference_number=n, tmp_reference_string=f'A_{n:03}',
+                                reference_number=f'b. {n}', folder_number=5 if n == 98 else None)
+
+        def new(**kwargs):
+            return [tuple(v.values()) for _, v in Plan(other, codes=True, **kwargs).changes]
+        assert new(action='open', number=98) == [(99, 'A_099'), (100, 'A_100', 'b. 100'), (101, 'A_101', 'b. 101')]
+        assert new(action='close', number=97) == [(97, 'A_097'), (98, 'A_098', 'b. 98'), (99, 'A_099', 'b. 99')]
+        single = Fond.objects.create(name='In fila')
+        Unit.objects.create(title='Unica', fond=single, tmp_reference_number=1)
+        assert 'Non ci sono posti vuoti' in client.get(reverse('archive:fond_make_room', args=[single.pk])).content.decode()
+        # dal posto vuoto: numero già scritto, e l'unità finisce lì
+        Unit.objects.create(title='Terza', fond=single, tmp_reference_number=3)
+        page = client.get(reverse('archive:fond_detail', args=[single.pk])).content.decode()
+        create = f"{reverse('archive:unit_create')}?fond={single.pk}&amp;place=2"
+        assert page.count('id="posto-') == 1 and page.index('Unica') < page.index('id="posto-2"') < page.index('Terza') and create in page
+        create = create.replace('&amp;', '&')
+        page = client.get(create).content.decode()
+        assert re.search(r'name="tmp_reference_number"[^>]*value="2"|value="2"[^>]*name="tmp_reference_number"', page)
+        resp = client.post(create, {'fond': single.pk, 'title': 'Seconda', 'tmp_reference_number': 2})
+        new_unit = Unit.objects.get(fond=single, title='Seconda')
+        assert resp.status_code == 302 and resp.url.endswith(f'#unita-{new_unit.pk}')
+        assert list(Unit.objects.filter(fond=single).order_by('position').values_list('title', flat=True)) == ['Unica', 'Seconda', 'Terza']
+        assert 'id="posto-' not in client.get(reverse('archive:fond_detail', args=[single.pk])).content.decode()
+    test("Fai posto: zeri davanti e segnature da busta e fascicolo", _codes)
 
     def _view():
         page = client.get(url).content.decode()

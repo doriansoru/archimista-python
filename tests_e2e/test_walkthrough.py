@@ -155,7 +155,26 @@ def test_units_table(logged_in_page, base_url):
     submit('Riordina', '#reorder-modal')
     assert numbers() == ['20', '21', '22', '23'] and titles.nth(1).input_value() == 'Quella fuori posto'
 
-    submit('Aumenta di 1', '#shift-modal', first='22')
+    # lascia un posto dopo la 21: aspetta la cella appena scritta, poi anteprima e conferma
+    titles.nth(0).fill('La prima')
+    page.click('#make-room')
+    page.wait_for_url('**/make-room/**')
+    page.check('#room-open')
+    assert not page.is_visible('#room-unit')
+    page.select_option('#room-after', label='21 – Quella fuori posto')
+    page.click('button:has-text("Anteprima")')
+    page.wait_for_selector('#room-preview')
+    page.select_option('#room-after', 'start')
+    assert not page.is_visible('#room-preview'), 'scelte cambiate: anteprima da rifare'
+    page.select_option('#room-after', label='21 – Quella fuori posto')
+    page.click('button:has-text("Anteprima")')
+    page.wait_for_selector('#room-preview')
+    with page.expect_navigation():
+        page.click('#room-apply button')
+    assert titles.nth(0).input_value() == 'La prima'
+    assert page.is_visible('#posto-22') and page.url.endswith('#posto-22')
+    cells.nth(1).press('Enter')
+    assert page.evaluate('document.activeElement.value') == '23', 'Invio salta la riga del posto vuoto'
     assert numbers() == ['20', '21', '23', '24']
 
     cells.nth(0).fill('venti')

@@ -18,7 +18,7 @@ from archimista_python.archive.views.duplicate import UnitDuplicateView, FondDup
 
 from archimista_python.archive.views.unit_table import (
     FondUnitsTableView, unit_cell_update, unit_dates_update,
-    fond_units_create, fond_units_update_numbers, fond_units_delete,
+    FondMakeRoomView, fond_units_create, fond_units_delete,
 )
 
 from archimista_python.archive.views.creator import (

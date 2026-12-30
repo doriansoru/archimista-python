@@ -1,0 +1,129 @@
+{% extends 'archive/base.html' %}
+
+{% block title %}Fai posto - {{ fond.name }} - Archimista{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'archive:fond_list' %}">Complessi archivistici</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'archive:fond_detail' fond.pk %}">{{ fond.name }}</a></li>
+        {% if table %}<li class="breadcrumb-item"><a href="{{ back }}">Tabella delle unità</a></li>{% endif %}
+        <li class="breadcrumb-item active">Fai posto</li>
+    </ol>
+</nav>
+
+<h1 class="h4 mb-1">Fai posto</h1>
+<p class="text-muted">Cambia il numero della segnatura provvisoria e fa scorrere le altre unità di questo livello. Prima di cambiare qualcosa vedi l'anteprima.</p>
+
+{% for error in errors %}<div class="alert alert-danger py-2" role="alert">{{ error }}</div>{% endfor %}
+
+<form method="get" id="room-form" class="card shadow-sm mb-4">
+    {% if table %}<input type="hidden" name="table" value="1">{% endif %}
+    {% if subtree %}<input type="hidden" name="subtree" value="1">{% endif %}
+    <div class="card-body">
+        <div class="form-check mb-1">
+            <input class="form-check-input" type="radio" name="action" value="move" id="room-move"{% if action == 'move' %} checked{% endif %}>
+            <label class="form-check-label" for="room-move"><strong>Sposta un'unità</strong> <span class="text-muted">– per esempio la 84 subito dopo la 20</span></label>
+        </div>
+        <div class="form-check mb-1">
+            <input class="form-check-input" type="radio" name="action" value="open" id="room-open"{% if action == 'open' %} checked{% endif %}>
+            <label class="form-check-label" for="room-open"><strong>Lascia un posto vuoto</strong> <span class="text-muted">– per un'unità ancora da aggiungere</span></label>
+        </div>
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="radio" name="action" value="close" id="room-close"{% if action == 'close' %} checked{% endif %}>
+            <label class="form-check-label" for="room-close"><strong>Chiudi un posto vuoto</strong> <span class="text-muted">– per esempio dopo un'eliminazione</span></label>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6" data-for="move">
+                <label class="form-label" for="room-unit">Quale unità</label>
+                <select class="form-select" name="unit" id="room-unit" required>
+                    <option value="">Scegli…</option>
+                    {% for unit in units %}<option value="{{ unit.pk }}"{% if unit.pk == chosen %} selected{% endif %}>{{ unit.tmp_reference_number|default_if_none:"senza numero" }} – {{ unit.title|default:"Senza titolo"|truncatechars:90 }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6" data-for="move open">
+                <label class="form-label" for="room-after">Subito dopo</label>
+                <select class="form-select" name="after" id="room-after" required>
+                    <option value="">Scegli…</option>
+                    <option value="start"{% if after == 'start' %} selected{% endif %}>All'inizio, prima di tutte</option>
+                    {% for unit in units %}{% if unit.tmp_reference_number is not None %}<option value="{{ unit.pk }}"{% if unit.pk|stringformat:"s" == after %} selected{% endif %}>{{ unit.tmp_reference_number }} – {{ unit.title|default:"Senza titolo"|truncatechars:90 }}</option>{% endif %}{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6" data-for="close">
+                <label class="form-label" for="room-number">Quale posto vuoto</label>
+                {% if empty %}
+                <select class="form-select" name="number" id="room-number" required>
+                    {% for place, previous, next in empty %}<option value="{{ place }}"{% if place|stringformat:"s" == number %} selected{% endif %}>{{ place }} – {% if previous %}dopo {{ previous.tmp_reference_number }} {{ previous.title|default:"Senza titolo"|truncatechars:60 }}{% else %}prima di {{ next.tmp_reference_number }} {{ next.title|default:"Senza titolo"|truncatechars:60 }}{% endif %}</option>{% endfor %}
+                </select>
+                {% else %}<p class="text-muted mb-0" id="room-number">Non ci sono posti vuoti: i numeri sono in fila.</p>{% endif %}
+            </div>
+        </div>
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="codes" value="1" id="room-codes"{% if codes %} checked{% endif %}>
+            <label class="form-check-label" for="room-codes">Aggiorna anche le segnature che finiscono con quel numero</label>
+            <div class="form-text">Per esempio da FOTO_021 a FOTO_022, nel testo provvisorio e nella segnatura definitiva. Lascia spento se le segnature sono già scritte sugli originali o nei nomi dei file: quelli non cambiano.</div>
+        </div>
+        <button type="submit" id="room-go" class="btn {% if plan %}btn-outline-primary{% else %}btn-primary{% endif %}">Anteprima</button>
+        <a href="{{ back }}" class="btn btn-secondary">Annulla</a>
+    </div>
+</form>
+
+{% if plan %}
+<div class="card shadow-sm mb-5" id="room-preview">
+    <div class="card-header fw-bold">Anteprima: {{ rows|length }} unità cambia{{ rows|length|pluralize:",no" }} numero</div>
+    <div class="card-body">
+        {% if plan.stale_codes %}<div class="alert alert-info py-2">Le segnature restano come sono, anche se in {{ plan.stale_codes }} unità finiscono con il numero vecchio.</div>{% endif %}
+        {% if plan.duplicates %}<div class="alert alert-warning py-2">Segnature che ha già un'altra unità: {{ plan.duplicates|join:", " }}.</div>{% endif %}
+        {% if plan.unsorted %}<div class="alert alert-warning py-2">Adesso le unità non sono in ordine di numero: applicando, verranno messe tutte in quell'ordine.</div>{% endif %}
+        <div class="border mb-3" style="overflow: auto; max-height: 50vh;">
+            <table class="table table-sm align-middle mb-0">
+                <thead class="table-light"><tr><th>Numero</th><th>Titolo</th><th>Segnatura provvisoria - testo</th><th>Segnatura definitiva</th></tr></thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr{% if row.moved %} class="table-primary"{% endif %}>
+                        {% for cell in row.cells %}
+                        <td{% if forloop.first %} class="text-nowrap"{% endif %}>{% if cell.changed %}<span class="text-muted">{{ cell.old|default_if_none:"–" }}</span> → <strong>{{ cell.new }}</strong>{% else %}{{ cell.old|default_if_none:"" }}{% endif %}</td>
+                        {% if forloop.first %}<td>{{ row.unit.title|default:"Senza titolo"|truncatechars:90 }}{% if row.unit.parent_id %} <span class="text-muted">(sottounità)</span>{% endif %}</td>{% endif %}
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <form method="post" id="room-apply">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="{{ action }}">
+            {% if action == 'close' %}<input type="hidden" name="number" value="{{ number }}">{% else %}<input type="hidden" name="after" value="{{ after }}">{% endif %}
+            {% if chosen %}<input type="hidden" name="unit" value="{{ chosen }}">{% endif %}
+            {% if codes %}<input type="hidden" name="codes" value="1">{% endif %}
+            {% if table %}<input type="hidden" name="table" value="1">{% endif %}
+            {% if subtree %}<input type="hidden" name="subtree" value="1">{% endif %}
+            <input type="hidden" name="token" value="{{ plan.token }}">
+            <button type="submit" class="btn btn-primary">Applica</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<script>
+(function () {
+    const form = document.getElementById('room-form');
+    function refresh() {
+        const action = form.elements.action.value;
+        form.querySelectorAll('[data-for]').forEach((box) => {
+            box.hidden = !box.dataset.for.split(' ').includes(action);
+            box.querySelectorAll('select').forEach((select) => { select.disabled = box.hidden; });
+        });
+        document.getElementById('room-go').disabled = action === 'close' && !form.elements.number;
+    }
+    form.addEventListener('input', () => {
+        refresh();
+        // l'anteprima vale solo per le scelte con cui è stata fatta
+        const preview = document.getElementById('room-preview');
+        if (preview) preview.hidden = true;
+    });
+    window.addEventListener('pageshow', refresh);
+    refresh();
+}());
+</script>
+{% endblock %}

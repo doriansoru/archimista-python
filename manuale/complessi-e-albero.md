@@ -24,8 +24,8 @@ Nella linguetta **Relazioni** si collegano produttori, conservatori, progetti e 
 In alto ci sono i dati, divisi in linguette. Sotto, in "Struttura unità d'archivio", quello che il complesso contiene:
 
 - **Serie e sottofondi:** si aprono sul posto con la freccia. Accanto al nome c'è il numero delle unità, comprese quelle dei livelli inferiori.
-- **Le unità di questo livello**, con i pulsanti per vedere, duplicare, modificare ed eliminare ognuna.
-- **Tabella** e **Riordina:** vedi [Schedare in tabella](unita-e-tabella.md#schedare-in-tabella) e [Riordinare](unita-e-tabella.md#riordinare).
+- **Le unità di questo livello**, con i pulsanti per vedere, duplicare, modificare ed eliminare ognuna. Se nei numeri c'è un posto vuoto, si vede come riga gialla.
+- **Tabella**, **Fai posto** e **Riordina:** vedi [Schedare in tabella](unita-e-tabella.md#schedare-in-tabella), [Far posto a un'unità](unita-e-tabella.md#far-posto-a-ununità) e [Riordinare](unita-e-tabella.md#riordinare).
 
 In fondo, le **Azioni**: inventario, elenchi, etichette ed esportazione del complesso.
 

@@ -6,6 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
+- [v0.68.0](#v0-68-0) (30/12/2026): Fai posto a un'unità, con anteprima
 - [v0.67.1](#v0-67-1) (26/12/2026): Modifica livello corretto e due video tutorial
 - [v0.67.0](#v0-67-0) (25/12/2026): Manuale completo e sette video tutorial
 - [v0.66.0](#v0-66-0) (25/12/2026): Manuale nel programma
@@ -54,6 +55,19 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 - [v0.21.0](#v0-21-0) (03/04/2026): Menu Navigazione e Viste Entità di Servizio
 - [v0.20.0](#v0-20-0) (03/04/2026): Fix Sezione Compilatori Unità
 - [I primi passi](#primi-passi) (2 e 3 aprile 2026): dalla fase 1 alla v0.19.0
+
+---
+
+<a id="v0-68-0"></a>
+
+## Rilascio v0.68.0 - Fai posto a un'unità, con anteprima (2026-12-30)
+
+### Fai posto (2026-12-30)
+- **Fai posto**, nella scheda del complesso e in tabella, prende il posto di "Aumenta di 1". Sposta un'unità in un passaggio solo, lascia un posto vuoto o ne chiude uno. Si sceglie subito dopo quale unità, senza scrivere numeri.
+- I **posti vuoti** si vedono nell'elenco e in tabella. **Aggiungi qui** apre una scheda con il numero già scritto, e l'unità finisce in quel punto.
+- Prima di cambiare qualcosa si vede l'**anteprima**, con i valori vecchi e nuovi.
+- A richiesta cambiano anche le segnature che finiscono con quel numero, per esempio da `FOTO_021` a `FOTO_022`. All'inizio la casella è spenta.
+- Manuale e video "Mettere ordine" aggiornati.
 
 ---
 

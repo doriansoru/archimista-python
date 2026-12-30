@@ -1,2 +1,2 @@
 # Scritto da documenti.py: la versione si cambia nel CHANGELOG
-VERSION = '0.67.1'
+VERSION = '0.68.0'

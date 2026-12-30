@@ -1,14 +1,11 @@
-"""Tabella delle unità di un complesso: colonne, scrittura di una cella, numeri provvisori (Ruby: units/gridview)."""
+"""Tabella delle unità di un complesso: colonne, scrittura di una cella, aggiunta in blocco (Ruby: units/gridview)."""
 
 from django.db import transaction
-from django.db.models import F
 from django.forms import modelform_factory
-from django.utils import timezone
 
 from archimista_python.archive.forms.rows import term_choices
 from archimista_python.archive.forms.sc2 import SC2_TYPES, sc2_type
 from archimista_python.archive.models import Term, Unit
-from archimista_python.archive.permissions import current_user_id
 
 # campo -> (etichetta, tipo di cella, larghezza in rem); 'term' = menu del vocabolario units.<campo>
 COLUMNS = {
@@ -107,15 +104,6 @@ def write(unit, name, value):
             return ' '.join(form.errors[name])
     # solo questo campo: un'altra finestra può aver cambiato il resto della scheda
     unit.save(update_fields=[*changed, 'updated_by', 'updated_at'])
-
-
-def shift_numbers(fond, first, last, step):
-    """Aumenta o diminuisce la segnatura provvisoria (numero) da `first` a `last` compresi; last None = tutte le successive."""
-    units = Unit.objects.filter(fond=fond, tmp_reference_number__gte=first)
-    if last is not None:
-        units = units.filter(tmp_reference_number__lte=last)
-    author = {'updated_by': current_user_id.get()} if current_user_id.get() else {}
-    return units.update(tmp_reference_number=F('tmp_reference_number') + step, updated_at=timezone.now(), **author)
 
 
 def add_units(fond, count, title, unit_type='', number=None):

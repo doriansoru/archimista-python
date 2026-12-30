@@ -24,53 +24,44 @@ async def gira(v, archivio):
     await v.di('Mentre si scheda, l’ordine cambia. Vediamo come sistemarlo senza riscrivere niente.')
 
     # --- far posto
-    await v.apri(f'/fonds/{prepara.serie}/units/edit/')
-    titoli, numeri = p.locator('[data-field=title]'), p.locator('[data-field=tmp_reference_number]')
+    await v.apri(f'/fonds/{prepara.serie}/')
+    righe = p.locator('.list-group-item', has=p.locator('.unit-checkbox'))
     fine = await v.di('Il collaudo della condotta è saltato fuori per ultimo, e ha il numero cinque.',
                       'Ma va al numero due, subito dopo l’acquedotto.', attendi=False)
+    await v.scorri(righe.nth(4))
     await v.pausa(0.8)
-    await v.evidenzia(p.locator('#units-table tbody tr').nth(4), 3000, 2)
+    await v.evidenzia(righe.nth(4), 3000, 2)
     await v.pausa(3.6)
-    await v.evidenzia(p.locator('#units-table tbody tr').nth(1), 2500, 2)
+    await v.evidenzia(righe.nth(1), 2500, 2)
     await v.fino_a(fine)
 
-    fine = await v.di('Prima gli facciamo posto, con Aumenta di 1: le unità da due a quattro avanzano di un numero.',
-                      attendi=False)
-    await v.pausa(1.0)
-    await v.clicca(p.get_by_role('button', name='Aumenta di 1', exact=True))
-    finestra = p.locator('#shift-modal.show')
-    await finestra.wait_for()
-    await v.clicca(finestra.locator('[name=first]'))
-    await v.scrivi('2')
-    await v.clicca(finestra.locator('[name=last]'), 0.5)
-    await v.scrivi('4')
+    fine = await v.di('Il pulsante giusto è Fai posto.', attendi=False)
+    await v.clicca(p.get_by_role('link', name='Fai posto'), naviga=True)
     await v.fino_a(fine)
-    await v.clicca(finestra.get_by_role('button', name='Applica'), naviga=True)
-
-    fine = await v.di('Il due adesso è libero: lo scriviamo al posto del cinque.', attendi=False)
+    fine = await v.di('Scegliamo l’unità da spostare, e subito dopo quale deve andare: l’acquedotto.', attendi=False)
     await v.pausa(0.8)
-    await v.clicca(numeri.nth(4))
-    await v.tasto('Control+a')
-    await v.scrivi('2')
-    await v.tasto('Tab')
-    await p.locator('td.saved [data-field=tmp_reference_number]').wait_for()
+    await v.scegli(p.locator('#room-unit'), '5 – Collaudo della condotta')
+    await v.scegli(p.locator('#room-after'), '1 – Acquedotto comunale')
     await v.fino_a(fine)
+    await v.clicca(p.get_by_role('button', name='Anteprima'), naviga=True)
 
-    fine = await v.di('Infine Riordina, per segnatura provvisoria.', attendi=False)
-    await v.clicca(p.get_by_role('button', name='Riordina', exact=True).first)
-    finestra = p.locator('#reorder-modal.show')
-    await finestra.wait_for()
-    await v.scegli(finestra.locator('[name=criterion]').first, 'Segnatura provvisoria - numero')
+    anteprima = p.locator('#room-preview')
+    fine = await v.di('L’anteprima mostra che cosa cambierebbe: il cinque diventa due, e le altre avanzano di un numero.',
+                      'Per ora non è cambiato niente.', attendi=False)
+    await v.scorri(anteprima)
+    await v.evidenzia(anteprima.locator('tbody'), 3500, 2)
     await v.fino_a(fine)
-    await v.clicca(finestra.get_by_role('button', name='Riordina', exact=True), naviga=True)
+    fine = await v.di('Va bene così: Applica.', attendi=False)
+    await v.clicca(anteprima.get_by_role('button', name='Applica'), naviga=True)
+    await v.fino_a(fine)
     fine = await v.di('Il collaudo è al suo posto, e i numeri sono in fila.', attendi=False)
-    await v.evidenzia(p.locator('#units-table tbody tr').nth(1), 2600, 2)
+    await v.scorri(righe.nth(1))
+    await v.evidenzia(righe.nth(1), 2600, 2)
     await v.fino_a(fine)
-    assert (await titoli.nth(1).input_value()).strip() == 'Collaudo della condotta'
-    assert [await n.input_value() for n in await numeri.all()] == ['1', '2', '3', '4', '5']
+    assert 'Collaudo della condotta' in await righe.nth(1).inner_text()
+    assert [t.split('provv.')[1].split()[0] for t in await righe.all_inner_texts()] == ['1', '2', '3', '4', '5']
 
     # --- sottounità
-    await v.clicca(p.get_by_label('breadcrumb').get_by_role('link', name='Carteggio amministrativo'), naviga=True)
     collaudo = p.get_by_role('link', name='Collaudo della condotta', exact=True)
     fine = await v.di('Il collaudo, però, sta proprio dentro il fascicolo dell’acquedotto. Facciamone una sottounità.',
                       attendi=False)
@@ -129,6 +120,6 @@ async def gira(v, archivio):
     await v.fino_a(fine)
 
     await v.scheda('Ricorda', 'Ognuno ha il suo strumento',
-                   'Le unità: Riordina e Modifica livello. Le serie: l’Albero.')
-    await v.di('Ricorda: per le unità ci sono Riordina e Modifica livello, per le serie c’è l’Albero.', 'A presto!')
+                   'Le unità: Fai posto e Modifica livello. Le serie: l’Albero.')
+    await v.di('Ricorda: per le unità ci sono Fai posto e Modifica livello, per le serie c’è l’Albero.', 'A presto!')
     await v.pausa(1.2)

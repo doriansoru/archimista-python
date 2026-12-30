@@ -15,7 +15,7 @@ from tests import client, section, test
 # Viste senza una pagina propria da spiegare: azioni, dati, file, il manuale stesso
 NOT_SCREENS = {
     'login', 'logout', 'about', 'manual_index', 'manual_page',
-    'fond_reorder_units', 'fond_units_create', 'fond_units_update_numbers', 'fond_units_delete',
+    'fond_reorder_units', 'fond_units_create', 'fond_units_delete',
     'unit_cell_update', 'unit_dates_update', 'unit_move_up', 'unit_move_down', 'units_classify',
     'tree_data_root', 'tree_data_children', 'tree_data_children_fonds_only', 'tree_create_node',
     'tree_rename_node', 'tree_move_node', 'tree_move_to_trash', 'tree_restore_subtree', 'tree_trashed_children',

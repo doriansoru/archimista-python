@@ -15,6 +15,7 @@ from archimista_python.archive.forms import (
 )
 from archimista_python.archive.forms.relations import FondCreatorFormSet, FondCustodianFormSet, FondProjectFormSet
 from archimista_python.archive.forms.rows import rows_valid
+from archimista_python.archive.make_room import mark_empty_places
 from archimista_python.archive.unit_order import CRITERIA, reorder_units
 
 class FondListView(ListView):
@@ -83,7 +84,7 @@ class FondDetailView(DetailView):
             content_type=ContentType.objects.get_for_model(self.object),
             object_id=self.object.pk
         ).order_by('order_date')
-        context['unit_rows'] = unit_rows(self.object)
+        context['unit_rows'] = mark_empty_places(unit_rows(self.object))
         context['levels'] = level_rows(self.object)
         context['order_criteria'] = CRITERIA.items()
         return context

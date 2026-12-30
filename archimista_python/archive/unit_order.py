@@ -63,6 +63,21 @@ def reorder_units(fond_ids, criteria):
     return moved
 
 
+def place_by_number(unit):
+    """Mette un'unità appena creata prima della prima, fra le sue pari, con un numero provvisorio più alto."""
+    if unit.tmp_reference_number is None:
+        return
+    with transaction.atomic():
+        units = list(Unit.objects.filter(fond_id=unit.fond_id, parent_id=unit.parent_id).exclude(pk=unit.pk)
+                     .order_by('position', 'sequence_number', 'pk'))
+        index = next((i for i, u in enumerate(units) if u.tmp_reference_number is not None
+                      and u.tmp_reference_number > unit.tmp_reference_number), len(units))
+        units.insert(index, unit)
+        for number, u in enumerate(units, 1):
+            u.position = number
+        Unit.objects.bulk_update(units, ['position'], batch_size=300)
+
+
 def _groups(units):
     groups = {}
     for unit in units:
