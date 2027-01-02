@@ -55,7 +55,9 @@ def test_walkthrough(logged_in_page, base_url, tmp_path):
     page.fill('[name="file_number"]', '2')
     page.click('button:has-text("Calcola"):visible')
     assert page.input_value('[name="reference_number"]') == 'b. 1, fasc. 2'
-    _save(page, re.compile(r'/fonds/\d+/$'))
+    _save(page, re.compile(r'/units/\d+/edit/$'))
+    page.click('text="Chiudi"')
+    page.wait_for_url(re.compile(r'/fonds/\d+/#unita-\d+$'))
     page.click('a:has-text("Registro del giro")')
     page.wait_for_url(re.compile(r'/units/\d+/$'))
     unit_url = page.url
@@ -110,7 +112,9 @@ def test_reorder_units(logged_in_page, base_url):
         page.wait_for_load_state('networkidle')
         page.fill('[name="title"]', title)
         page.fill('[name="tmp_reference_number"]', str(number))
-        _save(page, re.compile(r'/fonds/\d+/$'))
+        _save(page, re.compile(r'/units/\d+/edit/$'))
+        page.click('text="Chiudi"')
+        page.wait_for_url(re.compile(r'/fonds/\d+/#unita-\d+$'))
     titles = page.locator('.list-group-item h6 a')
     assert titles.all_inner_texts() == ['Foto A', 'Foto B', 'Foto C']
     page.click('button:has-text("Riordina"):visible')

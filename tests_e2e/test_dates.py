@@ -3,7 +3,7 @@
 
 def _save(page):
     page.evaluate("document.querySelector('.archidate-wrapper').closest('form').requestSubmit()")
-    page.wait_for_url(lambda u: '/edit/' not in u, timeout=10000)
+    page.wait_for_selector('#saved-at', timeout=10000)
 
 
 def _values(page):

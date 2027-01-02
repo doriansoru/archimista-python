@@ -13,7 +13,7 @@ class TestIccdTab:
         page.fill('#id_iccd_authors-1-name', 'Bianchi')
         for _ in range(2):
             page.evaluate("document.getElementById('id_iccd-denomination').form.requestSubmit()")
-            page.wait_for_url(lambda u: '/edit/' not in u, timeout=10000)
+            page.wait_for_selector('#saved-at', timeout=10000)
             page.goto(url, wait_until='networkidle')
             page.click('#iccd-tab')
             assert page.input_value('#id_iccd-denomination') == 'dipinto'

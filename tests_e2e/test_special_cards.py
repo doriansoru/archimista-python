@@ -14,7 +14,7 @@ def _save(page):
     page.click('button[type="submit"].btn-lg')
     page.wait_for_load_state('networkidle')
     errors = page.locator('.errorlist, .alert-danger').all_text_contents()
-    assert '/edit/' not in page.url, (errors, page.title(), page.locator('body').inner_text()[:300])
+    assert page.locator('#saved-at').count(), (errors, page.title(), page.locator('body').inner_text()[:300])
 
 
 class TestSpecialCards:

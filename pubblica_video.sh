@@ -4,7 +4,9 @@
 #   python tutorial/genera.py    prima si girano
 #   ./pubblica_video.sh          poi si pubblicano; git chiede il token come al solito
 #
-# Il ramo viene sostituito per intero, così le versioni vecchie non si accumulano; main non si tocca.
+# Il ramo viene sostituito per intero: sul sito e nel ramo resta solo l'ultima versione; main non si tocca.
+# Le versioni sostituite restano però su GitHub, raggiungibili da chi ne conosce il codice del commit, finché
+# GitHub non fa pulizia: se in un video si vedesse qualcosa di riservato, ripubblicare non basta (assistenza GitHub).
 # La prima volta, dopo: su GitHub, Settings > Pages > Branch: gh-pages, cartella / (root), Save.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"

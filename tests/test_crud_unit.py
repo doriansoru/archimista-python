@@ -69,6 +69,29 @@ def run():
 
     test("Unit: create, detail, update, delete confirm", _run_unit_crud)
 
+    def _stays_open():
+        """Dopo Salva resta la maschera, con precedente e successiva."""
+        from archimista_python.archive.models import Fond, Unit
+        from tests.test_resave import browser_data
+        fond, other = Fond.objects.create(name='Di seguito'), Fond.objects.create(name='Altro')
+        first, middle, last = [Unit.objects.create(title=t, fond=fond, position=i) for i, t in enumerate(['Uno', 'Due', 'Tre'])]
+        url = lambda unit: reverse('archive:unit_update', args=[unit.pk])
+        page = client.get(url(middle)).content.decode()
+        assert f'href="{url(first)}"' in page and f'href="{url(last)}"' in page and '2 di 3' in page and 'Salvata alle' not in page
+        resp = client.post(url(middle), {**browser_data(url(middle)), 'title': 'Due bis'})
+        assert resp.status_code == 302 and resp.url == url(middle)
+        assert 'Salvata alle' not in client.get(url(first)).content.decode()
+        page = client.get(url(middle)).content.decode()
+        assert 'Salvata alle' in page and 'Due bis' in page and f'/fonds/{fond.pk}/#unita-{middle.pk}' in page
+        assert 'Salvata alle' not in client.get(url(middle)).content.decode()
+        # con errori, e con un altro complesso scelto: la maschera si ripresenta lo stesso
+        for values in ({'title': ''}, {'title': '', 'fond': other.pk}):
+            resp = client.post(url(middle), {**browser_data(url(middle)), **values})
+            assert resp.status_code == 200 and 'data-unsaved' in resp.content.decode()
+        alone = Unit.objects.create(title='Sola', fond=other)
+        assert 'id="next-unit"' not in client.get(url(alone)).content.decode()
+    test("Unit: dopo Salva la maschera resta aperta, con precedente e successiva", _stays_open)
+
     # Unit move_up / move_down
     section("  6b1. Gerarchia unità (move_up, move_down)")
 

@@ -205,7 +205,7 @@ def run():
         assert re.search(r'name="tmp_reference_number"[^>]*value="2"|value="2"[^>]*name="tmp_reference_number"', page)
         resp = client.post(create, {'fond': single.pk, 'title': 'Seconda', 'tmp_reference_number': 2})
         new_unit = Unit.objects.get(fond=single, title='Seconda')
-        assert resp.status_code == 302 and resp.url.endswith(f'#unita-{new_unit.pk}')
+        assert resp.status_code == 302 and resp.url == reverse('archive:unit_update', args=[new_unit.pk])
         assert list(Unit.objects.filter(fond=single).order_by('position').values_list('title', flat=True)) == ['Unica', 'Seconda', 'Terza']
         assert 'id="posto-' not in client.get(reverse('archive:fond_detail', args=[single.pk])).content.decode()
     test("Fai posto: zeri davanti e segnature da busta e fascicolo", _codes)

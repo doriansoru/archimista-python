@@ -195,7 +195,7 @@ class TestUnitShowHide:
         assert total_exists, 'TOTAL_FORMS per sc2_authors non trovato'
 
     def test_persist_data_after_submit(self, logged_in_page, base_url, unit_pk):
-        """Compila titolo → submit → redirect a una pagina di dettaglio."""
+        """Compila titolo → submit → la maschera resta aperta, salvata."""
         logged_in_page.goto(f'{base_url}/units/{unit_pk}/edit/', wait_until='networkidle')
         logged_in_page.wait_for_timeout(800)
 
@@ -205,14 +205,13 @@ class TestUnitShowHide:
 
         logged_in_page.wait_for_timeout(200)
 
-        logged_in_page.click('button[type="submit"]')
+        logged_in_page.click('text="Salva unità"')
         logged_in_page.wait_for_load_state('networkidle')
         logged_in_page.wait_for_timeout(1000)
 
-        current_url = logged_in_page.url
-        # Verifica che non siamo tornati alla pagina di edit con errori
-        # (il redirect può andare a fond_detail, unit_detail, o unit_list)
-        assert '/edit/' not in current_url, f'Form non salvato — ancora su edit: {current_url}'
+        assert logged_in_page.url.endswith(f'/units/{unit_pk}/edit/')
+        assert logged_in_page.is_visible('#saved-at'), 'Form non salvato'
+        assert title_input.input_value() == 'Unità E2E Modificata'
 
 
 def test_record_hides_empty_fields(logged_in_page, base_url, unit_pk, fond_pk):

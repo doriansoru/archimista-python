@@ -6,6 +6,7 @@
 {% block content %}
 
 <style>
+.form-actions .side { flex: 1 1 0; }
 .sc2_field { background-color: #F5F5C8; }
 .formset-item { border: 1px solid #dee2e6; border-radius: 0.375rem; }
 
@@ -32,7 +33,7 @@
             </ol>
         </nav>
 
-        <form method="post" class="needs-validation" novalidate>
+        <form method="post" class="needs-validation" id="unit-form" novalidate{% if form.is_bound %} data-unsaved{% endif %}>
 {% include 'archive/partials/_form_errors.html' %}
             {% csrf_token %}
 
@@ -79,12 +80,27 @@
 
             <!-- Pulsanti -->
             <div class="form-actions d-flex justify-content-between mt-4">
-                {% if form.instance.fond %}
+                {# i due lati sono larghi uguali: l'ora del salvataggio non sposta i pulsanti al centro #}
+                <div class="side">
+                {% if unit and unit.fond %}
+                <a href="{% url 'archive:fond_detail' unit.fond.pk %}#unita-{{ unit.pk }}" class="btn btn-secondary leaves-unit" title="Torna al complesso">Chiudi</a>
+                {% elif form.instance.fond %}
                 <a href="{% url 'archive:fond_detail' form.instance.fond.pk %}" class="btn btn-secondary">Annulla</a>
                 {% else %}
                 <a href="{% url 'archive:fond_list' %}" class="btn btn-secondary">Annulla</a>
                 {% endif %}
-                <button type="submit" class="btn btn-primary btn-lg">Salva unità</button>
+                </div>
+                {% if unit_total > 1 %}
+                <nav class="d-flex align-items-center gap-2" aria-label="Unità del complesso">
+                    <a {% if previous_unit %}href="{% url 'archive:unit_update' previous_unit.pk %}" title="{{ previous_unit.title|default:'Senza titolo' }}"{% else %}aria-disabled="true"{% endif %} class="btn btn-outline-secondary leaves-unit{% if not previous_unit %} disabled{% endif %}" id="previous-unit"><i class="bi bi-chevron-left"></i> Precedente</a>
+                    <span class="small text-muted text-nowrap">{{ unit_number }} di {{ unit_total }}</span>
+                    <a {% if next_unit %}href="{% url 'archive:unit_update' next_unit.pk %}" title="{{ next_unit.title|default:'Senza titolo' }}"{% else %}aria-disabled="true"{% endif %} class="btn btn-outline-secondary leaves-unit{% if not next_unit %} disabled{% endif %}" id="next-unit">Successiva <i class="bi bi-chevron-right"></i></a>
+                </nav>
+                {% endif %}
+                <div class="side d-flex align-items-center justify-content-end gap-3">
+                    {% if saved_at %}<span class="text-success" id="saved-at" role="status"><i class="bi bi-check-lg"></i> Salvata alle {{ saved_at }}</span>{% endif %}
+                    <button type="submit" class="btn btn-primary btn-lg">Salva unità</button>
+                </div>
             </div>
         </form>
     </div>
@@ -161,4 +177,5 @@ document.addEventListener('DOMContentLoaded', function() {
 {% include 'archive/partials/_textile_editor.html' %}
 {% include 'archive/partials/_form_scripts.html' %}
 <script src="{% static 'units/calculate.js' %}"></script>
+<script src="{% static 'units/stay.js' %}"></script>
 {% endblock %}

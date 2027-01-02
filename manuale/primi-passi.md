@@ -44,7 +44,7 @@ Produttori, conservatori e fonti hanno schede proprie, che poi si collegano al c
 - I campi con l'asterisco rosso sono obbligatori. Se manca qualcosa la scheda non si salva e i campi da correggere sono evidenziati.
 - I campi con una freccia propongono un elenco appena ci entri. In quelli di testo puoi anche scrivere una voce diversa.
 - Dove i dati possono essere più di uno (nomi, lingue, compilatori...) c'è un pulsante **+ Aggiungi**. Per togliere una riga già salvata spunta **Elimina**, poi salva.
-- **Annulla** esce senza salvare.
+- **Annulla** esce senza salvare. Nella scheda di un'unità c'è **Chiudi**, che prima avvisa se ci sono modifiche non salvate.
 
 ## Copie di sicurezza
 

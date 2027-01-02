@@ -6,6 +6,7 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 
 ## Indice
 
+- [v0.69.0](#v0-69-0) (02/01/2027): Salva lascia aperta l'unità, con Precedente e Successiva
 - [v0.68.0](#v0-68-0) (30/12/2026): Fai posto a un'unità, con anteprima
 - [v0.67.1](#v0-67-1) (26/12/2026): Modifica livello corretto e due video tutorial
 - [v0.67.0](#v0-67-0) (25/12/2026): Manuale completo e sette video tutorial
@@ -55,6 +56,18 @@ Che cosa è cambiato nella riscrittura di Archimista da Ruby on Rails a Django.
 - [v0.21.0](#v0-21-0) (03/04/2026): Menu Navigazione e Viste Entità di Servizio
 - [v0.20.0](#v0-20-0) (03/04/2026): Fix Sezione Compilatori Unità
 - [I primi passi](#primi-passi) (2 e 3 aprile 2026): dalla fase 1 alla v0.19.0
+
+---
+
+<a id="v0-69-0"></a>
+
+## Rilascio v0.69.0 - Salva lascia aperta l'unità (2027-01-02)
+
+### Scheda dell'unità (2027-01-02)
+- **Salva unità** non torna più al complesso: la scheda resta aperta, sulla stessa linguetta e allo stesso punto, con l'ora del salvataggio accanto al pulsante. Vale anche per un'unità nuova.
+- In basso ci sono **Precedente** e **Successiva**, che aprono in modifica le altre unità del complesso e tengono la linguetta. **Chiudi** torna al complesso, all'altezza di quell'unità.
+- Se ci sono modifiche non salvate, questi pulsanti chiedono conferma prima di uscire.
+- Manuale e video "La scheda di un'unità" aggiornati.
 
 ---
 

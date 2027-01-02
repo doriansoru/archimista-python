@@ -1,7 +1,8 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import DetailView, DeleteView, View
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse_lazy
 from django.db import transaction
+from django.utils import timezone
 from django.db import models
 from django.contrib.contenttypes.models import ContentType
 from archimista_python.archive.views.errors import json_error
@@ -18,6 +19,25 @@ from archimista_python.archive.views.unit_formsets import (
     ICCDHandler,
     build_unit_context,
 )
+
+
+def neighbours(unit):
+    """Unità precedente e successiva, nello stesso ordine dell'elenco nella pagina del complesso."""
+    units = [row['unit'] for row in unit_rows(unit.fond)] if unit.fond_id else []
+    if unit not in units:  # maschera con errori: il complesso scelto può non essere quello salvato
+        return {}
+    i = units.index(unit)
+    return {
+        'previous_unit': units[i - 1] if i else None,
+        'next_unit': units[i + 1] if i + 1 < len(units) else None,
+        'unit_number': i + 1, 'unit_total': len(units),
+    }
+
+
+def saved(request, unit):
+    """Dopo il salvataggio la maschera resta aperta sulla stessa unità, con l'ora accanto a Salva."""
+    request.session['unit_saved'] = [unit.pk, timezone.localtime().strftime('%H:%M')]
+    return redirect('archive:unit_update', pk=unit.pk)
 
 
 class UnitCreateView(View):
@@ -86,10 +106,7 @@ class UnitCreateView(View):
 
             if unit.fond and request.GET.get('place'):
                 place_by_number(unit)
-                return redirect(reverse('archive:fond_detail', args=[unit.fond.pk]) + f'#unita-{unit.pk}')
-            if unit.fond:
-                return redirect('archive:fond_detail', pk=unit.fond.pk)
-            return redirect('archive:unit_detail', pk=unit.pk)
+            return saved(request, unit)
 
         # Errors: re-present form with all formsets
         context = build_unit_context(
@@ -140,6 +157,10 @@ class UnitUpdateView(View):
             iccd_formsets=iccd_formsets,
         )
 
+        context.update(neighbours(unit))
+        if request.session.get('unit_saved', [None])[0] == unit.pk:
+            context['saved_at'] = request.session.pop('unit_saved')[1]
+
         return render(request, self.template_name, context)
 
     @transaction.atomic
@@ -177,9 +198,7 @@ class UnitUpdateView(View):
             SpecialCardsHandler.save_all(unit, cards, 'sc2_tsk' in unit_form.changed_data)
             ICCDHandler.save_all(unit, iccd_form, iccd_tech_form, iccd_formsets)
 
-            if unit.fond:
-                return redirect('archive:fond_detail', pk=unit.fond.pk)
-            return redirect('archive:unit_detail', pk=unit.pk)
+            return saved(request, unit)
 
         # Errors: re-present form with all formsets
         context = build_unit_context(
@@ -192,6 +211,7 @@ class UnitUpdateView(View):
             iccd_tech_form=iccd_tech_form,
             iccd_formsets=iccd_formsets,
         )
+        context.update(neighbours(unit))
         return render(request, self.template_name, context)
 
 
@@ -207,15 +227,7 @@ class UnitDetailView(DetailView):
             object_id=self.object.pk
         ).order_by('order_date')
         context.update(SpecialCardsHandler.describe(self.object))
-        if self.object.fond_id:
-            # stesso ordine dell'elenco nella pagina del complesso
-            units = [row['unit'] for row in unit_rows(self.object.fond)]
-            i = units.index(self.object)
-            context.update(
-                previous_unit=units[i - 1] if i else None,
-                next_unit=units[i + 1] if i + 1 < len(units) else None,
-                unit_number=i + 1, unit_total=len(units),
-            )
+        context.update(neighbours(self.object))
         return context
 
 class UnitDeleteView(DeleteView):

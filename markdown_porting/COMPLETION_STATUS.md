@@ -1,6 +1,6 @@
 # Stato del porting
 
-**Aggiornato:** 2026-12-30, per la v0.68.0. Che cosa è cambiato e quando: [CHANGELOG.md](CHANGELOG.md).
+**Aggiornato:** 2027-01-02, per la v0.69.0. Che cosa è cambiato e quando: [CHANGELOG.md](CHANGELOG.md).
 
 ## Che cosa c'è
 

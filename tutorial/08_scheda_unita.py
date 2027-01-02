@@ -69,9 +69,15 @@ async def gira(v, archivio):
     await v.scorri(stato)
     await v.scegli(stato, 'Buono')
     await v.fino_a(fine)
-    fine = await v.di('Salviamo, e si torna alla serie.', attendi=False)
+    fine = await v.di('Salviamo. La scheda resta aperta, e accanto al pulsante si legge l’ora.', attendi=False)
     await v.pausa(0.8)
     await v.clicca(p.get_by_role('button', name='Salva unità'), naviga=True)
+    await v.evidenzia(p.locator('#saved-at'), 1800)
+    await v.fino_a(fine)
+    fine = await v.di('Da qui, Precedente e Successiva aprono le altre unità. Con Chiudi si torna alla serie.', attendi=False)
+    await v.evidenzia(p.locator('.form-actions nav'), 2200)
+    await v.pausa(2.6)
+    await v.clicca(p.get_by_role('link', name='Chiudi'), naviga=True)
     await v.fino_a(fine)
 
     # --- oggetti digitali
@@ -108,7 +114,7 @@ async def gira(v, archivio):
     await v.clicca(p.get_by_role('link', name='Torna a'), naviga=True)
 
     # --- scorrere
-    fine = await v.di('Con Successiva si passa all’unità dopo, senza tornare all’elenco.', attendi=False)
+    fine = await v.di('Anche qui, con Successiva si passa all’unità dopo, senza tornare all’elenco.', attendi=False)
     await v.evidenzia(p.locator('#next-unit'), 1500)
     await v.pausa(1.5)
     await v.clicca(p.locator('#next-unit'), naviga=True)
@@ -146,6 +152,7 @@ async def gira(v, archivio):
     await v.scorri(p.locator('[name=reference_number]').first)
     await v.fino_a(fine)
     await v.clicca(p.get_by_role('button', name='Salva unità'), naviga=True)
+    await v.clicca(p.get_by_role('link', name='Chiudi'), naviga=True)
     copia = p.get_by_role('link', name='Fiere e mercati: contabilità', exact=True)
     await v.scorri(copia)
     await v.pausa(1.0)

@@ -16,6 +16,8 @@ Nella scheda del complesso, **+ Aggiungi Unità**. Sono obbligatori il complesso
 - **Tipologia** decide che cosa si vede. Con "fascicolo o altra unità complessa" compare la tipologia del fascicolo (personale o di edilizia), con "unità documentaria" la scheda speciale per fotografie, disegni e simili. Scegliendole si aprono i campi in più.
 - **Appunti di servizio** è per le tue annotazioni di lavoro.
 
+**Salva unità** lascia la scheda aperta dove sei, sulla stessa linguetta, e accanto al pulsante si legge l'ora del salvataggio. In basso, **Precedente** e **Successiva** aprono in modifica le altre unità del complesso, **Chiudi** torna al complesso. Non salvano: se ci sono modifiche non salvate, prima di uscire lo chiedono.
+
 ## Le segnature
 
 | Campo | A che cosa serve |
